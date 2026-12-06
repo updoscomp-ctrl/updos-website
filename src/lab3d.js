@@ -238,7 +238,7 @@ export function createLab(root) {
   slider.addEventListener('input', () => setExplode(+slider.value / 100));
   const sec = root.closest('section') || root;
   sec.querySelectorAll('[data-device]').forEach(b => b.addEventListener('click', () => {
-    sec.querySelectorAll('[data-device]').forEach(x => x.classList.toggle('on', x === b)); load(b.dataset.device);
+    sec.querySelectorAll('[data-device]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); load(b.dataset.device);
   }));
 
   // לחיצה ישירה על חלק בתלת־ממד

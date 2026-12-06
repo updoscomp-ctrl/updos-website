@@ -47,8 +47,10 @@
 {"@type":"Question","name":"אפשר להצטרף אצלכם לקו סלולרי או לחבילת אינטרנט?","acceptedAnswer":{"@type":"Answer","text":"כן. אצלנו מצטרפים לקווים סלולריים ולחבילות אינטרנט וטלוויזיה, ויש גם טלפונים, מחשבים ניידים ואביזרים למכירה."}},
 {"@type":"Question","name":"אפשר לאסוף אצלכם חבילות?","acceptedAnswer":{"@type":"Answer","text":"כן, החנות היא נקודת איסוף חבילות."}}]}
 </script>
+<script>try{var a=JSON.parse(localStorage.getItem("updos-a11y")||"{}"),c=document.documentElement.classList;if(a.t)c.add("a11y-t"+a.t);["contrast","still","links","font"].forEach(function(k){if(a[k])c.add("a11y-"+k)})}catch(e){}</script>
 </head>
 <body>
+<a class="skip-link" href="#main-content">דלג לתוכן הראשי</a>
 
 <div id="intro">
   <div class="intro-stage" aria-hidden="true"></div>
@@ -79,7 +81,7 @@
   <button id="menu-btn" type="button" aria-label="פתיחת תפריט"><i></i><i></i></button>
 </header>
 
-<main>
+<main id="main-content" tabindex="-1">
 <!-- ראשי -->
 <section class="hero" id="top">
   <div class="wrap hero-in">
@@ -137,11 +139,11 @@
 <section class="sec lab3d" id="lab3d">
   <div class="wrap">
     <div class="sec-head" data-reveal><p class="eyebrow">תלת־ממד אינטראקטיבי</p><h2>תפרקו בעצמכם: מה יש בתוך המכשיר?</h2><p>בחרו מכשיר, סובבו אותו, פרקו אותו לחלקים ולחצו על כל חלק כדי להבין מה הוא עושה, מה בדרך כלל מתקלקל בו ואיך אנחנו מטפלים בזה.</p></div>
-    <div class="lab-tabs" role="tablist" data-reveal>
-      <button type="button" class="on" data-device="phone">טלפון</button>
-      <button type="button" data-device="laptop">מחשב נייד</button>
-      <button type="button" data-device="pc">מחשב גיימינג</button>
-      <button type="button" data-device="console">קונסולה</button>
+    <div class="lab-tabs" role="group" aria-label="בחירת מכשיר" data-reveal>
+      <button type="button" class="on" aria-pressed="true" data-device="phone">טלפון</button>
+      <button type="button" aria-pressed="false" data-device="laptop">מחשב נייד</button>
+      <button type="button" aria-pressed="false" data-device="pc">מחשב גיימינג</button>
+      <button type="button" aria-pressed="false" data-device="console">קונסולה</button>
     </div>
     <div class="lab-box" data-reveal>
       <div class="lab-stage">
@@ -353,12 +355,13 @@
     <p><b>אפדוס מחשבים וסלולר</b> · הרב קוק 22, מעלות-תרשיחא · <a href="tel:+972504228878">050-422-8878</a> · <a href="tel:+97249971888">04-9971888</a></p>
     <ul class="foot-svc"><li><a href="services/iphone-repair.html">תיקון אייפון</a></li><li><a href="services/phone-screen-replacement.html">החלפת מסך לטלפון</a></li><li><a href="services/phone-battery-replacement.html">החלפת סוללה לטלפון</a></li><li><a href="services/samsung-repair.html">תיקון סמסונג</a></li><li><a href="services/laptop-repair.html">תיקון מחשבים ניידים</a></li><li><a href="services/gaming-pc-build.html">בניית מחשב גיימינג</a></li><li><a href="services/data-recovery.html">שחזור מידע</a></li><li><a href="services/console-repair.html">תיקון קונסולות</a></li></ul>
     <p class="social"><a href="https://www.tiktok.com/@updos.phone" target="_blank" rel="noopener">טיקטוק</a> · <a href="https://www.instagram.com/updos.comp/" target="_blank" rel="noopener">אינסטגרם</a> · <a href="https://www.facebook.com/profile.php?id=100063583360114" target="_blank" rel="noopener">פייסבוק</a> · <a href="https://www.google.com/maps?cid=3831168483009161411" target="_blank" rel="noopener">גוגל מפות</a></p>
+    <p class="foot-legal"><a href="accessibility.html">הצהרת נגישות</a> · <a href="privacy.html">מדיניות פרטיות ותנאי שימוש</a></p>
     <small>© <span id="year"></span> אפדוס מחשבים וסלולר. כל הזכויות שמורות.</small>
   </div>
 </footer>
 
 <div class="avatar-bubble" id="avatar-bubble">
-  <button type="button" class="ab-face" id="ab-face" aria-label="סרטון מלירן: היכרות עם אפדוס"><video src="assets/video/avatar-hi.mp4" poster="assets/img/avatar-hi.jpg" muted playsinline preload="none"></video></button>
+  <button type="button" class="ab-face" id="ab-face" aria-label="סרטון מלירן: היכרות עם אפדוס"><img src="assets/img/avatar-hi.jpg?v=2" alt="" width="360" height="360" decoding="async"></button>
   <div class="ab-msg" id="ab-msg" role="status"><button type="button" class="ab-x" id="ab-x" aria-label="סגירה">×</button><b>היי, אני לירן 👋</b><span>רוצים לראות מה אנחנו עושים במעבדה? לחצו עליי.</span></div>
 </div>
 <a class="fab-wa" href="https://wa.me/972504228878" target="_blank" rel="noopener" aria-label="שלחו הודעה בוואטסאפ"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/></svg></a>

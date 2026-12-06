@@ -59,6 +59,7 @@ FOOT = """<footer class="foot">
     <p><b>אפדוס מחשבים וסלולר</b> · הרב קוק 22, מעלות-תרשיחא · <a href="tel:+972504228878">050-422-8878</a> · <a href="tel:+97249971888">04-9971888</a></p>
     <ul class="foot-svc">{links}</ul>
     <p class="social"><a href="https://www.tiktok.com/@updos.phone" target="_blank" rel="noopener">טיקטוק</a> · <a href="https://www.instagram.com/updos.comp/" target="_blank" rel="noopener">אינסטגרם</a> · <a href="https://www.facebook.com/profile.php?id=100063583360114" target="_blank" rel="noopener">פייסבוק</a> · <a href="https://www.google.com/maps?cid=3831168483009161411" target="_blank" rel="noopener">גוגל מפות</a></p>
+    <p class="foot-legal"><a href="../accessibility.html">הצהרת נגישות</a> · <a href="../privacy.html">מדיניות פרטיות ותנאי שימוש</a></p>
     <small>© <span id="year"></span> אפדוס מחשבים וסלולר. כל הזכויות שמורות.</small>
   </div>
 </footer>""".replace('מחشבים', 'מחשבים')
@@ -70,7 +71,7 @@ m.addEventListener('click',function(){s(!b.classList.contains('menu-open'))});
 addEventListener('keydown',function(e){if(e.key==='Escape')s(false)});
 document.querySelectorAll('.nav-links a').forEach(function(a){a.addEventListener('click',function(){s(false)})});
 document.getElementById('year').textContent=new Date().getFullYear();
-var v=document.querySelector('.svc-hero video');if(v&&!matchMedia('(prefers-reduced-motion: reduce)').matches){v.src=v.dataset.src;v.play().catch(function(){})}
+var v=document.querySelector('.svc-hero video');if(v&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.documentElement.classList.contains('a11y-still')){v.src=v.dataset.src;v.play().catch(function(){})}
 })();
 </script>"""
 
@@ -126,10 +127,12 @@ def build(p):
 {ld(service)}
 {ld(faq)}
 {ld(crumbs)}
+<script>try{{var a=JSON.parse(localStorage.getItem("updos-a11y")||"{{}}"),c=document.documentElement.classList;if(a.t)c.add("a11y-t"+a.t);["contrast","still","links","font"].forEach(function(k){{if(a[k])c.add("a11y-"+k)}})}}catch(e){{}}</script>
 </head>
 <body class="svc-page">
+<a class="skip-link" href="#main-content">דלג לתוכן הראשי</a>
 {NAV}
-<main>
+<main id="main-content" tabindex="-1">
 <section class="svc-hero">
   <video muted loop playsinline preload="none" data-src="../assets/video/{media}.mp4" poster="../assets/img/{media}.jpg" aria-hidden="true"></video>
   <div class="wrap svc-hero-in">

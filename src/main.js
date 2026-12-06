@@ -4,13 +4,15 @@ import { createScene } from './scene.js';
 import { playIntro } from './intro.js';
 import { createLab } from './lab3d.js';
 import { initSound, enable, silence, introSfx, startMusicLater } from './sound.js';
+import { initA11y, isStill } from './a11y.js';
 gsap.registerPlugin(ScrollTrigger);
 try { initSound(); } catch (e) {}
+try { initA11y(); } catch (e) {}
 gsap.ticker.lagSmoothing(0); // במכשיר איטי האנימציה קופצת לזמן הנכון ולא נתקעת
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || isStill();
 const PHONE = '972504228878';
 
 /* ---------- פתיח: סרטון הלוגו ---------- */
@@ -38,6 +40,7 @@ if (intro && !reduce && !sessionStorage.getItem('updosIntro')) {
   };
   $('#enter-snd').addEventListener('click', () => go(true));
   $('#enter-mute').addEventListener('click', () => go(false));
+  try { $('#enter-snd').focus({ preventScroll: true }); } catch (e) {}
   $('#skip').addEventListener('click', () => { tl?.kill(); closeIntro(); });
 } else { intro?.remove(); heroIn(); }
 
@@ -147,11 +150,10 @@ if (lv) {
 /* ---------- בועת הברכה של לירן ---------- */
 const ab = $('#avatar-bubble');
 if (ab) {
-  const face = $('#ab-face'), fv = $('#ab-face video'), msg = $('#ab-msg');
+  const face = $('#ab-face'), msg = $('#ab-msg');
   const firstVisit = intro && document.documentElement.classList.contains('lock');
   setTimeout(() => {
     ab.classList.add('show');
-    if (!reduce) fv.play().catch(() => {});
     if (!sessionStorage.getItem('abClosed')) setTimeout(() => msg.classList.add('show'), 900);
   }, firstVisit ? 9000 : 3500);
   $('#ab-x').addEventListener('click', e => { e.stopPropagation(); msg.classList.remove('show'); sessionStorage.setItem('abClosed', '1'); });
