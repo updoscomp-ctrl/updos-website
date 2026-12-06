@@ -7,6 +7,7 @@ import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 /* המעבדה האינטראקטיבית, גרסה 2:
    ארבעה מכשירים מפורטים בתלת־ממד. אפשר לסובב, לפרק, לראות ברנטגן, לראות מפת חום,
@@ -119,6 +120,68 @@ function screws(list, r = 0.035, len = 0.06, axis = 'z') {
   return g;
 }
 function flexCable(len, w = 0.08, mat = M.flex()) { return box(w, len, 0.006, mat); }
+
+// ---------- עזרים לדגמים המפורטים (מחשב נייד, מחשב גיימינג, קונסולה) ----------
+// הרבה קופסאות קטנות במשיכה אחת: list = [[w,h,d,x,y,z], ...]
+function mbox(list, mat, r = 0) {
+  const gs = list.map(([w, h, d, x, y, z]) => { const g = r ? new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2, h / 2, d / 2)) : new THREE.BoxGeometry(w, h, d); g.translate(x, y, z); return r ? g : g.toNonIndexed(); });
+  const m = new THREE.Mesh(r ? mergeGeometries(gs.map(g => g.index ? g.toNonIndexed() : g)) : mergeGeometries(gs), mat);
+  gs.forEach(g => g.dispose()); return m;
+}
+// לוח שוכב (במישור XZ), עם פינות מעוגלות. גובה לאורך y
+function slab(w, d, h, r, mat, bevel = 0) { const m = ext(rr(w, d, r), h, mat, bevel); m.rotation.x = -Math.PI / 2; return m; }
+// צינור לאורך נקודות (כבלים וצינורות חום)
+function tube(pts, r, mat, seg = 48) { return new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(p => new THREE.Vector3(...p))), seg, r, 10, false), mat); }
+// מדבקה עם טקסט
+function labelTex(lines, W = 512, H = 256, bg = '#101114', fg = '#d9dae0') {
+  const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  x.fillStyle = bg; x.fillRect(0, 0, W, H); x.strokeStyle = 'rgba(255,255,255,.18)'; x.lineWidth = 3; x.strokeRect(8, 8, W - 16, H - 16);
+  x.fillStyle = fg; x.textAlign = 'center';
+  lines.forEach(([t, size, wgt = 600, col], i, a) => { x.font = `${wgt} ${size}px Heebo, sans-serif`; x.fillStyle = col || fg; x.fillText(t, W / 2, H / (a.length + 1) * (i + 1) + size * 0.35); });
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+function label(lines, w, h, opts = {}) {
+  const tex = labelTex(lines, opts.W || 512, opts.H || Math.round(512 * h / w), opts.bg, opts.fg);
+  return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+}
+// שבב: גוף שחור מבריק עם רגליות זהב בצדדים (שוכב, פונה ל +y)
+function chip(w, d, mat = new THREE.MeshPhysicalMaterial({ color: 0x15161a, roughness: 0.3, clearcoat: 0.8 })) {
+  const g = new THREE.Group(); g.add(at(rbox(w, 0.02, d, 0.004, mat), 0, 0.01, 0));
+  const pins = []; const n = Math.max(3, Math.round(w / 0.03)); for (let i = 0; i < n; i++) { const px = -w / 2 + (i + 0.5) * w / n; pins.push([w / n * 0.45, 0.006, 0.02, px, 0.003, d / 2 + 0.008], [w / n * 0.45, 0.006, 0.02, px, 0.003, -d / 2 - 0.008]); }
+  g.add(mbox(pins, M.gold())); return g;
+}
+// מאוורר מארז: מסגרת מרובעת, טבעת תאורה ולהבים. פונה ל z
+function caseFan(r, ring = RED, ringI = 1.1) {
+  const g = new THREE.Group(), s = r * 1.12, t = r * 0.14;
+  g.add(mbox([[s * 2, t, 0.1, 0, s - t / 2, 0], [s * 2, t, 0.1, 0, -s + t / 2, 0], [t, s * 2, 0.1, s - t / 2, 0, 0], [t, s * 2, 0.1, -s + t / 2, 0, 0]], M.black()));
+  const f = fan(r, new THREE.MeshStandardMaterial({ color: 0x1a1b20, roughness: 0.4, metalness: 0.2, transparent: true, opacity: 0.92 }), 9); g.add(f); g.userData.rotor = f.userData.rotor; f.userData.rotor = null;
+  const rg = new THREE.Mesh(new THREE.TorusGeometry(r * 1.02, r * 0.035, 8, 64), M.emis(ring, ringI)); rg.position.z = 0.035; g.add(rg);
+  return g;
+}
+// מאוורר בלואר (שוכב, ציר y) עם בית ספירלי
+function blower(r, h = 0.08) {
+  const g = new THREE.Group();
+  const shp = new THREE.Shape(); for (let i = 0; i <= 64; i++) { const a = i / 64 * Math.PI * 2, rr2 = r * (1.08 + 0.22 * i / 64); i ? shp.lineTo(Math.cos(a) * rr2, Math.sin(a) * rr2) : shp.moveTo(Math.cos(a) * rr2, Math.sin(a) * rr2); }
+  shp.lineTo(r * 1.3, -r * 0.4); shp.lineTo(r * 1.3, 0);
+  const hole = new THREE.Path(); hole.absarc(0, 0, r * 1.02, 0, Math.PI * 2, true); shp.holes.push(hole);
+  const wall = ext(shp, h, new THREE.MeshStandardMaterial({ color: 0x101114, roughness: 0.55, metalness: 0.3 })); wall.rotation.x = -Math.PI / 2; g.add(wall);
+  const lid = new THREE.Shape(); for (let i = 0; i <= 64; i++) { const a = i / 64 * Math.PI * 2, rr2 = r * (1.08 + 0.22 * i / 64); i ? lid.lineTo(Math.cos(a) * rr2, Math.sin(a) * rr2) : lid.moveTo(Math.cos(a) * rr2, Math.sin(a) * rr2); }
+  const inlet = new THREE.Path(); inlet.absarc(0, 0, r * 0.62, 0, Math.PI * 2, true); lid.holes.push(inlet);
+  const top = ext(lid, 0.008, new THREE.MeshStandardMaterial({ color: 0x1b1c21, roughness: 0.45, metalness: 0.5 })); top.rotation.x = -Math.PI / 2; top.position.y = h / 2; g.add(top);
+  const rotor = new THREE.Group(); const blades = [];
+  for (let i = 0; i < 31; i++) { const a = i / 31 * Math.PI * 2; blades.push([r * 0.42, h * 0.8, 0.01, 0, 0, 0]); }
+  const bl = new THREE.Group(); for (let i = 0; i < 31; i++) { const a = i / 31 * Math.PI * 2; const b = box(r * 0.42, h * 0.8, 0.008, M.black()); b.position.set(Math.cos(a) * r * 0.72, 0, Math.sin(a) * r * 0.72); b.rotation.y = -a + 0.5; bl.add(b); }
+  rotor.add(bl); rotor.add(cyl(r * 0.32, h * 0.85, M.dark(), 24));
+  // הסיבוב בלולאה הוא סביב z, לכן עוטפים בקבוצה מסובבת
+  const spin = new THREE.Group(); spin.rotation.x = -Math.PI / 2; const inner = new THREE.Group(); inner.rotation.x = Math.PI / 2; inner.add(rotor); spin.add(inner);
+  const piv = new THREE.Group(); piv.add(spin); g.add(piv); g.userData.rotor = spin;
+  return g;
+}
+// ערמת צלעות קירור: n צלעות דקות לאורך ציר x
+function finStack(n, len, h, d, mat = M.alu(0xb7bac2), axis = 'x') {
+  const L = []; for (let i = 0; i < n; i++) { const p = -len / 2 + (i + 0.5) * len / n; L.push(axis === 'x' ? [0.008, h, d, p, 0, 0] : axis === 'y' ? [d, 0.008, h, 0, p, 0] : [d, h, 0.008, 0, 0, p]); }
+  return mbox(L, mat);
+}
 
 // ---------- צורות מעוגלות, עדשות ומסך נעילה ----------
 function rr(w, h, r) {
@@ -292,41 +355,120 @@ const DEVICES = {
   laptop: {
     label: 'מחשב נייד', cam: [3.2, 2.6, 4.4], floor: 1.5,
     build(add) {
-      const base = rbox(3.2, 0.12, 2.2, 0.05, M.alu()); base.position.y = -0.06;
-      const bottom = new THREE.Group(); bottom.add(rbox(3.2, 0.04, 2.2, 0.04, M.alu(0x7d8189)));
-      for (let i = 0; i < 18; i++) { const v = box(0.04, 0.01, 0.42, M.black()); v.position.set(-1.0 + i * 0.07, -0.022, -0.5); bottom.add(v); }
-      [[-1.3, 0.85], [1.3, 0.85], [-1.3, -0.85], [1.3, -0.85]].forEach(([x, z]) => { const f = cyl(0.09, 0.03, M.rubber(), 16); f.position.set(x, -0.03, z); bottom.add(f); });
-      bottom.position.y = -0.15;
-      const lid = new THREE.Group(); const lidBox = rbox(3.2, 0.08, 2.1, 0.05, M.alu()); lidBox.position.z = -1.05; lid.add(lidBox);
-      const lt = screenTexL(); const disp = new THREE.Mesh(new THREE.PlaneGeometry(2.95, 1.85), new THREE.MeshStandardMaterial({ map: lt, emissive: 0xffffff, emissiveMap: lt, emissiveIntensity: 0.6, roughness: 0.15 })); disp.rotation.x = -Math.PI / 2; disp.position.set(0, 0.042, -1.05); lid.add(disp);
-      const hinge = cyl(0.06, 2.4, M.dark(), 16); hinge.rotation.z = Math.PI / 2; lid.add(hinge);
-      lid.position.set(0, 0.02, -1.08); lid.rotation.x = 1.3;
-      const kb = new THREE.Group(); kb.add(box(2.9, 0.03, 1.0, M.dark()));
-      for (let r = 0; r < 5; r++) for (let c = 0; c < 13; c++) { const k = rbox(0.19, 0.03, 0.15, 0.02, M.black()); k.position.set(-1.32 + c * 0.22, 0.03, -0.38 + r * 0.19); kb.add(k); }
-      const pad = rbox(1.0, 0.012, 0.62, 0.04, M.dark()); pad.position.set(0, 0.012, 0.85); kb.add(pad);
-      kb.position.set(0, 0.03, -0.45);
-      const board = box(2.6, 0.03, 1.2, M.pcb()); board.position.set(0, -0.04, -0.3);
-      const ssd = box(0.8, 0.03, 0.22, M.pcb()); const ssdl = box(0.5, 0.005, 0.18, M.dark()); ssdl.position.y = 0.018; ssd.add(ssdl); ssd.position.set(0.7, -0.01, 0.0);
-      const ram = new THREE.Group(); [0, 0.2].forEach(z => { const s = box(0.9, 0.03, 0.17, M.pcb()); s.position.z = z; const ch = box(0.7, 0.01, 0.12, M.gold()); ch.position.y = 0.02; s.add(ch); ram.add(s); }); ram.position.set(-0.6, -0.01, -0.05);
-      const wifi = new THREE.Group(); wifi.add(box(0.3, 0.02, 0.22, M.pcb())); [-0.06, 0.06].forEach(x => { const a = cyl(0.02, 0.02, M.gold(), 10); a.position.set(x, 0.02, 0.06); wifi.add(a); }); wifi.position.set(1.25, -0.01, -0.45);
-      const cool = new THREE.Group(); const f = fan(0.32); f.rotation.x = -Math.PI / 2; cool.add(f);
-      [0, 0.12].forEach(z => { const pipe = box(1.5, 0.035, 0.07, M.copper()); pipe.position.set(0.75, 0.0, z - 0.06); cool.add(pipe); });
-      const plate = box(0.4, 0.02, 0.4, M.copper()); plate.position.set(1.1, -0.01, 0); cool.add(plate);
-      cool.position.set(-0.95, 0.03, -0.6);
-      const batt = new THREE.Group(); [-0.9, 0, 0.9].forEach(x => batt.add(at(rbox(0.85, 0.06, 0.55, 0.03, M.dark()), x, 0, 0))); batt.position.set(0, -0.07, 0.62);
-      const spk = new THREE.Group(); [-1.4, 1.4].forEach(x => spk.add(at(rbox(0.25, 0.05, 0.5, 0.02, M.grille()), x, 0, 0))); spk.position.set(0, -0.05, 0.55);
-      const sc = screws([[-1.45, -0.18, 0.95], [1.45, -0.18, 0.95], [-1.45, -0.18, -0.95], [1.45, -0.18, -0.95], [0, -0.18, -0.95], [-0.7, -0.18, 0.95], [0.7, -0.18, 0.95]], 0.04, 0.07, '-y');
-      add('screws', sc, [0, -2.0, 0], { t: 'ברגי המכסה', what: 'ברגים קטנים שמחזיקים את המכסה התחתון, לפעמים באורכים שונים.', issues: 'בורג חסר גורם לרעשים ולמכסה שמתרומם.', fix: 'מסמנים כל בורג במקום שלו ומחזירים בדיוק.', heat: 0.1 });
+      // מחשב נייד דק בצבע אפור חלל: 3.2 × 2.2, מקלדת מלאה, משטח מגע מזכוכית, מסך עם מסגרת דקה
+      const sg = new THREE.MeshPhysicalMaterial({ color: 0x5d6068, metalness: 1, roughness: 0.38, clearcoat: 0.2, clearcoatRoughness: 0.6 });
+      const sgDark = new THREE.MeshPhysicalMaterial({ color: 0x4a4d54, metalness: 1, roughness: 0.42 });
+      const keyM = new THREE.MeshStandardMaterial({ color: 0x0f1013, roughness: 0.62, metalness: 0.1 });
+      // גוף עליון: משטח אלומיניום, שקע מקלדת כהה ורשתות רמקול
+      const base = new THREE.Group();
+      base.add(at(slab(3.2, 2.2, 0.058, 0.13, sg, 0.012), 0, -0.029, 0));
+      const well = flat(rr(2.86, 1.06, 0.05), 2.86, 1.06, new THREE.MeshStandardMaterial({ color: 0x08080a, roughness: 0.8 })); well.rotation.x = -Math.PI / 2; well.position.set(0, 0.0125, -0.46); base.add(well);
+      // תאורה אחורית עדינה שמציצה בין המקשים
+      const glow = flat(rr(2.78, 0.98, 0.04), 2.78, 0.98, new THREE.MeshStandardMaterial({ color: 0x000000, emissive: RED, emissiveIntensity: 0.12 })); glow.rotation.x = -Math.PI / 2; glow.position.set(0, 0.0135, -0.46);
+      [-1.5, 1.5].forEach(x => { const gr = flat(rr(0.13, 0.95, 0.03), 0.13, 0.95, new THREE.MeshStandardMaterial({ map: grilleTex(), roughness: 0.6, metalness: 0.4 })); gr.material.map.repeat.set(1, 7); gr.rotation.x = -Math.PI / 2; gr.position.set(x, 0.0125, -0.46); base.add(gr); });
+      // חריץ לפתיחת המכסה ונורית מצב
+      base.add(at(box(0.5, 0.02, 0.02, M.black()), 0, -0.02, 1.1));
+
+      // מקלדת: 6 שורות בפריסה אמיתית, מקשים עם פינות מעוגלות
+      const kb = new THREE.Group();
+      const u = 2.74 / 15, gap = 0.024, keys = [];
+      const rows = [[[1.5, ...Array(12).fill(1), 1.5], 0.55], [[...Array(13).fill(1), 2], 1], [[1.5, ...Array(12).fill(1), 1.5], 1], [[1.75, ...Array(11).fill(1), 2.25], 1], [[2.25, ...Array(10).fill(1), 2.75], 1], [[1, 1, 1.25, 1.25, 5, 1.25, 1.25, 1, 1, 1], 1]];
+      let zc = -0.46 - 0.49;
+      rows.forEach(([ws, dd]) => { const kd = u * dd; let x = -1.37; ws.forEach(w => { keys.push([w * u - gap, 0.026, kd - gap, x + w * u / 2, 0.026, zc + kd / 2]); x += w * u; }); zc += kd + 0.0; });
+      kb.add(mbox(keys, keyM, 0.012)); kb.add(glow);
+      // משטח מגע מזכוכית
+      const pad = slab(1.25, 0.72, 0.008, 0.05, new THREE.MeshPhysicalMaterial({ color: 0x4f525a, metalness: 0.2, roughness: 0.16, clearcoat: 1 })); pad.position.set(0, 0.016, 0.55); kb.add(pad);
+      // כבל שטוח של המקלדת
+      kb.add(at(box(0.5, 0.004, 0.3, M.flex()), 0.2, -0.03, -0.05));
+
+      // מכסה תחתון עם פתחי אוורור, רגליות גומי ארוכות
+      const bottom = new THREE.Group();
+      bottom.add(slab(3.2, 2.2, 0.03, 0.13, sgDark, 0.008));
+      const vents = []; for (let i = 0; i < 34; i++) vents.push([0.035, 0.006, 0.32, -1.25 + i * 0.075, -0.022, -0.72]);
+      bottom.add(mbox(vents, M.black()));
+      bottom.add(mbox([[2.6, 0.02, 0.09, 0, -0.026, 0.88], [2.6, 0.02, 0.09, 0, -0.026, -0.92]], M.rubber(), 0.01));
+      bottom.position.y = -0.093;
+      const sc = screws([[-1.45, -0.1, 0.95], [1.45, -0.1, 0.95], [-1.45, -0.1, -0.95], [1.45, -0.1, -0.95], [0, -0.1, -0.95], [-0.7, -0.1, 0.95], [0.7, -0.1, 0.95], [-0.7, -0.1, -0.95], [0.7, -0.1, -0.95]], 0.032, 0.06, '-y');
+
+      // לוח אם בצורה של מחשב דק, עם מעבד וזיכרון מולחם
+      const board = new THREE.Group();
+      board.add(at(slab(1.5, 0.82, 0.016, 0.06, M.pcb()), 0, 0, 0));
+      const die = rbox(0.24, 0.02, 0.24, 0.01, new THREE.MeshPhysicalMaterial({ color: 0x101114, metalness: 0.5, roughness: 0.18, clearcoat: 1 })); die.position.set(0, 0.018, 0.0); board.add(die);
+      [[-0.22, 0], [0.22, 0], [0, -0.22], [0, 0.22]].forEach(([x, z]) => board.add(at(chip(0.13, 0.1), x, 0.008, z)));
+      for (let i = 0; i < 26; i++) board.add(at(box(0.02 + Math.random() * 0.03, 0.01, 0.012, Math.random() < 0.5 ? M.gold() : M.dark()), -0.68 + Math.random() * 1.36, 0.013, -0.36 + Math.random() * 0.72));
+      board.add(at(box(0.2, 0.025, 0.06, M.black()), 0.62, 0.02, 0.36));
+      board.position.set(0, -0.075, -0.5);
+
+      // קירור: שני מאווררי בלואר, צינורות נחושת וצלעות בגב
+      const cool = new THREE.Group();
+      const plate = rbox(0.34, 0.025, 0.34, 0.01, M.copper()); plate.position.set(0, 0.0, 0); cool.add(plate);
+      [-1, 1].forEach(s => {
+        const bf = blower(0.24, 0.07); bf.position.set(s * 1.1, 0, 0.05); cool.add(bf);
+        const fs = finStack(28, 0.5, 0.06, 0.12); fs.position.set(s * 1.05, 0, -0.38); cool.add(fs);
+        [-0.04, 0.04].forEach(dz => cool.add(tube([[s * 0.1, 0.012, dz], [s * 0.45, 0.02, dz - 0.05], [s * 0.75, 0.02, -0.3 + dz], [s * 1.3, 0.01, -0.36 + dz]], 0.018, M.copper())));
+      });
+      cool.position.set(0, -0.035, -0.5);
+
+      // כונן SSD בתקן M.2 עם מדבקה
+      const ssd = new THREE.Group();
+      ssd.add(box(0.62, 0.012, 0.16, M.pcb()));
+      [-0.14, 0.08].forEach(x => ssd.add(at(chip(0.14, 0.11), x, 0.006, 0)));
+      const sl = label([['NVMe SSD', 46, 800], ['M.2 2280 · PCIe', 30, 500]], 0.42, 0.13); sl.rotation.x = -Math.PI / 2; sl.position.set(-0.03, 0.034, 0); ssd.add(sl);
+      ssd.add(at(box(0.05, 0.014, 0.12, M.gold()), 0.31, 0, 0));
+      ssd.position.set(0.32, -0.055, 0.0);
+
+      // שני כרטיסי זיכרון SO-DIMM עם שבבים
+      const ram = new THREE.Group();
+      [0, 0.2].forEach(z => {
+        const s = new THREE.Group(); s.add(box(0.68, 0.012, 0.18, M.pcb()));
+        [-0.24, -0.08, 0.08, 0.24].forEach(x => s.add(at(chip(0.11, 0.09), x, 0.006, 0)));
+        s.add(at(box(0.66, 0.013, 0.02, M.gold()), 0, 0, 0.09)); s.position.z = z; s.position.y = z * 0.08; ram.add(s);
+      });
+      ram.position.set(-0.4, -0.055, -0.05);
+
+      // כרטיס WiFi עם שני כבלי אנטנה שעולים לציר
+      const wifi = new THREE.Group();
+      wifi.add(box(0.22, 0.01, 0.3, M.pcb())); wifi.add(at(rbox(0.16, 0.014, 0.16, 0.005, M.steel()), 0, 0.01, 0.03));
+      [[-0.05, 0x111111], [0.05, 0x8b8f99]].forEach(([x, c]) => { wifi.add(at(cyl(0.015, 0.012, M.gold(), 12), x, 0.012, -0.1)); wifi.add(tube([[x, 0.015, -0.1], [x, 0.02, -0.25], [x - 0.2, 0.03, -0.45], [x - 0.8, 0.04, -0.5]], 0.008, new THREE.MeshStandardMaterial({ color: c, roughness: 0.5 }))); });
+      wifi.position.set(0.95, -0.06, -0.48);
+
+      // סוללה: שלושה תאים עם מדבקות ובקר הגנה
+      const batt = new THREE.Group();
+      const bmat = new THREE.MeshPhysicalMaterial({ color: 0x16171b, metalness: 0.5, roughness: 0.32, clearcoat: 0.7 });
+      [-0.86, 0, 0.86].forEach((x, i) => {
+        batt.add(at(rbox(0.8, 0.05, 0.62, 0.02, bmat), x, 0, 0));
+        const lb = label([['Li-ion Polymer', 40, 700], ['11.55V · 3 Cells', 30, 500], [`CELL ${i + 1}`, 26, 400, '#9a9ba3']], 0.6, 0.42); lb.rotation.x = -Math.PI / 2; lb.position.set(x, 0.0262, 0); batt.add(lb);
+      });
+      batt.add(at(box(2.4, 0.03, 0.08, M.pcb()), 0, 0, -0.36));
+      batt.add(at(box(0.18, 0.02, 0.12, M.black()), 0.3, 0.015, -0.42));
+      batt.position.set(0, -0.06, 0.52);
+
+      // רמקולים בצדדים
+      const spk = new THREE.Group(); [-1.42, 1.42].forEach(x => { spk.add(at(rbox(0.22, 0.05, 0.62, 0.02, M.black()), x, 0, 0)); const gr = box(0.16, 0.005, 0.5, M.grille()); gr.position.set(x, 0.027, 0); spk.add(gr); });
+      spk.position.set(0, -0.06, 0.52);
+
+      // מכסה ומסך: גב אלומיניום, זכוכית שחורה עם מסגרת דקה, מצלמת רשת וציר
+      const lid = new THREE.Group();
+      lid.add(at(slab(3.2, 2.1, 0.045, 0.13, sg, 0.01), 0, 0, -1.05));
+      const bez = flat(rr(3.16, 2.06, 0.11), 3.16, 2.06, new THREE.MeshPhysicalMaterial({ color: 0x050506, roughness: 0.35, clearcoat: 0.4, clearcoatRoughness: 0.4, envMapIntensity: 0.35, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })); bez.rotation.x = -Math.PI / 2; bez.position.set(0, 0.0345, -1.05); lid.add(bez);
+      const lt = screenTexL();
+      const disp = flat(rr(3.0, 1.84, 0.03), 3.0, 1.84, new THREE.MeshStandardMaterial({ map: lt, emissive: 0xffffff, emissiveMap: lt, emissiveIntensity: 0.32, roughness: 0.5, envMapIntensity: 0.3, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); disp.rotation.x = -Math.PI / 2; disp.position.set(0, 0.0352, -1.1); lid.add(disp);
+      const cam = cyl(0.018, 0.004, M.emis(0x14162a, 0.3), 16); cam.position.set(0, 0.036, -2.06); lid.add(cam);
+      const hinge = cyl(0.055, 2.5, M.dark(), 24); hinge.rotation.z = Math.PI / 2; hinge.position.set(0, -0.02, -0.02); lid.add(hinge);
+      lid.add(at(box(0.6, 0.004, 0.25, M.flex()), 0.6, 0.0, -0.18));
+      lid.position.set(0, 0.0, -1.08); lid.rotation.x = 1.32;
+
+      add('screws', sc, [0, -2.0, 0], { t: 'ברגי המכסה', what: 'ברגים קטנים שמחזיקים את המכסה התחתון, לפעמים באורכים שונים ועם ראש מיוחד.', issues: 'בורג חסר גורם לרעשים ולמכסה שמתרומם.', fix: 'מסמנים כל בורג במקום שלו ומחזירים בדיוק.', heat: 0.1 });
       add('bottom', bottom, [0, -1.4, 0], { t: 'מכסה תחתון', what: 'הפאנל שמגן על הרכיבים, עם פתחי אוורור ורגליות גומי.', issues: 'פתחי אוורור סתומים באבק, רגליות שנפלו.', fix: 'פתיחה בטוחה, ניקוי אבק והחלפת רגליות.', heat: 0.25, outer: true });
-      add('keyboard', kb, [0, 1.6, 0], { t: 'מקלדת ומשטח מגע', what: 'מקלדת ומשטח מגע שמחוברים ללוח בכבלים שטוחים.', issues: 'מקשים שלא עובדים, נוזל שנשפך על המקלדת.', fix: 'ניקוי והחלפת מקלדת.', heat: 0.25, outer: true });
-      add('ssd', ssd, [1.0, 0.95, 0.4], { t: 'כונן SSD', what: 'האחסון שעליו יושבים מערכת ההפעלה והקבצים.', issues: 'מחשב איטי (במיוחד עם דיסק ישן), שגיאות אתחול.', fix: 'שדרוג ל־SSD מהיר והעברת כל המידע.', heat: 0.55 });
-      add('ram', ram, [-0.6, 0.95, 0.5], { t: 'זיכרון RAM', what: 'זיכרון עבודה שמאפשר להריץ כמה תוכנות יחד.', issues: 'תקיעות כשפותחים הרבה לשוניות או תוכנות.', fix: 'בודקים התאמה ומשדרגים זיכרון כשאפשר.', heat: 0.5 });
-      add('wifi', wifi, [0.8, 0.9, -0.2], { t: 'כרטיס רשת אלחוטית', what: 'הכרטיס שאחראי על WiFi ו־Bluetooth, עם כבלי אנטנה.', issues: 'WiFi שמתנתק או לא מופיע, קליטה חלשה.', fix: 'בדיקת כבלי אנטנה, דרייברים והחלפת כרטיס.', heat: 0.45 });
-      add('cooling', cool, [-0.8, 1.15, -0.5], { t: 'מאוורר וצינורות חום', what: 'מאוורר וצינורות נחושת שמוציאים את החום מהמעבד ומכרטיס המסך.', issues: 'רעש, התחממות, כיבוי פתאומי.', fix: 'ניקוי אבק והחלפת משחה תרמית.', heat: 1 });
-      add('battery', batt, [0, 0.55, 1.15], { t: 'סוללה', what: 'סוללת ליתיום מובנית, בכמה תאים.', issues: 'המחשב לא מחזיק בלי מטען, סוללה נפוחה שמרימה את המשטח.', fix: 'החלפת סוללה מתאימה לדגם.', heat: 0.4 });
-      add('speakers', spk, [0, 0.45, 0.9], { t: 'רמקולים', what: 'שני רמקולים קטנים בצדדים.', issues: 'קול חלש, צרימות, צד אחד שלא עובד.', fix: 'בדיקת חיבורים והחלפת רמקולים.', heat: 0.2 });
-      add('screen', lid, [0, 0.35, -1.0], { t: 'מסך וצירים', what: 'המסך, הכבל שעובר בציר והצירים שמחזיקים אותו.', issues: 'מסך שבור, הבהובים, ציר שבור או קשה.', fix: 'החלפת מסך, כבל מסך או צירים.', heat: 0.3 });
-      add('board', board, [0, 0.3, 0], { t: 'לוח אם', what: 'מעבד, בקרים ומעגלי טעינה, הכול על לוח אחד.', issues: 'לא נדלק, לא נטען, תקלות אחרי נוזלים.', fix: 'אבחון ותיקון ברמת הלוח.', heat: 0.85 });
+      add('keyboard', kb, [0, 1.6, 0.2], { t: 'מקלדת ומשטח מגע', what: 'מקלדת עם תאורה אחורית ומשטח מגע מזכוכית, שמחוברים ללוח בכבלים שטוחים.', issues: 'מקשים שלא עובדים, נוזל שנשפך על המקלדת, משטח מגע שלא לוחץ.', fix: 'ניקוי והחלפת מקלדת או משטח מגע.', heat: 0.25, outer: true });
+      add('ssd', ssd, [1.0, 0.95, 0.5], { t: 'כונן SSD', what: 'כונן M.2 מהיר: כאן יושבים מערכת ההפעלה וכל הקבצים.', issues: 'מחשב איטי (במיוחד עם דיסק ישן), שגיאות אתחול.', fix: 'שדרוג ל־SSD מהיר והעברת כל המידע.', heat: 0.55 });
+      add('ram', ram, [-0.9, 0.95, 0.5], { t: 'זיכרון RAM', what: 'שני כרטיסי זיכרון שמאפשרים להריץ כמה תוכנות יחד.', issues: 'תקיעות כשפותחים הרבה לשוניות או תוכנות.', fix: 'בודקים התאמה ומשדרגים זיכרון כשאפשר.', heat: 0.5 });
+      add('wifi', wifi, [0.9, 0.9, -0.1], { t: 'כרטיס רשת אלחוטית', what: 'הכרטיס שאחראי על WiFi ו־Bluetooth, עם שני כבלי אנטנה שעולים למסך.', issues: 'WiFi שמתנתק או לא מופיע, קליטה חלשה.', fix: 'בדיקת כבלי אנטנה, דרייברים והחלפת כרטיס.', heat: 0.45 });
+      add('cooling', cool, [0, 1.25, -0.35], { t: 'מאווררים וצינורות חום', what: 'שני מאווררים, צינורות נחושת וצלעות קירור שמוציאים את החום מהמעבד החוצה דרך הגב.', issues: 'רעש, התחממות, כיבוי פתאומי.', fix: 'ניקוי אבק מהצלעות והמאווררים והחלפת משחה תרמית.', heat: 1 });
+      add('battery', batt, [0, 0.55, 1.15], { t: 'סוללה', what: 'סוללת ליתיום מובנית בשלושה תאים, עם בקר הגנה.', issues: 'המחשב לא מחזיק בלי מטען, סוללה נפוחה שמרימה את המשטח.', fix: 'החלפת סוללה מתאימה לדגם.', heat: 0.4 });
+      add('speakers', spk, [0, 0.45, 0.9], { t: 'רמקולים', what: 'שני רמקולים בצדדים, מתחת לרשתות שליד המקלדת.', issues: 'קול חלש, צרימות, צד אחד שלא עובד.', fix: 'בדיקת חיבורים והחלפת רמקולים.', heat: 0.2 });
+      add('screen', lid, [0, 0.35, -1.0], { t: 'מסך וצירים', what: 'המסך עם מסגרת זכוכית דקה ומצלמת רשת, הכבל שעובר בציר והצירים שמחזיקים אותו.', issues: 'מסך שבור, הבהובים, ציר שבור או קשה.', fix: 'החלפת מסך, כבל מסך או צירים.', heat: 0.3 });
+      add('board', board, [0, 0.3, 0], { t: 'לוח אם', what: 'מעבד, זיכרון מהיר, בקרים ומעגלי טעינה, הכול על לוח אחד.', issues: 'לא נדלק, לא נטען, תקלות אחרי נוזלים.', fix: 'אבחון ותיקון ברמת הלוח.', heat: 0.85 });
       add(null, base, null, { outer: true, heat: 0.3 });
     },
     symptoms: [
@@ -352,39 +494,119 @@ const DEVICES = {
   pc: {
     label: 'מחשב גיימינג', cam: [4.2, 2.2, 4.6], floor: 0.6,
     build(add) {
+      // מארז מגדל: שלד פלדה שחור, רשת קדמית ועליונה, מגן ספק, דופן זכוכית
+      const steel = new THREE.MeshPhysicalMaterial({ color: 0x15161a, metalness: 0.75, roughness: 0.42, clearcoat: 0.3 });
+      const meshM = new THREE.MeshStandardMaterial({ map: grilleTex(), color: 0x6a6c74, metalness: 0.35, roughness: 0.75, envMapIntensity: 0.5 }); meshM.map.repeat.set(14, 14);
       const caseG = new THREE.Group();
-      const back = box(0.06, 3.6, 3.6, M.dark()); back.position.x = -1.0; caseG.add(back);
-      [[0, 1.8, 0, 2.0, 0.05, 3.6], [0, -1.8, 0, 2.0, 0.05, 3.6], [0, 0, -1.8, 2.0, 3.6, 0.05]].forEach(([x, y, z, w, h, d]) => caseG.add(at(box(w, h, d, M.dark()), x, y, z)));
-      const shroud = box(1.9, 0.08, 3.5, M.dark()); shroud.position.set(0, -1.0, 0); caseG.add(shroud);
-      const rgb = box(0.02, 3.5, 0.03, M.emis(RED, 2.2)); rgb.position.set(0.98, 0, 1.78); caseG.add(rgb);
-      const glass = box(0.02, 3.55, 3.55, M.tint()); glass.position.x = 1.0;
-      const board = new THREE.Group(); board.add(box(0.04, 2.8, 2.4, M.pcb()));
-      const vrm = box(0.12, 0.25, 1.2, M.alu(0x55585f)); vrm.position.set(0.08, 1.15, -0.1); board.add(vrm);
-      const io = box(0.14, 0.9, 0.3, M.alu(0x3a3c42)); io.position.set(0.09, 0.8, -1.1); board.add(io);
-      board.position.set(-0.92, 0.25, -0.35);
-      const gpu = new THREE.Group(); gpu.add(rbox(0.5, 0.42, 2.3, 0.04, M.dark()));
-      [-0.65, 0.05, 0.75].forEach(z => { const f = fan(0.2, M.black(), 7); f.rotation.x = Math.PI / 2; f.position.set(0, -0.22, z); gpu.add(f); });
-      gpu.add(at(box(0.51, 0.03, 1.8, M.emis(0x7a5cff, 2)), 0, 0.2, 0));
-      gpu.add(at(box(0.45, 0.1, 2.2, M.alu(0x6a6d75)), 0, 0.26, 0));
-      gpu.position.set(-0.55, -0.35, -0.2);
-      const cpu = new THREE.Group(); const block = cyl(0.36, 0.18, M.alu()); block.rotation.z = Math.PI / 2; cpu.add(block); const ring = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.025, 8, 40), M.emis(RED, 2.4)); ring.rotation.y = Math.PI / 2; ring.position.x = 0.1; cpu.add(ring);
-      [-0.15, 0.15].forEach(z => { const tube = cyl(0.04, 1.6, M.rubber(), 12); tube.position.set(0.05, 0.75, z); cpu.add(tube); });
-      cpu.position.set(-0.78, 0.85, -0.3);
-      const rad = new THREE.Group(); rad.add(box(1.7, 0.12, 0.5, M.dark())); [-0.45, 0.45].forEach(x => { const f = fan(0.2, M.black(), 7); f.rotation.x = Math.PI / 2; f.position.set(x, -0.1, 0); rad.add(f); }); rad.position.set(0, 1.65, -0.3);
-      const ram = new THREE.Group(); [0, 0.14, 0.28, 0.42].forEach(z => { const s = box(0.3, 1.0, 0.04, M.dark()); s.position.z = z; s.add(at(box(0.31, 0.06, 0.045, M.emis(z % 0.28 === 0 ? GOLD : RED, 2.2)), 0, 0.5, 0)); ram.add(s); });
-      ram.position.set(-0.75, 0.85, 0.35);
-      const psu = new THREE.Group(); psu.add(rbox(1.6, 0.7, 1.4, 0.05, M.black())); const pf = fan(0.25, M.black(), 9); pf.rotation.x = Math.PI / 2; pf.position.set(0, 0.36, 0); psu.add(pf); psu.position.set(-0.1, -1.4, -0.95);
-      const nvme = new THREE.Group(); nvme.add(box(0.03, 0.18, 0.7, M.pcb())); nvme.add(at(box(0.04, 0.16, 0.6, M.alu(0x4a4d55)), 0.03, 0, 0)); nvme.position.set(-0.86, 0.0, 0.5);
-      const fans = new THREE.Group(); [0.9, -0.1].forEach(y => { const f = fan(0.42, M.emis(0x3a2a66, 0.8), 9); f.rotation.y = Math.PI / 2; f.position.set(0, y, 0); fans.add(f); }); fans.position.set(-0.1, 0.2, 1.74); fans.rotation.y = Math.PI / 2;
-      add('glass', glass, [1.8, 0, 0], { t: 'דופן זכוכית', what: 'דופן זכוכית מחוסמת שמראה את הרכיבים.', issues: 'שריטות, סדקים, ברגים חסרים.', fix: 'פירוק והחלפת דופן.', heat: 0.1, outer: true });
-      add('board', board, [-0.6, 0, 0], { t: 'לוח אם', what: 'מחבר את כל הרכיבים יחד, עם מייצבי מתח למעבד ופאנל חיבורים.', issues: 'יציאות שלא עובדות, בעיות אתחול.', fix: 'הרכבה מסודרת, עדכוני BIOS וסידור כבלים.', heat: 0.5 });
-      add('cpu', cpu, [1.4, 0.7, 0], { t: 'מעבד וקירור', what: 'המעבד והקירור שלו: כאן קירור נוזלי עם משאבה וצינורות לרדיאטור.', issues: 'התחממות, נפילות ביצועים, כיבויים.', fix: 'בחירת קירור נכון, משחה תרמית והגדרות BIOS.', heat: 0.95 });
-      add('rad', rad, [0.4, 1.1, 0], { t: 'רדיאטור', what: 'הרדיאטור והמאווררים שמוציאים את החום של הקירור הנוזלי.', issues: 'רעש, אבק בין הצלעות, משאבה חלשה.', fix: 'ניקוי, בדיקת זרימה והגדרת עקומת מאווררים.', heat: 0.7 });
-      add('ram', ram, [1.3, 0.5, 0.6], { t: 'זיכרון RAM', what: 'זיכרון מהיר עם תאורה, בערוץ כפול.', issues: 'מסך כחול, מחשב שלא עולה אחרי שדרוג.', fix: 'התאמה ללוח, הפעלת פרופיל מהירות ובדיקות יציבות.', heat: 0.45 });
-      add('nvme', nvme, [1.6, 0, 0.6], { t: 'כונן NVMe', what: 'כונן SSD מהיר שמותקן ישירות על הלוח, מתחת לצלעון קירור.', issues: 'זמני טעינה ארוכים, מקום שנגמר.', fix: 'שדרוג אחסון, התקנת Windows והעברת מידע.', heat: 0.6 });
-      add('gpu', gpu, [1.6, -0.3, 0.2], { t: 'כרטיס מסך', what: 'מעבד גרפי שמריץ משחקים, עריכת וידאו ובינה מלאכותית.', issues: 'קריסות במשחקים, ארטיפקטים, מאווררים רועשים.', fix: 'התקנה, החלפת משחה תרמית ושדרוג לכרטיס מתאים.', heat: 1 });
-      add('psu', psu, [0.9, -0.8, 0], { t: 'ספק כוח', what: 'מספק חשמל יציב לכל הרכיבים.', issues: 'כיבויים בעומס, ריח שרוף, מחשב שלא נדלק.', fix: 'חישוב הספק נכון והחלפה לספק איכותי.', heat: 0.6 });
-      add('fans', fans, [0, 0, 1.2], { t: 'מאווררים וזרימת אוויר', what: 'מכניסים אוויר קר מקדימה ומוציאים אוויר חם.', issues: 'רעש, אבק, טמפרטורות גבוהות.', fix: 'תכנון זרימת אוויר, ניקוי והגדרת עקומות מאווררים.', heat: 0.15 });
+      caseG.add(at(box(0.05, 3.6, 3.6, steel), -1.0, 0, 0));
+      caseG.add(at(box(2.0, 0.05, 3.6, steel), 0, -1.8, 0));
+      caseG.add(at(box(2.0, 0.05, 3.6, meshM), 0, 1.8, 0));
+      caseG.add(at(box(2.0, 3.6, 0.05, meshM), 0, 0, 1.8));
+      // גב המארז: פתח מאוורר, כיסויי חריצים ופתח לספק
+      const rear = new THREE.Group(); rear.add(box(2.0, 3.6, 0.05, steel));
+      const slots = []; for (let i = 0; i < 7; i++) slots.push([0.08, 0.06, 0.06, -0.55, -0.15 - i * 0.12, 0]); rear.add(mbox(slots, M.steel()));
+      rear.position.z = -1.8; caseG.add(rear);
+      const rf = caseFan(0.4, 0xffffff, 0.5); rf.position.set(-0.05, 1.0, -1.72); caseG.add(rf);
+      // מגן ספק עם חלון קטן ורגליות
+      caseG.add(at(box(1.9, 0.05, 3.5, steel), 0, -0.95, 0));
+      caseG.add(at(box(0.05, 0.85, 3.5, steel), 0.95, -1.38, 0));
+      caseG.add(mbox([[0.3, 0.08, 0.3, -0.7, -1.86, -1.5], [0.3, 0.08, 0.3, 0.7, -1.86, -1.5], [0.3, 0.08, 0.3, -0.7, -1.86, 1.5], [0.3, 0.08, 0.3, 0.7, -1.86, 1.5]], M.rubber(), 0.03));
+      const rgb = box(0.02, 3.4, 0.025, M.emis(RED, 0.7)); rgb.position.set(0.97, 0, 1.77); caseG.add(rgb);
+      // דופן זכוכית כהה עם מסגרת שחורה מודפסת
+      const glass = new THREE.Group();
+      glass.add(box(0.02, 3.58, 3.58, M.tint()));
+      glass.add(mbox([[0.022, 0.1, 3.58, 0, 1.74, 0], [0.022, 0.1, 3.58, 0, -1.74, 0], [0.022, 3.58, 0.1, 0, 0, 1.74], [0.022, 3.58, 0.1, 0, 0, -1.74]], M.black()));
+      glass.add(screws([[0.02, 1.62, 1.62], [0.02, -1.62, 1.62], [0.02, 1.62, -1.62], [0.02, -1.62, -1.62]], 0.045, 0.04, 'x'));
+      glass.position.x = 1.0;
+
+      // לוח אם ATX: צלעות קירור למתח, מכסה פאנל חיבורים, חריצי זיכרון ו־PCIe, מחבר 24 פינים
+      const board = new THREE.Group();
+      board.add(box(0.035, 2.8, 2.4, new THREE.MeshStandardMaterial({ map: pcbTex(), color: 0x505a56, metalness: 0.35, roughness: 0.5 })));
+      const hs = new THREE.MeshPhysicalMaterial({ color: 0x2b2d33, metalness: 0.9, roughness: 0.35, clearcoat: 0.4 });
+      const vrmTop = []; for (let i = 0; i < 9; i++) vrmTop.push([0.16, 0.22, 0.06, 0.1, 1.15, -0.75 + i * 0.1]); board.add(mbox(vrmTop, hs));
+      const vrmL = []; for (let i = 0; i < 7; i++) vrmL.push([0.16, 0.06, 0.2, 0.1, 0.95 - i * 0.1, -0.92]); board.add(mbox(vrmL, hs));
+      board.add(at(rbox(0.2, 0.85, 0.3, 0.03, hs), 0.11, 0.85, -1.08));
+      board.add(at(box(0.01, 0.5, 0.012, M.emis(RED, 0.9)), 0.215, 0.85, -0.94));
+      // שקע מעבד ומסגרת
+      board.add(at(box(0.04, 0.5, 0.5, M.steel()), 0.03, 0.62, -0.35));
+      // חריצי זיכרון
+      board.add(mbox([0, 1, 2, 3].map(i => [0.06, 1.1, 0.05, 0.04, 0.62, 0.12 + i * 0.11]), M.black()));
+      // חריצי PCIe: הראשי עם שריון פלדה
+      board.add(at(box(0.06, 0.06, 1.05, M.steel()), 0.04, -0.14, -0.55));
+      board.add(at(box(0.06, 0.05, 1.05, M.black()), 0.04, -0.78, -0.55));
+      // צלעון שבב בקר ומחבר חשמל 24 פינים
+      board.add(at(rbox(0.06, 0.4, 0.42, 0.03, hs), 0.05, -0.82, 0.62));
+      board.add(at(box(0.12, 0.6, 0.12, M.black()), 0.07, 0.35, 1.1));
+      board.position.set(-0.95, 0.25, -0.35);
+
+      // קירור נוזלי: משאבה על המעבד עם טבעת תאורה וצינורות לרדיאטור
+      const cpu = new THREE.Group();
+      const pump = cyl(0.3, 0.2, new THREE.MeshPhysicalMaterial({ color: 0x16171b, metalness: 0.6, roughness: 0.3, clearcoat: 1 }), 48); pump.rotation.z = Math.PI / 2; cpu.add(pump);
+      const cap = cyl(0.25, 0.012, new THREE.MeshPhysicalMaterial({ color: 0x050507, roughness: 0.05, clearcoat: 1 }), 48); cap.rotation.z = Math.PI / 2; cap.position.x = 0.105; cpu.add(cap);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.018, 8, 64), M.emis(RED, 0.9)); ring.rotation.y = Math.PI / 2; ring.position.x = 0.105; cpu.add(ring);
+      const tubeM = new THREE.MeshStandardMaterial({ color: 0x121215, roughness: 0.75 });
+      [-0.12, 0.12].forEach(z => cpu.add(tube([[0.0, 0.25, z], [0.1, 0.55, z * 1.2], [0.35, 0.85, z + 0.3], [0.45, 0.75, z + 0.9]], 0.045, tubeM)));
+      cpu.position.set(-0.8, 0.87, -0.7);
+
+      // רדיאטור 360 עליון: צלעות, מכלי קצה ושלושה מאווררים
+      const rad = new THREE.Group();
+      rad.add(at(finStack(70, 1.85, 0.08, 0.48, new THREE.MeshStandardMaterial({ color: 0x1d1e22, metalness: 0.7, roughness: 0.45 }), 'z'), 0, 0, 0));
+      rad.add(mbox([[0.52, 0.1, 0.12, 0, 0, -1.0], [0.52, 0.1, 0.12, 0, 0, 1.0], [0.52, 0.012, 1.9, 0, 0.05, 0], [0.52, 0.012, 1.9, 0, -0.05, 0]], steel));
+      [-0.62, 0, 0.62].forEach(z => { const f = caseFan(0.26, RED, 0.9); f.rotation.x = Math.PI / 2; f.position.set(0, -0.11, z); rad.add(f); });
+      rad.position.set(-0.3, 1.66, 0.2);
+
+      // זיכרון DDR5: ארבעה כרטיסים עם מפזרי חום ופס תאורה
+      const ram = new THREE.Group();
+      [0, 1, 2, 3].forEach(i => {
+        const s = new THREE.Group();
+        s.add(rbox(0.28, 1.04, 0.045, 0.01, new THREE.MeshPhysicalMaterial({ color: 0x1b1c21, metalness: 0.85, roughness: 0.32, clearcoat: 0.5 })));
+        s.add(at(box(0.04, 1.0, 0.035, M.emis(i % 2 ? GOLD : RED, 1.3)), 0.15, 0, 0));
+        s.add(at(box(0.01, 0.7, 0.047, M.alu(0x8a8d95)), 0.0, 0, 0));
+        s.position.set(0, 0, i * 0.11); ram.add(s);
+      });
+      ram.position.set(-0.75, 0.87, -0.23);
+
+      // ספק כוח עם מדבקה וכבל 24 פינים קלוע
+      const psu = new THREE.Group();
+      psu.add(rbox(1.3, 0.7, 1.4, 0.05, new THREE.MeshPhysicalMaterial({ color: 0x0d0e11, metalness: 0.5, roughness: 0.5 })));
+      const pg = box(1.0, 0.01, 1.0, M.grille()); pg.material.map = grilleTex(); pg.material.map.repeat.set(6, 6); pg.position.y = -0.355; psu.add(pg);
+      const pl = label([['POWER SUPPLY', 44, 800], ['850W · ATX 3.1', 34, 500], ['AC 100-240V ~ 50/60Hz', 24, 400, '#9a9ba3']], 0.9, 0.5); pl.rotation.y = Math.PI / 2; pl.position.set(0.652, 0, 0); psu.add(pl);
+      psu.add(tube([[0.3, 0.35, 0.6], [0.2, 0.7, 1.2], [-0.3, 1.4, 1.7], [-0.62, 2.0, 1.75]], 0.06, new THREE.MeshStandardMaterial({ color: 0x0b0b0d, roughness: 0.85 })));
+      psu.position.set(-0.2, -1.42, -1.0);
+
+      // כונן NVMe מתחת לצלעון קירור
+      const nvme = new THREE.Group();
+      nvme.add(box(0.03, 0.2, 0.72, M.pcb()));
+      nvme.add(at(rbox(0.06, 0.22, 0.76, 0.02, hs), 0.04, 0, 0));
+      nvme.add(mbox([0, 1, 2, 3, 4, 5].map(i => [0.02, 0.2, 0.02, 0.075, 0, -0.3 + i * 0.12]), hs));
+      nvme.position.set(-0.88, 0.2, 0.25);
+
+      // כרטיס מסך: מעטפת זוויתית, שלושה מאווררים, גב מתכת, צלעות וחיבור חשמל
+      const gpu = new THREE.Group();
+      gpu.add(rbox(0.95, 0.44, 2.3, 0.05, new THREE.MeshPhysicalMaterial({ color: 0x16171b, metalness: 0.7, roughness: 0.35, clearcoat: 0.6 })));
+      gpu.add(at(finStack(60, 2.1, 0.22, 0.85, M.alu(0x8d9098), 'z'), 0, 0.0, 0));
+      gpu.add(at(box(0.97, 0.03, 2.32, M.alu(0x3c3f46)), 0, 0.235, 0));
+      const bp = []; for (let i = 0; i < 12; i++) bp.push([0.4, 0.01, 0.05, 0.2, 0.252, -0.9 + i * 0.16]); gpu.add(mbox(bp, M.black()));
+      [-0.75, 0, 0.75].forEach(z => { const f = caseFan(0.33, 0xffffff, 0.25); f.rotation.x = Math.PI / 2; f.position.set(0, -0.24, z); gpu.add(f); });
+      gpu.add(at(box(0.02, 0.06, 1.6, M.emis(RED, 1.4)), 0.48, -0.15, 0.1));
+      gpu.add(at(box(0.05, 0.5, 0.9, M.steel()), -0.1, 0.0, -1.18));
+      gpu.add(at(box(0.08, 0.04, 0.16, M.black()), 0.42, 0.25, 0.3));
+      gpu.position.set(-0.45, -0.18, -0.4);
+
+      // שלושה מאווררים קדמיים עם טבעות תאורה
+      const fans = new THREE.Group();
+      [1.0, 0.15, -0.7].forEach(y => { const f = caseFan(0.4, RED, 1.0); f.position.set(-0.05, y, 0); fans.add(f); });
+      fans.position.set(0, 0.0, 1.7);
+
+      add('glass', glass, [1.8, 0, 0], { t: 'דופן זכוכית', what: 'דופן זכוכית מחוסמת עם מסגרת כהה, שמראה את הרכיבים.', issues: 'שריטות, סדקים, ברגים חסרים.', fix: 'פירוק והחלפת דופן.', heat: 0.1, outer: true });
+      add('board', board, [-0.6, 0, 0], { t: 'לוח אם', what: 'מחבר את כל הרכיבים: שקע מעבד, צלעות קירור למייצבי המתח, חריצי זיכרון, חריץ PCIe משוריין ומחבר חשמל.', issues: 'יציאות שלא עובדות, בעיות אתחול.', fix: 'הרכבה מסודרת, עדכוני BIOS וסידור כבלים.', heat: 0.5 });
+      add('cpu', cpu, [1.4, 0.4, -0.2], { t: 'מעבד וקירור נוזלי', what: 'המעבד מתחת למשאבה של הקירור הנוזלי, עם צינורות שמובילים את הנוזל לרדיאטור.', issues: 'התחממות, נפילות ביצועים, כיבויים, משאבה רועשת.', fix: 'בחירת קירור נכון, משחה תרמית והגדרות BIOS.', heat: 0.95 });
+      add('rad', rad, [0.3, 0.75, 0], { t: 'רדיאטור 360', what: 'רדיאטור עם שלושה מאווררים שמוציאים את החום של הקירור הנוזלי מלמעלה.', issues: 'רעש, אבק בין הצלעות, משאבה חלשה.', fix: 'ניקוי, בדיקת זרימה והגדרת עקומת מאווררים.', heat: 0.7 });
+      add('ram', ram, [1.3, 0.5, 0.5], { t: 'זיכרון RAM', what: 'ארבעה כרטיסי DDR5 עם מפזרי חום ותאורה.', issues: 'מסך כחול, מחשב שלא עולה אחרי שדרוג.', fix: 'התאמה ללוח, הפעלת פרופיל מהירות ובדיקות יציבות.', heat: 0.45 });
+      add('nvme', nvme, [1.6, 0.1, 0.7], { t: 'כונן NVMe', what: 'כונן SSD מהיר שמותקן ישירות על הלוח, מתחת לצלעון קירור.', issues: 'זמני טעינה ארוכים, מקום שנגמר.', fix: 'שדרוג אחסון, התקנת Windows והעברת מידע.', heat: 0.6 });
+      add('gpu', gpu, [1.6, -0.35, 0.2], { t: 'כרטיס מסך', what: 'מעבד גרפי עם שלושה מאווררים, צלעות קירור וגב מתכת. מריץ משחקים, עריכת וידאו ובינה מלאכותית.', issues: 'קריסות במשחקים, ארטיפקטים, מאווררים רועשים.', fix: 'התקנה, החלפת משחה תרמית ושדרוג לכרטיס מתאים.', heat: 1 });
+      add('psu', psu, [0.9, -0.8, 0], { t: 'ספק כוח', what: 'מספק חשמל יציב לכל הרכיבים, עם כבלים קלועים ללוח ולכרטיס המסך.', issues: 'כיבויים בעומס, ריח שרוף, מחשב שלא נדלק.', fix: 'חישוב הספק נכון והחלפה לספק איכותי.', heat: 0.6 });
+      add('fans', fans, [0, 0, 1.2], { t: 'מאווררים וזרימת אוויר', what: 'שלושה מאווררים מכניסים אוויר קר מקדימה, והרדיאטור והמאוורר האחורי מוציאים אוויר חם.', issues: 'רעש, אבק, טמפרטורות גבוהות.', fix: 'תכנון זרימת אוויר, ניקוי והגדרת עקומות מאווררים.', heat: 0.15 });
       add(null, caseG, null, { outer: true, heat: 0.15 });
     },
     symptoms: [
@@ -410,31 +632,87 @@ const DEVICES = {
   console: {
     label: 'קונסולה', cam: [3.4, 1.8, 4.0], floor: 0.45,
     build(add) {
+      // קונסולה עומדת: שלד שחור, שני פנלים לבנים מעוגלים, פס תאורה וחריצי אוורור עליונים
+      const white = new THREE.MeshPhysicalMaterial({ color: 0xa4a6ad, metalness: 0, roughness: 0.5, clearcoat: 0.35, clearcoatRoughness: 0.4, envMapIntensity: 0.35 });
+      const gloss = new THREE.MeshPhysicalMaterial({ color: 0x0a0a0c, metalness: 0.3, roughness: 0.18, clearcoat: 1 });
       const body = new THREE.Group();
-      const core = rbox(0.5, 3.0, 2.2, 0.08, M.black()); core.position.x = -0.2; body.add(core);
-      const mb = box(0.03, 2.6, 2.0, M.pcb()); mb.position.set(0.07, 0, 0); body.add(mb);
-      const shell = (s) => { const p = rbox(0.12, 3.3, 2.4, 0.1, M.white()); p.position.x = s * 0.52; return p; };
-      const left = shell(-1), right = shell(1);
-      const light = box(0.02, 3.1, 0.04, M.emis(0x3d7bff, 2.2)); light.position.set(0.36, 0, 1.12);
-      const fanG = fan(0.6, M.dark(), 11); fanG.rotation.y = Math.PI / 2; fanG.position.set(0.12, 0.6, 0);
-      const apu = new THREE.Group(); apu.add(box(0.5, 0.9, 1.3, M.copper())); for (let i = 0; i < 10; i++) apu.add(at(box(0.52, 0.02, 1.3, M.alu()), 0, -0.4 + i * 0.09, 0)); apu.position.set(0.15, -0.5, 0.1);
-      const psu = rbox(0.3, 0.8, 0.9, 0.04, M.dark()); psu.position.set(0.12, 1.05, -0.55);
-      const ssd = new THREE.Group(); ssd.add(box(0.04, 0.2, 0.8, M.pcb())); ssd.add(at(box(0.05, 0.16, 0.5, M.dark()), 0.02, 0, 0)); ssd.position.set(0.3, -1.2, -0.5);
-      const hdmi = new THREE.Group(); hdmi.add(rbox(0.12, 0.08, 0.3, 0.02, M.alu())); [-0.06, 0.06].forEach(z => hdmi.add(at(box(0.03, 0.02, 0.02, M.gold()), 0.05, -0.05, z))); hdmi.position.set(0, -1.1, -1.12);
-      const pad = new THREE.Group(); pad.add(rbox(1.1, 0.25, 0.6, 0.12, M.white()));
-      [-0.3, 0.3].forEach(x => { const s = cyl(0.09, 0.12, M.black()); s.position.set(x, 0.17, 0.08); pad.add(s); });
-      const tp = rbox(0.4, 0.02, 0.25, 0.04, M.dark()); tp.position.set(0, 0.13, -0.12); pad.add(tp);
+      body.add(at(rbox(0.42, 3.0, 2.2, 0.08, gloss), -0.2, 0, 0));
+      const tv = []; for (let i = 0; i < 22; i++) tv.push([0.3, 0.02, 0.05, -0.2, 1.5, -0.95 + i * 0.09]); body.add(mbox(tv, M.black()));
+      body.add(at(box(0.03, 2.6, 2.0, new THREE.MeshStandardMaterial({ map: pcbTex(), color: 0x4c5a52, metalness: 0.35, roughness: 0.5 })), 0.03, 0, 0));
+      // מגן מתכת מעל הלוח
+      body.add(at(box(0.012, 2.5, 1.9, new THREE.MeshStandardMaterial({ color: 0x8c9098, metalness: 0.9, roughness: 0.45, transparent: true, opacity: 0.35, depthWrite: false })), 0.33, 0, 0));
+      const panel = s => { const p = ext(rr(2.45, 3.35, 0.38), 0.1, white, 0.03); p.rotation.y = Math.PI / 2; p.position.x = s * 0.53; return p; };
+      const left = panel(-1), right = panel(1);
+      const light = box(0.02, 3.0, 0.03, M.emis(0x3d7bff, 1.4)); light.position.set(0.4, 0, 1.13);
+      const lightL = box(0.02, 3.0, 0.03, M.emis(0x3d7bff, 1.4)); lightL.position.set(-0.4, 0, 1.13);
+
+      // מאוורר בלואר גדול
+      const fanG = blower(0.5, 0.17); fanG.rotation.z = Math.PI / 2; fanG.position.set(0.17, 0.8, 0.35);
+
+      // מעבד משולב, שמונה שבבי זיכרון, לוחית נחושת, צינורות חום וגוף צלעות
+      const apu = new THREE.Group();
+      apu.add(at(box(0.012, 0.58, 0.58, new THREE.MeshStandardMaterial({ color: 0x1f3a2c, roughness: 0.5 })), 0.05, 0, 0));
+      apu.add(at(box(0.03, 0.3, 0.38, new THREE.MeshPhysicalMaterial({ color: 0x0f1012, metalness: 0.6, roughness: 0.15, clearcoat: 1 })), 0.065, 0, 0));
+      const mem = []; for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2 + Math.PI / 8; mem.push([0.022, 0.15, 0.13, 0.055, Math.sin(a) * 0.48, Math.cos(a) * 0.48]); } apu.add(mbox(mem, new THREE.MeshPhysicalMaterial({ color: 0x15161a, roughness: 0.3, clearcoat: 0.8 })));
+      apu.add(at(rbox(0.04, 0.55, 0.55, 0.01, M.copper()), 0.1, 0, 0));
+      [-0.18, -0.06, 0.06, 0.18].forEach(y => apu.add(tube([[0.12, y, 0.15], [0.14, y, -0.15], [0.18, y * 1.4, -0.45], [0.18, y * 1.6, -0.95]], 0.022, M.copper())));
+      const fsk = finStack(30, 0.95, 0.55, 0.28, M.alu(0xb9bcc4), 'y'); fsk.position.set(0.2, 0, -0.78); apu.add(fsk);
+      apu.position.set(0.05, -0.45, 0.2);
+
+      // ספק כוח פנימי עם מדבקה ושקע חשמל אחורי
+      const psu = new THREE.Group();
+      psu.add(rbox(0.3, 0.8, 0.9, 0.04, new THREE.MeshPhysicalMaterial({ color: 0x1a1b20, metalness: 0.7, roughness: 0.4 })));
+      const pl = label([['POWER SUPPLY', 40, 800], ['AC 100-240V ~ 50/60Hz', 26, 500]], 0.6, 0.34); pl.rotation.y = Math.PI / 2; pl.position.set(0.152, 0, 0.05); psu.add(pl);
+      psu.add(at(rbox(0.12, 0.2, 0.08, 0.03, M.black()), 0, 0.1, -0.47));
+      psu.position.set(0.15, 1.05, -0.65);
+
+      // כונן פנימי וחריץ הרחבה M.2
+      const ssd = new THREE.Group();
+      ssd.add(box(0.012, 0.2, 0.8, M.pcb()));
+      [[-0.2, 0.16], [0.08, 0.2], [0.3, 0.12]].forEach(([z, w]) => { const c = chip(w, 0.14); c.rotation.z = -Math.PI / 2; c.position.set(0.006, 0, z); ssd.add(c); });
+      ssd.add(at(screws([[0, 0, 0]], 0.025, 0.04, 'x'), 0.01, 0, -0.43));
+      ssd.add(at(box(0.012, 0.18, 0.05, M.gold()), 0, 0, 0.42));
+      ssd.position.set(0.08, -1.18, 0.4);
+
+      // יציאות אחוריות: HDMI, שתי USB ורשת
+      const hdmi = new THREE.Group();
+      const hs = new THREE.Shape(); hs.moveTo(-0.08, 0.025); hs.lineTo(0.08, 0.025); hs.lineTo(0.08, -0.005); hs.lineTo(0.06, -0.025); hs.lineTo(-0.06, -0.025); hs.lineTo(-0.08, -0.005); hs.closePath();
+      const hh = new THREE.Path(); hh.moveTo(-0.07, 0.017); hh.lineTo(0.07, 0.017); hh.lineTo(0.07, -0.002); hh.lineTo(0.055, -0.017); hh.lineTo(-0.055, -0.017); hh.lineTo(-0.07, -0.002); hh.closePath(); hs.holes.push(hh);
+      const hp = ext(hs, 0.12, M.steel()); hp.rotation.z = Math.PI / 2; hdmi.add(hp);
+      hdmi.add(at(box(0.01, 0.12, 0.1, M.black()), 0.004, 0, 0));
+      hdmi.add(at(box(0.012, 0.1, 0.09, M.gold()), 0.004, 0, 0));
+      [0.17, 0.29].forEach(y => { hdmi.add(at(box(0.05, 0.1, 0.12, M.steel()), 0, y, 0)); hdmi.add(at(box(0.02, 0.08, 0.11, M.emis(0x2a5bd8, 0.4)), 0, y, -0.002)); });
+      hdmi.add(at(rbox(0.11, 0.12, 0.12, 0.01, M.black()), 0, -0.18, 0));
+      hdmi.position.set(0.05, -1.15, -1.1);
+
+      // בקר: גוף לבן, ידיות כהות, שני סטיקים, כפתורים, משטח מגע ופס תאורה
+      const pad = new THREE.Group();
+      pad.add(rbox(0.86, 0.16, 0.48, 0.08, white));
+      [-1, 1].forEach(s => {
+        const g = new THREE.Mesh(new THREE.CapsuleGeometry(0.15, 0.36, 8, 20), new THREE.MeshPhysicalMaterial({ color: 0x1b1c21, roughness: 0.5, clearcoat: 0.3 }));
+        g.rotation.x = Math.PI / 2 - 0.35; g.rotation.z = s * 0.25; g.position.set(s * 0.4, -0.04, 0.26); pad.add(g);
+        const st = new THREE.Group(); st.add(cyl(0.035, 0.08, M.black(), 16)); st.add(at(cyl(0.075, 0.03, M.rubber(), 32), 0, 0.05, 0));
+        st.add(at(new THREE.Mesh(new THREE.TorusGeometry(0.068, 0.01, 8, 32), M.rubber()), 0, 0.066, 0)); st.children[2].rotation.x = Math.PI / 2;
+        st.position.set(s * 0.16, 0.1, 0.12); pad.add(st);
+        pad.add(at(rbox(0.22, 0.05, 0.08, 0.02, M.black()), s * 0.3, 0.02, -0.27));
+        pad.add(at(rbox(0.22, 0.04, 0.06, 0.02, white), s * 0.3, 0.07, -0.25));
+      });
+      pad.add(mbox([[0.05, 0.02, 0.14, -0.3, 0.085, -0.04], [0.14, 0.02, 0.05, -0.3, 0.085, -0.04]], M.dark(), 0.008));
+      [[0.3, -0.1], [0.3, 0.02], [0.24, -0.04], [0.36, -0.04]].forEach(([x, z]) => pad.add(at(cyl(0.026, 0.025, new THREE.MeshPhysicalMaterial({ color: 0x2a2b31, roughness: 0.25, clearcoat: 1 }), 20), x, 0.085, z)));
+      pad.add(at(rbox(0.36, 0.02, 0.22, 0.03, new THREE.MeshPhysicalMaterial({ color: 0x15161a, roughness: 0.4, clearcoat: 0.4 })), 0, 0.08, -0.1));
+      pad.add(mbox([[0.015, 0.012, 0.2, -0.19, 0.082, -0.1], [0.015, 0.012, 0.2, 0.19, 0.082, -0.1]], M.emis(0x3d7bff, 1.2)));
       pad.position.set(1.8, -1.5, 0.8); pad.rotation.y = -0.4;
+
       const sc = screws([[0.6, 1.4, -1.0], [0.6, -1.4, -1.0], [0.6, 0, 1.15]], 0.04, 0.08, 'x');
-      add('shell', right, [2.6, 0.7, -0.6], { t: 'מעטפת', what: 'הפנלים החיצוניים שנפתחים לגישה פנימה.', issues: 'שריטות וסדקים.', fix: 'פתיחה בטוחה והחלפת פנלים.', heat: 0.1, outer: true });
+      add('shell', right, [2.6, 0.7, -0.6], { t: 'פנל חיצוני', what: 'הפנלים הלבנים שנפתחים לגישה פנימה, ומאחוריהם מגן מתכת ותעלות אוויר.', issues: 'שריטות וסדקים.', fix: 'פתיחה בטוחה והחלפת פנלים.', heat: 0.1, outer: true });
       add('screws', sc, [1.9, 0, 0], { t: 'ברגים ומגנים', what: 'ברגים שמחזיקים את המגנים הפנימיים ואת המאוורר.', issues: 'ברגים חסרים אחרי פתיחה לא מקצועית.', fix: 'פירוק מסודר והחזרה של כל בורג למקומו.', heat: 0.1 });
-      add('fan', fanG, [1.4, 0.5, 0], { t: 'מאוורר', what: 'מאוורר גדול שמקרר את כל הקונסולה.', issues: 'רעש של מטוס, הקונסולה נכבית באמצע משחק.', fix: 'פירוק, ניקוי אבק ובדיקת המאוורר.', heat: 0.2 });
-      add('psu', psu, [1.2, 0.6, -0.4], { t: 'ספק כוח פנימי', what: 'ספק הכוח שמובנה בקונסולה.', issues: 'לא נדלקת, נכבית לבד, ריח שרוף.', fix: 'בדיקת ספק והחלפה כשצריך.', heat: 0.6 });
-      add('apu', apu, [1.3, -0.3, 0.6], { t: 'מעבד וגוף קירור', what: 'שבב שמשלב מעבד וכרטיס מסך, עם גוף קירור מנחושת.', issues: 'התחממות יתר, תקיעות.', fix: 'החלפת חומר תרמי וניקוי יסודי.', heat: 1 });
-      add('ssd', ssd, [1.2, -0.4, -0.6], { t: 'אחסון', what: 'כונן פנימי שעליו יושבים המשחקים, ולפעמים חריץ להרחבה.', issues: 'מקום שנגמר, שגיאות התקנה.', fix: 'הרחבת אחסון בכונן מתאים.', heat: 0.5 });
-      add('hdmi', hdmi, [0.2, -0.25, -1.1], { t: 'יציאת HDMI', what: 'היציאה שמעבירה תמונה וקול לטלוויזיה, מולחמת ללוח.', issues: 'אין תמונה, יציאה עקומה או שבורה.', fix: 'החלפת יציאת HDMI בהלחמה מדויקת.', heat: 0.3 });
-      add('pad', pad, [0.6, 0.3, 0.4], { t: 'בקר', what: 'הבקר האלחוטי עם סטיקים, כפתורים וסוללה.', issues: 'סטיק שזז לבד (דריפט), כפתורים תקועים, סוללה.', fix: 'ניקוי, החלפת סטיק או סוללה.', heat: 0.1 });
-      add(null, left, null, { outer: true, heat: 0.1 }); add(null, body, null, { heat: 0.4 }); add(null, light, null, { heat: 0.1 });
+      add('fan', fanG, [1.4, 0.5, 0.2], { t: 'מאוורר', what: 'מאוורר בלואר גדול שמושך אוויר מהצדדים ודוחף אותו דרך הצלעות החוצה מאחור.', issues: 'רעש של מטוס, הקונסולה נכבית באמצע משחק.', fix: 'פירוק, ניקוי אבק ובדיקת המאוורר.', heat: 0.2 });
+      add('psu', psu, [1.2, 0.6, -0.4], { t: 'ספק כוח פנימי', what: 'ספק הכוח שמובנה בקונסולה, עם שקע החשמל בגב.', issues: 'לא נדלקת, נכבית לבד, ריח שרוף.', fix: 'בדיקת ספק והחלפה כשצריך.', heat: 0.6 });
+      add('apu', apu, [1.3, -0.3, 0.6], { t: 'מעבד וגוף קירור', what: 'שבב שמשלב מעבד וכרטיס מסך, מוקף בשמונה שבבי זיכרון, עם לוחית נחושת, צינורות חום וצלעות קירור.', issues: 'התחממות יתר, תקיעות.', fix: 'החלפת חומר תרמי וניקוי יסודי.', heat: 1 });
+      add('ssd', ssd, [1.2, -0.4, -0.2], { t: 'אחסון וחריץ הרחבה', what: 'כונן פנימי שעליו יושבים המשחקים, וחריץ M.2 להוספת כונן.', issues: 'מקום שנגמר, שגיאות התקנה.', fix: 'הרחבת אחסון בכונן מתאים.', heat: 0.5 });
+      add('hdmi', hdmi, [0.4, -0.25, -1.0], { t: 'יציאות HDMI ו־USB', what: 'היציאה שמעבירה תמונה וקול לטלוויזיה, מולחמת ללוח, לצד יציאות USB ורשת.', issues: 'אין תמונה, יציאה עקומה או שבורה.', fix: 'החלפת יציאת HDMI בהלחמה מדויקת.', heat: 0.3 });
+      add('pad', pad, [0.6, 0.4, 0.4], { t: 'בקר', what: 'הבקר האלחוטי: שני סטיקים, כפתורים, משטח מגע, הדקים, סוללה ומנועי רטט.', issues: 'סטיק שזז לבד (דריפט), כפתורים תקועים, סוללה.', fix: 'ניקוי, החלפת סטיק או סוללה.', heat: 0.1 });
+      add(null, left, null, { outer: true, heat: 0.1 }); add(null, body, null, { heat: 0.4 }); add(null, light, null, { heat: 0.1 }); add(null, lightL, null, { heat: 0.1 });
     },
     symptoms: [
       { t: 'אין תמונה בטלוויזיה', p: ['hdmi', 'apu'], c: 'בודקים כבל, טלוויזיה ומצב בטוח. אחר כך בודקים את יציאת ה־HDMI ואת השבב שמאחוריה במיקרוסקופ.' },
