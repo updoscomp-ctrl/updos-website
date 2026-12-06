@@ -96,7 +96,7 @@ def build(p):
     head_extra = ''
     if url:
         head_extra = f'<link rel="canonical" href="{url}">\n<meta property="og:url" content="{url}">\n'
-    img = (SITE + '/assets/img/' if SITE else '../assets/img/') + media + '.jpg'
+    img = (SITE + '/assets/img/og-share.jpg') if SITE else '../assets/img/og-share.jpg'
     rel = ''.join(
         f'<a class="svc-rel glass" href="{r}.html"><img src="../assets/img/{MEDIA[r]}.jpg" alt="{e(SHORT[r])} באפדוס מעלות" loading="lazy" width="480" height="270"><b>{e(SHORT[r])}</b><span>{e(by_slug[r]["h1"])}</span></a>'
         for r in p['related'] if r in by_slug)
@@ -117,6 +117,8 @@ def build(p):
 <meta property="og:title" content="{e(p['title'])}">
 <meta property="og:description" content="{e(p['description'])}">
 <meta property="og:image" content="{img}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../assets/img/favicon.png">
 <link rel="preload" href="../assets/fonts/SecularOne-Regular.ttf" as="font" type="font/ttf" crossorigin>
