@@ -749,3 +749,14 @@ body:has(.call-pick[open]) .avatar-bubble{opacity:0!important;pointer-events:non
   .hero-owner{padding-inline-start:0;border:0}
   .hero-facts li{font-size:15px}
 }
+
+/* דפי שירות: סרטון המחשה ממוסגר ליד הכותרת */
+.svc-hero{align-items:center}
+.svc-hero::after{background:radial-gradient(700px 460px at 25% 50%,rgba(255,30,45,.12),transparent 70%),linear-gradient(180deg,rgba(10,10,12,0),var(--bg))}
+.svc-hero-in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:56px;align-items:center}
+.svc-demo{position:relative;margin:0;aspect-ratio:4/3;border-radius:26px;overflow:hidden;border:1px solid var(--line);background:#111;box-shadow:0 40px 100px -40px rgba(255,20,40,.4)}
+.svc-demo video{width:100%;height:100%;object-fit:cover;display:block}
+.svc-demo figcaption{position:absolute;bottom:14px;inset-inline-start:16px;display:flex;align-items:center;gap:8px;font-size:13px;color:#e6e6ea;padding:6px 13px;border-radius:99px;background:rgba(10,10,12,.72);border:1px solid var(--line)}
+.svc-demo figcaption i{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red)}
+.svc-hero h1{font-size:clamp(36px,4.4vw,64px)}
+@media (max-width:1000px){.svc-hero-in{grid-template-columns:1fr;gap:28px}.svc-demo{max-width:560px;width:100%;aspect-ratio:16/10}.svc-hero{min-height:auto}}

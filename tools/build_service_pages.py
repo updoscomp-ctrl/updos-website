@@ -134,13 +134,15 @@ def build(p):
 {NAV}
 <main id="main-content" tabindex="-1">
 <section class="svc-hero">
-  <video muted loop playsinline preload="none" data-src="../assets/video/{media}.mp4" poster="../assets/img/{media}.jpg" aria-hidden="true"></video>
   <div class="wrap svc-hero-in">
+  <div class="svc-hero-text">
     <nav class="crumbs" aria-label="פירורי לחם"><a href="../index.html">דף הבית</a><span>›</span><a href="../index.html#services">שירותים</a><span>›</span><span aria-current="page">{e(short)}</span></nav>
     <p class="eyebrow">אפדוס · הרב קוק 22, מעלות-תרשיחא</p>
     <h1>{e(p['h1'])}</h1>
     <p class="lead">{e(p['intro'][0])}</p>
     <div class="cta"><a class="btn btn-wa" href="{wa}" target="_blank" rel="noopener">הצעת מחיר בוואטסאפ</a><a class="btn btn-ghost" href="tel:+97249971888">חנות 04-9971888</a><a class="btn btn-ghost" href="tel:+972504228878">נייד 050-422-8878</a></div>
+  </div>
+  <figure class="svc-demo"><video muted loop playsinline preload="none" data-src="../assets/video/{media}.mp4" poster="../assets/img/{media}.jpg" aria-hidden="true"></video><figcaption><i></i>המחשה · {e(short)}</figcaption></figure>
   </div>
 </section>
 
