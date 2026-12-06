@@ -130,6 +130,8 @@ export const sfx = {
   success: () => [0, 2, 4, 5, 7, 9].forEach((k, i) => bell({ f: hzA(penta(5 + k)), t: 1.1, v: 0.06, idx: 2.5, when: i * 0.055, pan: -0.6 + i * 0.24, echo: 0.5, verb: 0.35 })),
   card: () => { noise({ t: 0.35, v: 0.035, f: 4000, f2: 11000, q: 4, verb: 0.2 }); bell({ f: hzA(penta(12 + Math.floor(Math.random() * 3))), t: 0.6, v: 0.025, idx: 1.5, echo: 0.4 }); },
   whoosh: () => noise({ t: 0.5, v: 0.1, f: 300, f2: 5000, verb: 0.2 }),
+  // תפריט עליון: כל כפתור תו משלו בסולם, כך שמעבר בין הכפתורים מנגן מנגינה קטנה
+  nav: (i = 0, n = 8) => { const k = penta(6 + i); const pan = n > 1 ? 0.7 - (i / (n - 1)) * 1.4 : 0; tone({ f: 6200, type: 'sine', t: 0.02, v: 0.035, pan }); bell({ f: hzA(k), t: 0.32, v: 0.055, idx: 1.6, ratio: 2, echo: 0.2, verb: 0.12, pan }); noise({ t: 0.09, v: 0.018, f: 5000, f2: 9000, q: 5, pan }); },
 };
 
 // ---------- פסקול לפתיח הלוגו (הזמנים תואמים ל-intro.js) ----------
@@ -359,7 +361,9 @@ export function initSound() {
   document.addEventListener('pointerover', e => {
     if (e.pointerType !== 'mouse') return;
     const el = e.target.closest(HOVER); if (!el || el === lastEl) return;
-    lastEl = el; const n = performance.now(); if (n - lastT < 70) return; lastT = n;
+    lastEl = el; const n = performance.now();
+    if (el.matches('.nav-links a')) { if (n - lastT < 35) return; lastT = n; const all = [...el.parentElement.querySelectorAll('a')]; sfx.nav(all.indexOf(el), all.length); return; }
+    if (n - lastT < 70) return; lastT = n;
     if (el.matches('.card, .soc')) sfx.card(); else sfx.hover();
   });
   document.addEventListener('pointerout', e => { if (lastEl && !lastEl.contains(e.relatedTarget)) lastEl = null; });
