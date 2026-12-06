@@ -341,13 +341,17 @@ export function initSound() {
   buildVolume();
   render();
   // מגע ראשון בדף מדליק את הסאונד (אם המבקר לא כיבה אותו בעבר)
-  const first = e => {
+  // המאזין נשאר עד שהדפדפן באמת אישר קול: גלילה במגע לא נחשבת לחיצה, ולכן לא "משרפת" את ההזדמנות
+  const EVTS = ['pointerup', 'click', 'keydown', 'touchend'];
+  const first = async e => {
     if (btn && btn.contains(e.target)) return;
     if (document.getElementById('intro')) return; // מסך הכניסה מטפל בסאונד בעצמו
-    if (pref !== 'off') unlock();
-    ['pointerdown', 'keydown', 'touchend'].forEach(t => removeEventListener(t, first, true));
+    if (pref === 'off') { EVTS.forEach(t => removeEventListener(t, first, true)); return; }
+    if (navigator.userActivation && !navigator.userActivation.isActive) return;
+    await unlock();
+    if (ctx && ctx.state === 'running') EVTS.forEach(t => removeEventListener(t, first, true));
   };
-  ['pointerdown', 'keydown', 'touchend'].forEach(t => addEventListener(t, first, true));
+  EVTS.forEach(t => addEventListener(t, first, true));
 
   // אפקטים על כל רכיבי הממשק
   const HOVER = 'a, button, summary, .card, .soc, .lab-parts li, input[type=range]';

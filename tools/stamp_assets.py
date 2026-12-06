@@ -2,6 +2,13 @@
 """מוסיף לקישורים לקבצי הקוד והעיצוב גרסה לפי תוכן הקובץ, כדי שדפדפנים (בעיקר בטלפון)
 יורידו את הגרסה החדשה מיד אחרי עדכון ולא יציגו עותק ישן מהזיכרון."""
 import io, re, glob, hashlib, base64
+# גרסה גם לקבצי מדיה שקוד ה-JS טוען (למשל המוזיקה), לפני שמחשבים את הגרסה של קבצי הקוד עצמם
+import os as _os
+_JM = re.compile(r'(assets/(?:img|video|audio)/[\w.-]+\.(?:jpe?g|png|webp|mp4|webm|mp3))(\?v=\w+)?')
+for _f in ('assets/sound.js', 'assets/app.js'):
+    _s = io.open(_f, encoding='utf-8').read()
+    _s2 = _JM.sub(lambda m: m.group(1) + ('?v=' + hashlib.md5(open(m.group(1), 'rb').read()).hexdigest()[:8] if _os.path.exists(m.group(1)) else ''), _s)
+    if _s2 != _s: io.open(_f, 'w', encoding='utf-8', newline='\n').write(_s2)
 h = {n: hashlib.md5(open(f'assets/{n}', 'rb').read()).hexdigest()[:8] for n in ('app.js', 'style.css', 'sound.js')}
 for p in ['index.html', 'accessibility.html', 'privacy.html'] + glob.glob('services/*.html'):
     s = io.open(p, encoding='utf-8').read()
