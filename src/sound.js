@@ -332,6 +332,7 @@ export function initSound() {
   let touchEl = null, touchT = 0, clearT = 0;
   const touchHi = (x, y) => {
     const el = document.elementFromPoint(x, y)?.closest('.nav-links > a'); if (el === touchEl) return;
+    document.querySelectorAll('.nav-links > a.sweep').forEach(x => x.classList.remove('touch-hi', 'sweep'));
     touchEl?.classList.remove('touch-hi'); touchEl = el; if (!el) return;
     el.classList.add('touch-hi'); const n = performance.now(); if (n - touchT > 60) { touchT = n; sfx.hover(); }
   };
@@ -341,7 +342,21 @@ export function initSound() {
   // גיבוי לדפדפנים ששולחים אירועי מצביע במקום מגע
   addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && document.body.classList.contains('menu-open')) { clearTimeout(clearT); touchHi(e.clientX, e.clientY); } }, { passive: true });
   addEventListener('pointermove', e => { if (e.pointerType === 'touch' && document.body.classList.contains('menu-open')) touchHi(e.clientX, e.clientY); }, { passive: true });
-  addEventListener('touchend', () => { clearTimeout(clearT); clearT = setTimeout(() => { touchEl?.classList.remove('touch-hi'); touchEl = null; }, 450); }, { passive: true });
+  // אחרי הרמת האצבע ההדגשה נשארת עוד רגע, כדי שיראו אותה ולא רק מתחת לאצבע
+  addEventListener('touchend', () => { clearTimeout(clearT); clearT = setTimeout(() => { touchEl?.classList.remove('touch-hi'); touchEl = null; }, 1400); }, { passive: true });
+  // כשהתפריט נפתח, ההדגשה עוברת על הפריטים אחד אחרי השני עם צלילים
+  const sweep = () => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('a11y-still')) return;
+    const items = [...document.querySelectorAll('.nav-links > a')]; let i = 0;
+    const step = () => {
+      if (!document.body.classList.contains('menu-open') || touchEl && !touchEl.classList.contains('sweep')) return;
+      items.forEach(x => x.classList.remove('touch-hi', 'sweep'));
+      if (i >= items.length) { touchEl = null; return; }
+      const el = items[i++]; el.classList.add('touch-hi', 'sweep'); touchEl = el; sfx.hover(); setTimeout(step, 110);
+    };
+    setTimeout(step, 320);
+  };
+  new MutationObserver(() => { if (document.body.classList.contains('menu-open') && !document.body._sweepOn) { document.body._sweepOn = 1; if (matchMedia('(max-width:820px)').matches) sweep(); } if (!document.body.classList.contains('menu-open')) document.body._sweepOn = 0; }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   // תפריט נייד
   new MutationObserver(() => {
     const open = document.body.classList.contains('menu-open');
