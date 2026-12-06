@@ -1125,3 +1125,9 @@ html.lock .brand .bn b.wm span,html.lock .brand .bn small,html.lock .brand .bn s
 .hero-owner .ho-ring{width:62px;height:62px}
 .hero-owner .ho-ring img{width:59px;height:59px}
 .hero-owner{gap:12px}
+/* ריחוף בתפריט העליון: אדום חזק וברור יותר (בקשת לירן) */
+@media (min-width:821px){
+  .nav-links a{transition:color .2s,background .25s,box-shadow .25s}
+  .nav-links a:hover,.nav-links a:focus-visible{color:#fff;background:linear-gradient(180deg,rgba(255,45,58,.34),rgba(190,14,26,.26));box-shadow:inset 0 0 0 1px rgba(255,80,90,.6),0 0 18px -2px rgba(255,40,50,.55);text-shadow:0 0 10px rgba(255,90,100,.45)}
+  .nav-links a::after{height:2px;background:#ff3b46;box-shadow:0 0 10px #ff2a36,0 0 2px #fff}
+}
