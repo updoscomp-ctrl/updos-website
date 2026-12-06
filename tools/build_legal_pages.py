@@ -108,3 +108,6 @@ page('privacy', 'מדיניות פרטיות ותנאי שימוש', 'מדיני
     <h2>יצירת קשר</h2>
     {CONTACT}''')
 print('ok')
+
+import subprocess, sys as _s
+subprocess.run([_s.executable, "tools/stamp_assets.py"])

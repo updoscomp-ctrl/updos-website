@@ -236,3 +236,6 @@ if SITE:
     io.open(os.path.join(ROOT, 'sitemap.xml'), 'w', encoding='utf-8', newline='\n').write(sm)
 io.open(os.path.join(ROOT, 'robots.txt'), 'w', encoding='utf-8', newline='\n').write(robots)
 print('built', len(pages), 'pages; site =', SITE or '(none)')
+
+import subprocess, sys as _s
+subprocess.run([_s.executable, "tools/stamp_assets.py"])
