@@ -146,8 +146,10 @@ if (ab) {
   const firstVisit = intro && document.documentElement.classList.contains('lock');
   setTimeout(() => {
     ab.classList.add('show');
-    if (!sessionStorage.getItem('abClosed')) setTimeout(() => msg.classList.add('show'), 900);
+    if (!sessionStorage.getItem('abClosed')) setTimeout(() => { if (scrollY < 900) { msg.classList.add('show'); setTimeout(() => msg.classList.remove('show'), 7000); } }, 900);
   }, firstVisit ? 9000 : 3500);
+  // ההודעה לא נשארת על המסך בזמן הגלילה: נשארת רק התמונה העגולה
+  addEventListener('scroll', () => { if (scrollY > 900) msg.classList.remove('show'); }, { passive: true });
   $('#ab-x').addEventListener('click', e => { e.stopPropagation(); msg.classList.remove('show'); sessionStorage.setItem('abClosed', '1'); });
   const go = () => { msg.classList.remove('show'); openVideo('assets/video/reel-4.mp4', 'assets/img/avatar-poster.jpg'); };
   face.addEventListener('click', go); msg.addEventListener('click', go);
@@ -155,6 +157,8 @@ if (ab) {
   const hideFor = new Set();
   const io2 = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? hideFor.add(e.target) : hideFor.delete(e.target)); ab.classList.toggle('dim', hideFor.size > 0); }, { threshold: 0.2 });
   ['#liran', '#lab3d'].forEach(s => $(s) && io2.observe($(s)));
+  // בטלפון התמונה לא מסתירה את כפתורי הפתיחה: מופיעה רק אחרי שגוללים מהם
+  if (matchMedia('(max-width:820px)').matches) ['.hero .cta', '#reviews', '#faq', '#areas', '#contact'].forEach(q => $(q) && io2.observe($(q)));
 }
 modal?.addEventListener('close', () => { mv.pause(); mv.removeAttribute('src'); mv.load(); });
 modal?.addEventListener('click', e => { if (e.target === modal) modal.close(); });

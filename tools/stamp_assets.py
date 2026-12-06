@@ -9,6 +9,22 @@ for p in ['index.html', 'accessibility.html', 'privacy.html'] + glob.glob('servi
     if s2 != s: io.open(p, 'w', encoding='utf-8', newline='\n').write(s2)
 print('stamped', h)
 
+# ---------- גרסה גם לתמונות, לסרטונים ולשמע ----------
+# כך דפדפן שזכר פעם כתובת ישנה (למשל הפניה לדומיין שעוד לא עבד) טוען תמיד את הקובץ העדכני
+import os
+MEDIA = re.compile(r'(?<![\w/])((?:\.\./)?assets/(?:img|video|audio)/[\w.-]+\.(?:jpe?g|png|webp|svg|gif|mp4|webm|mp3))(\?v=\w+)?')
+_mh = {}
+def _mv(m):
+    path = m.group(1).replace('../', '')
+    if not os.path.exists(path): return m.group(0)
+    if path not in _mh: _mh[path] = hashlib.md5(open(path, 'rb').read()).hexdigest()[:8]
+    return m.group(1) + '?v=' + _mh[path]
+for p in ['index.html', 'accessibility.html', 'privacy.html'] + glob.glob('services/*.html'):
+    s = io.open(p, encoding='utf-8').read()
+    s2 = MEDIA.sub(_mv, s)
+    if s2 != s: io.open(p, 'w', encoding='utf-8', newline='\n').write(s2)
+print('media stamped', len(_mh))
+
 # ---------- מדיניות אבטחת תוכן (CSP) ----------
 # GitHub Pages לא מאפשר לשלוח כותרות אבטחה, לכן המדיניות נכתבת בתוך כל דף.
 # מותר להריץ רק את קבצי הקוד של האתר ואת הסקריפטים הקצרים שבתוך הדף, לפי טביעת אצבע (hash).
