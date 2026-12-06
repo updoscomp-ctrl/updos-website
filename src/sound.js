@@ -14,7 +14,8 @@ function init() {
   ctx = new AC();
   master = ctx.createGain(); master.gain.value = 0.9;
   const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3; comp.attack.value = 0.01; comp.release.value = 0.2;
-  master.connect(comp).connect(ctx.destination);
+  const dc = ctx.createBiquadFilter(); dc.type = 'highpass'; dc.frequency.value = 22; // חוסם היסט DC ורעשי סאב שלא נשמעים
+  master.connect(dc).connect(comp).connect(ctx.destination);
   sfxBus = ctx.createGain(); sfxBus.gain.value = SFX_VOL; sfxBus.connect(master);
   musicBus = ctx.createGain(); musicBus.gain.value = 0; musicBus.connect(master);
   padBus = ctx.createGain(); padBus.gain.value = 1; padBus.connect(musicBus);
@@ -128,35 +129,107 @@ export const sfx = {
 };
 
 // ---------- פסקול לפתיח הלוגו (הזמנים תואמים ל-intro.js) ----------
+// מערכת שמתעוררת: זרם נתונים, גליצ'ים דיגיטליים, נעילה מכנית של כל אות,
+// הצתה עם מכת סאב ופריקה חשמלית, סריקת לייזר לאורך הטלפון, ניצוצות זהב ויציאה בהאטת טייפ.
+function shaper(amount = 40) {
+  const ws = ctx.createWaveShaper(), n = 1025, c = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const x = i * 2 / (n - 1) - 1; c[i] = (1 + amount) * x / (1 + amount * Math.abs(x)); }
+  ws.curve = c; ws.oversample = '2x'; return ws;
+}
+function crushed({ at, f = 220, f2, t = 0.3, v = 0.08, type = 'square', drive = 60, lp = 6000, pan = 0, verb = 0, echo = 0 }) {
+  const o = ctx.createOscillator(); o.type = type; o.frequency.setValueAtTime(f, at);
+  if (f2) o.frequency.exponentialRampToValueAtTime(f2, at + t);
+  const d = shaper(drive), l = ctx.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = lp;
+  const g = ctx.createGain(); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(v, at + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, at + t);
+  o.connect(d).connect(l).connect(g); out(g, { pan, verb, echo }); o.start(at); o.stop(at + t + 0.05);
+}
+// זרם נתונים: צפצופים קצרים בגבהים אקראיים, בצפיפות שעולה
+function dataStream(T, from, to, d0 = 0.09, d1 = 0.018, v = 0.07) {
+  let t = from;
+  while (t < to) {
+    const k = (t - from) / (to - from), f = 900 + Math.random() * 3800 * (0.5 + k);
+    tone({ at: T + t, f, type: 'square', t: 0.018 + Math.random() * 0.02, v: v * (0.6 + k * 0.6), bp: f, q: 7, pan: (Math.random() * 2 - 1) * 0.8 });
+    t += d0 + (d1 - d0) * k + Math.random() * 0.012;
+  }
+}
+// גליץ': פרוסות רעש ומסור שנקטעות בקצב מהיר עם קפיצות פילטר
+function glitch(T, at, dur, v = 0.07) {
+  for (let t = 0; t < dur; t += 0.03 + Math.random() * 0.025) {
+    if (Math.random() < 0.35) continue;
+    const f = [180, 360, 720, 1440, 2880][Math.floor(Math.random() * 5)];
+    if (Math.random() < 0.5) crushed({ at: T + at + t, f, t: 0.025, v, type: 'sawtooth', drive: 90, lp: 9000, pan: (Math.random() * 2 - 1) * 0.7 });
+    else noise({ at: T + at + t, t: 0.025, v: v * 0.9, f: f * 2, f2: f * 3, q: 6, peak: 0.1, pan: (Math.random() * 2 - 1) * 0.7 });
+  }
+}
+// נעילה מכנית: קליק מתכתי עם תהודה
+function lock(at, pan = 0, pitch = 1) {
+  noise({ at, t: 0.04, v: 0.12, f: 6000 * pitch, f2: 2500 * pitch, q: 2, peak: 0.05, pan });
+  tone({ at, f: 3400 * pitch, f2: 2600 * pitch, type: 'sine', t: 0.16, v: 0.045, pan, verb: 0.15 });
+  tone({ at: at + 0.012, f: 140, f2: 70, type: 'sine', t: 0.12, v: 0.12 });
+}
 export function introSfx() {
   if (!on()) return;
   const T = ctx.currentTime + 0.03;
-  // 0–2.0: ריסר: ארפג'יו שעולה ומאיץ, רעש שנפתח ותת־בס שמתנפח
-  sub(0, 0.35, 41, 2.2);
-  noise({ at: T + 0.1, t: 2.0, v: 0.09, f: 180, f2: 9000, q: 3, peak: 0.95, verb: 0.3 });
-  let t = 0.15, gap = 0.16, i = 0;
-  while (t < 1.95) { pluck({ at: T + t, f: hzA(penta(i) - 12), t: 0.25, v: 0.05 + i * 0.003, cut: 1500 + i * 260, pan: (i % 2 ? 0.45 : -0.45), echo: 0.2 }); t += gap; gap = Math.max(0.045, gap * 0.86); i++; }
-  // האותיות נוחתות: כל אות היא תו במנגינה עולה (לה, דו, מי, סול, לה)
+  // 0–2.0: אתחול. זמזום חשמלי נדלק, זרם נתונים מאיץ, ריסר מעוות ויבבת הפעלה שעולה
+  crushed({ at: T, f: 50, t: 0.5, v: 0.1, type: 'sawtooth', drive: 20, lp: 400 });
+  tone({ at: T, f: 1800, f2: 900, type: 'sine', t: 0.25, v: 0.05, echo: 0.3 });
+  dataStream(T, 0.15, 1.95);
+  noise({ at: T + 0.2, t: 1.98, v: 0.2, f: 150, f2: 10000, q: 2.5, peak: 0.97, verb: 0.35 });
+  crushed({ at: T + 0.3, f: 55, f2: 220, t: 1.9, v: 0.07, type: 'sawtooth', drive: 30, lp: 1800, verb: 0.2 });
+  // יבבת הפעלה עם ויברטו שמאיץ
+  {
+    const at = T + 0.4, o = ctx.createOscillator(), lfo = ctx.createOscillator(), lg = ctx.createGain(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(180, at); o.frequency.exponentialRampToValueAtTime(2400, at + 1.8);
+    lfo.frequency.setValueAtTime(4, at); lfo.frequency.exponentialRampToValueAtTime(28, at + 1.8); lg.gain.value = 25;
+    lfo.connect(lg).connect(o.detune);
+    g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(0.06, at + 1.6); g.gain.linearRampToValueAtTime(0, at + 1.82);
+    o.connect(g); out(g, { echo: 0.2, verb: 0.2 }); o.start(at); lfo.start(at); o.stop(at + 1.9); lfo.stop(at + 1.9);
+  }
+  glitch(T, 1.25, 0.55, 0.1);
+  // 2.0–2.88: כל אות ננעלת במקום: קליק מתכתי ותו במנגינה עולה (לה, דו, מי, סול, לה)
   [0, 3, 7, 10, 12].forEach((s, k) => {
-    const land = 2.0 + k * 0.22;
-    bell({ at: T + land, f: hzA(s), t: 0.9, v: 0.09, idx: 3, ratio: 2.01, pan: -0.6 + k * 0.3, echo: 0.35, verb: 0.2 });
-    noise({ at: T + land, t: 0.05, v: 0.05, f: 7000, f2: 4000, q: 4 });
+    const land = T + 2.0 + k * 0.22, pan = -0.7 + k * 0.35;
+    lock(land, pan, 1 + k * 0.06);
+    bell({ at: land, f: hzA(s), t: 0.8, v: 0.09, idx: 3, ratio: 2.01, pan, echo: 0.3, verb: 0.2 });
   });
-  // 2.2: כפתור ההדלקה נדלק: זאפ FM, מכה עמוקה ופתיחה של אקורד
-  tone({ at: T + 2.18, f: 90, f2: 2600, type: 'sawtooth', t: 0.35, v: 0.05, lp: 5000, q: 8 });
-  sub(0, 0.6, 46, 1.4, T + 2.2);
-  noise({ at: T + 2.2, t: 0.6, v: 0.12, f: 3000, f2: 250, type: 'lowpass', q: 0.8, peak: 0.02 });
-  [0, 7, 12, 15, 19].forEach((s, k) => tone({ at: T + 2.22, f: hzA(s - 12), type: 'sawtooth', t: 2.4, v: 0.018, a: 0.25, lp: 2600, q: 2, pan: -0.6 + k * 0.3, verb: 0.4, echo: 0.2 }));
-  // 2.15–3.35: מתאר הטלפון נמתח: נצנוץ שעולה
-  noise({ at: T + 2.3, t: 1.1, v: 0.035, f: 3000, f2: 12000, q: 8, peak: 0.6, verb: 0.4 });
-  // 2.9: שורת הכיתוב
-  noise({ at: T + 2.9, t: 0.55, v: 0.06, f: 600, f2: 7000, q: 1.5, pan: 0.3 });
-  // 3.5: ברק הזהב: מפל פעמונים
-  [12, 15, 19, 22, 24, 27].forEach((s, k) => bell({ at: T + 3.5 + k * 0.07, f: hzA(s), t: 1.6, v: 0.05, idx: 2.2, ratio: 3.01, pan: 0.7 - k * 0.28, echo: 0.55, verb: 0.4 }));
-  // 4.6: יציאה לאתר: ווש יורד ונחיתה רכה
-  noise({ at: T + 4.6, t: 0.9, v: 0.09, f: 6000, f2: 250, q: 1, verb: 0.3 });
-  sub(0, 0.3, 55, 1.2, T + 4.85);
+  // 2.2: הצתה. שאיבה הפוכה, מכת סאב מעוותת, לייזר יורד ופריקה חשמלית
+  noise({ at: T + 1.7, t: 0.52, v: 0.1, f: 800, f2: 9000, q: 1.2, peak: 0.96 });
+  sub(0, 0.75, 38, 1.8, T + 2.2);
+  crushed({ at: T + 2.2, f: 120, f2: 30, t: 0.7, v: 0.12, type: 'sine', drive: 25, lp: 900 });
+  noise({ at: T + 2.2, t: 0.9, v: 0.16, f: 4000, f2: 200, type: 'lowpass', q: 0.8, peak: 0.01, verb: 0.4 });
+  {
+    const at = T + 2.2, c = ctx.createOscillator(), m = ctx.createOscillator(), mg = ctx.createGain(), g = ctx.createGain();
+    c.frequency.setValueAtTime(3200, at); c.frequency.exponentialRampToValueAtTime(110, at + 0.6);
+    m.frequency.setValueAtTime(1600, at); m.frequency.exponentialRampToValueAtTime(55, at + 0.6); mg.gain.value = 900;
+    m.connect(mg).connect(c.frequency);
+    g.gain.setValueAtTime(0.07, at); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.65);
+    c.connect(g); out(g, { echo: 0.45, verb: 0.3 }); c.start(at); m.start(at); c.stop(at + 0.7); m.stop(at + 0.7);
+  }
+  for (let i = 0; i < 14; i++) { const t = 2.24 + Math.random() * 0.45; noise({ at: T + t, t: 0.02 + Math.random() * 0.03, v: 0.06 * (1 - (t - 2.24) / 0.5), f: 3000, f2: 8000, q: 3, peak: 0.1, pan: (Math.random() * 2 - 1) * 0.9 }); }
+  [0, 7, 12, 16, 19].forEach((s, k) => tone({ at: T + 2.24, f: hzA(s - 12), type: 'sawtooth', t: 2.3, v: 0.016, a: 0.3, lp: 3000, q: 2, pan: -0.7 + k * 0.35, verb: 0.45, echo: 0.2 }));
+  // 2.15–3.35: סריקת לייזר שנעה משמאל לימין לאורך מתאר הטלפון
+  {
+    const at = T + 2.3, o = ctx.createOscillator(), g = ctx.createGain(), p = ctx.createStereoPanner(), trem = ctx.createOscillator(), tg = ctx.createGain();
+    o.type = 'triangle'; o.frequency.setValueAtTime(hzA(19), at); o.frequency.linearRampToValueAtTime(hzA(24), at + 1.05);
+    trem.frequency.value = 22; tg.gain.value = 0.012; trem.connect(tg).connect(g.gain);
+    g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(0.035, at + 0.1); g.gain.setValueAtTime(0.035, at + 0.9); g.gain.linearRampToValueAtTime(0, at + 1.05);
+    p.pan.setValueAtTime(-0.9, at); p.pan.linearRampToValueAtTime(0.9, at + 1.05);
+    o.connect(g).connect(p); p.connect(sfxBus); const e = ctx.createGain(); e.gain.value = 0.4; p.connect(e).connect(ctx.echo);
+    o.start(at); trem.start(at); o.stop(at + 1.1); trem.stop(at + 1.1);
+  }
+  // 2.9: שורת הכיתוב נכתבת: הקלדה דיגיטלית מהירה
+  for (let i = 0; i < 9; i++) tone({ at: T + 2.9 + i * 0.045, f: 2200 + (i % 3) * 400, type: 'square', t: 0.015, v: 0.025, bp: 2600, q: 5, pan: -0.4 + i * 0.1 });
+  noise({ at: T + 2.9, t: 0.5, v: 0.05, f: 700, f2: 7000, q: 1.5, pan: 0.3 });
+  // 3.5: ברק הזהב: שאיבה הפוכה, ארפג'יו ניצוצות שעולה ומפל פעמונים
+  noise({ at: T + 3.1, t: 0.42, v: 0.1, f: 3000, f2: 12000, q: 2, peak: 0.95 });
+  for (let i = 0; i < 12; i++) tone({ at: T + 3.5 + i * 0.03, f: hzA(penta(10 + i)), type: 'sine', t: 0.3, v: 0.045, pan: -0.8 + i * 0.14, echo: 0.4 });
+  [12, 15, 19, 22, 24, 27].forEach((s, k) => bell({ at: T + 3.55 + k * 0.07, f: hzA(s), t: 1.6, v: 0.08, idx: 2.2, ratio: 3.01, pan: 0.7 - k * 0.28, echo: 0.55, verb: 0.45 }));
+  // 4.6: יציאה לאתר: האטת טייפ, ווש יורד ונחיתה רכה
+  crushed({ at: T + 4.6, f: 440, f2: 40, t: 0.75, v: 0.05, type: 'sawtooth', drive: 15, lp: 1500, verb: 0.3 });
+  noise({ at: T + 4.6, t: 0.9, v: 0.09, f: 7000, f2: 200, q: 1, verb: 0.3 });
+  sub(0, 0.4, 44, 1.3, T + 4.9);
 }
+if (/sfxdebug/.test(location.search)) window.__snd = { get ctx() { return ctx; }, get master() { return master; }, intro: () => introSfx(), get musicBus() { return musicBus; } };
 export async function enable() { pref = 'on'; localStorage.setItem(KEY, 'on'); await unlock(false); }
 export function silence() { pref = 'off'; localStorage.setItem(KEY, 'off'); stopMusic(); render(); }
 export function startMusicLater(ms) { setTimeout(() => { if (on()) startMusic(); }, ms); }
