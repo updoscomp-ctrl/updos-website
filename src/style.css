@@ -976,3 +976,7 @@ html.a11y-contrast .sec{background:#000}
 .snd-pop input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:#fff;border:3px solid var(--red)}
 @media (max-width:820px){.snd-vol{width:36px;height:36px;margin-inline-start:6px}.menu-open .snd-vol{opacity:0;pointer-events:none}.snd-vol.on~#menu-btn{margin-inline-start:6px}}
 .snd-pop .sp-row{direction:ltr}
+/* שם המותג בגופן הכותרת הראשית */
+.brand .bn b{font:400 26px/1 var(--h);letter-spacing:0;color:#fff;background:none}
+@media (max-width:1240px) and (min-width:821px){.brand .bn b{font-size:23px}}
+@media (max-width:820px){.brand .bn b{font-size:22px}}
