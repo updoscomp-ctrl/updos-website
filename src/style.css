@@ -902,3 +902,17 @@ html.a11y-contrast .sec{background:#000}
 @media (max-width:1240px) and (min-width:821px){.brand .bn b{font-size:21px}.brand .bn small{font-size:10.8px}}
 @media (max-width:820px){.brand img{height:38px}.brand .bn{padding-inline-start:10px;gap:4px}.brand .bn b{font-size:19px}.brand .bn small{font-size:10px;letter-spacing:.06em}}
 .brand .bn small i,.brand .bn small i+i{display:inline}
+
+/* תפריט בטלפון: קו אדום זוהר ורקע עדין על הפריט שנוגעים או גוללים עליו, ופריטים שנכנסים אחד אחרי השני */
+@media (max-width:820px){
+  .nav-links > a{position:relative;transition:color .2s,background .25s,padding .25s}
+  .nav-links > a::after{display:block;content:"";position:absolute;inset-inline:4px;bottom:-1px;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,var(--red) 20%,var(--red) 80%,transparent);box-shadow:0 0 10px rgba(255,40,50,.8);transform:scaleX(0);transform-origin:center;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+  .nav-links > a.touch-hi,.nav-links > a:active{background:linear-gradient(90deg,transparent,rgba(255,31,45,.09),transparent);padding-inline-start:12px}
+  .nav-links > a.touch-hi::after,.nav-links > a:active::after{transform:scaleX(1)}
+  .nav-links > a.touch-hi::before{color:var(--red)}
+  .menu-open .nav-links > a{animation:miIn .45s cubic-bezier(.2,.8,.2,1) both}
+  .menu-open .nav-links > a:nth-child(2){animation-delay:.04s}.menu-open .nav-links > a:nth-child(3){animation-delay:.08s}.menu-open .nav-links > a:nth-child(4){animation-delay:.12s}.menu-open .nav-links > a:nth-child(5){animation-delay:.16s}.menu-open .nav-links > a:nth-child(6){animation-delay:.2s}.menu-open .nav-links > a:nth-child(7){animation-delay:.24s}.menu-open .nav-links > a:nth-child(8){animation-delay:.28s}
+  @keyframes miIn{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+  html.a11y-still .menu-open .nav-links > a{animation:none}
+}
+@media (prefers-reduced-motion:reduce){.menu-open .nav-links > a{animation:none}}

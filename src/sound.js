@@ -328,6 +328,17 @@ export function initSound() {
   document.addEventListener('input', e => { if (e.target.matches('.lab-explode')) slide(+e.target.value / (+e.target.max || 1)); });
   document.addEventListener('submit', () => sfx.success(), true);
   document.addEventListener('lab:select', () => sfx.select());
+  // תפריט נייד: גלילה או נגיעה על פריט מדגישה אותו בקו אדום ומשמיעה צליל, כמו ריחוף בעכבר במחשב
+  let touchEl = null, touchT = 0, clearT = 0;
+  const touchHi = (x, y) => {
+    const el = document.elementFromPoint(x, y)?.closest('.nav-links > a'); if (el === touchEl) return;
+    touchEl?.classList.remove('touch-hi'); touchEl = el; if (!el) return;
+    el.classList.add('touch-hi'); const n = performance.now(); if (n - touchT > 60) { touchT = n; sfx.hover(); }
+  };
+  const onTouch = e => { if (!document.body.classList.contains('menu-open')) return; clearTimeout(clearT); const t = e.touches[0]; if (t) touchHi(t.clientX, t.clientY); };
+  addEventListener('touchstart', onTouch, { passive: true });
+  addEventListener('touchmove', onTouch, { passive: true });
+  addEventListener('touchend', () => { clearTimeout(clearT); clearT = setTimeout(() => { touchEl?.classList.remove('touch-hi'); touchEl = null; }, 450); }, { passive: true });
   // תפריט נייד
   new MutationObserver(() => {
     const open = document.body.classList.contains('menu-open');
