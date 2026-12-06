@@ -19,6 +19,11 @@ MEDIA = {
     'laptop-repair': 'lab-macro-ssd', 'gaming-pc-build': 'lab-gaming-pc',
     'data-recovery': 'lab-data', 'console-repair': 'lab-console',
 }
+DEVICE = {
+    'iphone-repair': 'iphone', 'phone-screen-replacement': 'iphone', 'phone-battery-replacement': 'iphone',
+    'samsung-repair': 'android', 'laptop-repair': 'laptop', 'data-recovery': 'laptop',
+    'gaming-pc-build': 'monitor', 'console-repair': 'tv',
+}
 SHORT = {
     'iphone-repair': 'תיקון אייפון', 'phone-screen-replacement': 'החלפת מסך לטלפון',
     'phone-battery-replacement': 'החלפת סוללה לטלפון', 'samsung-repair': 'תיקון סמסונג',
@@ -143,7 +148,7 @@ def build(p):
     <p class="lead">{e(p['intro'][0])}</p>
     <div class="cta"><a class="btn btn-wa" href="{wa}" target="_blank" rel="noopener">הצעת מחיר בוואטסאפ</a><a class="btn btn-ghost" href="tel:+97249971888">חנות 04-9971888</a><a class="btn btn-ghost" href="tel:+972504228878">נייד 050-422-8878</a></div>
   </div>
-  <figure class="svc-demo"><video muted loop playsinline preload="none" data-src="../assets/video/{media}.mp4" poster="../assets/img/{media}.jpg" aria-hidden="true"></video><figcaption><i></i>{e(short)}</figcaption></figure>
+  <figure class="svc-demo dev-{DEVICE[slug]}"><div class="dev-screen"><video muted loop playsinline preload="none" data-src="../assets/video/{media}.mp4" poster="../assets/img/{media}.jpg" aria-hidden="true"></video></div><span class="dev-base" aria-hidden="true"></span><figcaption><i></i>{e(short)}</figcaption></figure>
   </div>
 </section>
 
