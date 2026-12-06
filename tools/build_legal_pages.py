@@ -40,6 +40,7 @@ def page(slug, title, desc, crumb, body):
 CONTACT = '''<ul>
       <li>טלפון או וואטסאפ: <a href="tel:+972504228878" dir="ltr">050-422-8878</a> (<a href="https://wa.me/972504228878" target="_blank" rel="noopener">לשליחת הודעה בוואטסאפ</a>)</li>
       <li>טלפון בחנות: <a href="tel:+97249971888" dir="ltr">04-9971888</a></li>
+      <li>מייל: <a href="mailto:Updos@walla.com" dir="ltr">Updos@walla.com</a></li>
       <li>בחנות עצמה: הרב קוק 22, מעלות-תרשיחא, בימים א׳–ה׳ 08:00–19:00 וביום ו׳ 09:00–14:00</li>
     </ul>'''
 

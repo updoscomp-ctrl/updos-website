@@ -29,7 +29,7 @@ by_slug = {p['slug']: p for p in pages}
 
 STORE = {
     "@type": "ElectronicsStore", "name": "אפדוס מחשבים וסלולר", "alternateName": "UPDOS",
-    "telephone": "+972-50-422-8878",
+    "telephone": "+972-50-422-8878", "email": "Updos@walla.com",
     "address": {"@type": "PostalAddress", "streetAddress": "הרב קוק 22", "addressLocality": "מעלות-תרשיחא",
                 "addressCountry": "IL"},
     "geo": {"@type": "GeoCoordinates", "latitude": 33.0147509, "longitude": 35.2821421},
@@ -56,7 +56,7 @@ def svc_links(cur=None):
 FOOT = """<footer class="foot">
   <div class="wrap foot-in">
     <img src="../assets/img/logo-on-dark.png" alt="אפדוס מחشבים וסלולר" width="90" height="80" loading="lazy">
-    <p><b>אפדוס מחשבים וסלולר</b> · הרב קוק 22, מעלות-תרשיחא · <a href="tel:+972504228878">050-422-8878</a> · <a href="tel:+97249971888">04-9971888</a></p>
+    <p><b>אפדוס מחשבים וסלולר</b> · הרב קוק 22, מעלות-תרשיחא · <a href="tel:+972504228878">050-422-8878</a> · <a href="tel:+97249971888">04-9971888</a> · <a href="mailto:Updos@walla.com" dir="ltr">Updos@walla.com</a></p>
     <ul class="foot-svc">{links}</ul>
     <p class="social"><a href="https://www.tiktok.com/@updos.phone" target="_blank" rel="noopener">טיקטוק</a> · <a href="https://www.instagram.com/updos.comp/" target="_blank" rel="noopener">אינסטגרם</a> · <a href="https://www.facebook.com/profile.php?id=100063583360114" target="_blank" rel="noopener">פייסבוק</a> · <a href="https://www.google.com/maps?cid=3831168483009161411" target="_blank" rel="noopener">גוגל מפות</a></p>
     <p class="foot-legal"><a href="../accessibility.html">הצהרת נגישות</a> · <a href="../privacy.html">מדיניות פרטיות ותנאי שימוש</a></p>
@@ -221,7 +221,7 @@ for p in pages:
 # llms.txt — תקציר לקוראי בינה מלאכותית
 base = SITE + '/' if SITE else ''
 lines = ["# אפדוס מחשבים וסלולר (UPDOS)", "",
-         "> מעבדת תיקון סלולר ומחשבים וחנות במעלות-תרשיחא: הרב קוק 22. נייד/וואטסאפ 050-422-8878, טלפון בחנות 04-9971888. שעות: א׳–ה׳ 08:00–19:00, ו׳ 09:00–14:00, שבת סגור.", "",
+         "> מעבדת תיקון סלולר ומחשבים וחנות במעלות-תרשיחא: הרב קוק 22. נייד/וואטסאפ 050-422-8878, טלפון בחנות 04-9971888, מייל Updos@walla.com. שעות: א׳–ה׳ 08:00–19:00, ו׳ 09:00–14:00, שבת סגור.", "",
          "## שירותים", ""]
 lines += [f"- [{SHORT[p['slug']]}]({base}services/{p['slug']}.html): {p['description']}" for p in pages]
 lines += ["", "## עוד", "", f"- [דף הבית]({base}index.html): כל השירותים, מעבדת תלת־ממד, סרטונים, שאלות נפוצות ויצירת קשר"]
