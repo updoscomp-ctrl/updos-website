@@ -215,6 +215,7 @@ export function createLab(root) {
   }
 
   function select(i) {
+    root.dispatchEvent(new CustomEvent('lab:select', { bubbles: true }));
     selected = i; const p = parts[i];
     parts.forEach((q, j) => q.obj.traverse(m => {
       if (!m.isMesh || !m.material.emissive) return;
