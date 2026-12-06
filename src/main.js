@@ -1,8 +1,6 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { createScene } from './scene.js';
 import { playIntro } from './intro.js';
-import { createLab } from './lab3d.js';
 import { initSound, enable, silence, introSfx, startMusicLater } from './sound.js';
 import { initA11y, isStill } from './a11y.js';
 gsap.registerPlugin(ScrollTrigger);
@@ -12,6 +10,7 @@ gsap.ticker.lagSmoothing(0); // במכשיר איטי האנימציה קופצ�
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+window.__updosApp = 1;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || isStill();
 const PHONE = '972504228878';
 
@@ -44,33 +43,32 @@ if (intro && !reduce && !sessionStorage.getItem('updosIntro')) {
   $('#skip').addEventListener('click', () => { tl?.kill(); closeIntro(); });
 } else { intro?.remove(); heroIn(); }
 
-/* ---------- תלת־ממד ---------- */
+/* ---------- תלת־ממד: נטען בקובץ נפרד, כדי שהטקסט והכפתורים יופיעו מיד ---------- */
 let gl = null;
 const canvas = $('#gl');
 const labelsBox = $('#labels');
 const labelEls = [];
-try {
-  gl = createScene(canvas, {
-    onLabels(list, e) {
-      if (!labelsBox) return;
-      list.forEach((p, i) => {
-        let el = labelEls[i];
-        if (!el) { el = document.createElement('div'); el.className = 'tag3d'; el.innerHTML = `<i></i><span>${p.label}</span>`; labelsBox.appendChild(el); labelEls[i] = el; }
-        el.style.transform = `translate(${p.x}px, ${p.y}px)`;
-        el.style.opacity = Math.max(0, Math.min(1, (e - 0.45) * 3 - i * 0.12));
-      });
-    }
-  });
-} catch (err) { canvas.remove(); document.documentElement.classList.add('no-gl'); }
-
 let heroDone = false;
 function heroIn() {
   if (heroDone) return; heroDone = true;
   if (gl) gsap.to(gl.state, { enter: 1, duration: reduce ? 0 : 2.2, ease: 'expo.out' });
   document.documentElement.classList.add('go');
 }
-
-if (gl) {
+function startHero3D(createScene) {
+  try {
+    gl = createScene(canvas, {
+      onLabels(list, e) {
+        if (!labelsBox) return;
+        list.forEach((p, i) => {
+          let el = labelEls[i];
+          if (!el) { el = document.createElement('div'); el.className = 'tag3d'; el.innerHTML = `<i></i><span>${p.label}</span>`; labelsBox.appendChild(el); labelEls[i] = el; }
+          el.style.transform = `translate(${p.x}px, ${p.y}px)`;
+          el.style.opacity = Math.max(0, Math.min(1, (e - 0.45) * 3 - i * 0.12));
+        });
+      }
+    });
+  } catch (err) { canvas?.remove(); document.documentElement.classList.add('no-gl'); return; }
+  if (heroDone) gsap.to(gl.state, { enter: 1, duration: reduce ? 0 : 2.2, ease: 'expo.out' });
   const s = gl.state;
   // יציאה מהפתיחה: הטלפון מסתובב, נפתח קצת כרמז ונעלם בעדינות. בלי לעצור את הגלילה.
   gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 1 } })
@@ -81,6 +79,7 @@ if (gl) {
     onLeaveBack: () => { canvas.style.opacity = 1; gl.setRunning(true); }
   });
 }
+if (canvas) import('./scene.js').then(m => startHero3D(m.createScene)).catch(() => { canvas.remove(); document.documentElement.classList.add('no-gl'); });
 
 /* ---------- אנימציות כניסה ---------- */
 if (!reduce) {
@@ -101,7 +100,7 @@ $$('[data-count]').forEach(el => {
 const io = new IntersectionObserver(es => es.forEach(e => {
   const v = e.target; if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause();
 }), { rootMargin: '100px' });
-$$('.card video').forEach(v => io.observe(v));
+$$('.card video, .why-media video').forEach(v => io.observe(v));
 if (matchMedia('(hover:hover)').matches && !reduce) {
   $$('.tilt').forEach(c => {
     c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
@@ -214,10 +213,18 @@ $('#year').textContent = new Date().getFullYear();
 
 /* ---------- מעבדה בתלת־ממד ---------- */
 const labRoot = $('#lab3d .lab-box');
-if (labRoot) { try { createLab(labRoot); } catch (e) { labRoot.querySelector('.lab-stage')?.remove(); } }
+if (labRoot) {
+  // המעבדה נטענת רק כשמתקרבים אליה
+  const labIo = new IntersectionObserver(es => {
+    if (!es.some(e => e.isIntersecting)) return;
+    labIo.disconnect();
+    import('./lab3d.js').then(m => m.createLab(labRoot)).catch(() => labRoot.querySelector('.lab-stage')?.remove());
+  }, { rootMargin: '800px 0px' });
+  labIo.observe(labRoot);
+}
 
 /* ---------- בחירת מספר לחיוג: סגירה בלחיצה מחוץ לתפריט או ב-Esc ---------- */
-$$('.call-pick').forEach(d => {
+$$('.call-pick, .mb-call').forEach(d => {
   document.addEventListener('click', e => { if (d.open && !d.contains(e.target)) d.open = false; });
   d.addEventListener('keydown', e => { if (e.key === 'Escape' && d.open) { d.open = false; d.querySelector('summary').focus(); } });
 });

@@ -79,7 +79,7 @@ main,.foot{position:relative;z-index:2}
 .cta{display:flex;flex-wrap:wrap;gap:14px;margin-top:30px}
 
 /* ראשי */
-.hero .reveal{opacity:0;transform:translateY(40px)}
+.js .hero .reveal{opacity:0;transform:translateY(40px)}
 .go .hero .reveal{animation:rise 1s cubic-bezier(.2,.8,.2,1) forwards}
 .go .hero .reveal:nth-child(2){animation-delay:.1s}.go .hero .reveal:nth-child(3){animation-delay:.2s}.go .hero .reveal:nth-child(4){animation-delay:.3s}.go .hero .reveal:nth-child(5){animation-delay:.4s}
 @keyframes rise{to{opacity:1;transform:none}}
@@ -603,3 +603,40 @@ html.a11y-contrast .btn{border:2px solid #fff!important}
 
 /* פתיח: הפינות לא תופסות שורה ברשת, כדי שהלוגו יישב בדיוק במרכז */
 .ix-corners{position:absolute;inset:0;pointer-events:none}
+
+/* פס פעולות קבוע בתחתית הטלפון: וואטסאפ, חיוג, ניווט */
+.mbar{display:none}
+@media (max-width:760px){
+  .mbar{position:fixed;left:0;right:0;bottom:0;z-index:62;display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:8px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:rgba(8,8,10,.86);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);border-top:1px solid rgba(255,255,255,.08)}
+  .mbar>a,.mb-call>summary{display:flex;align-items:center;justify-content:center;gap:7px;height:48px;border-radius:14px;font:600 16px var(--b);color:#fff;text-decoration:none;cursor:pointer;list-style:none;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06)}
+  .mb-call>summary::-webkit-details-marker{display:none}
+  .mbar svg{width:20px;height:20px;fill:currentColor;flex:none}
+  .mbar .mb-wa{background:#25d366;border-color:#25d366;color:#05210f}
+  .mb-call{position:relative}
+  .mb-call[open]>summary{border-color:rgba(242,196,107,.7);color:var(--gold)}
+  .mb-menu{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);min-width:230px;display:grid;gap:6px;padding:8px;border-radius:16px;background:#121216;border:1px solid rgba(255,255,255,.12);box-shadow:0 -10px 40px rgba(0,0,0,.6)}
+  .mb-menu a{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 14px;border-radius:11px;color:#fff;text-decoration:none;background:rgba(255,255,255,.05);font-size:15px;white-space:nowrap}
+  .mb-menu a span{color:var(--gold);font-weight:600}
+  .fab-wa{display:none}
+  body{padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+  .avatar-bubble{bottom:calc(78px + env(safe-area-inset-bottom))}
+  .a11y-btn{bottom:calc(170px + env(safe-area-inset-bottom))}
+  .a11y-panel{bottom:calc(166px + env(safe-area-inset-bottom))}
+  .menu-open .mbar{opacity:0;pointer-events:none}
+  .mbar a:focus-visible,.mb-call summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+}
+
+.status-btn{display:flex;justify-content:center;margin:4px 0 12px;border-color:rgba(37,211,102,.45)}
+
+/* ציטוטים מביקורות גוגל */
+.rv-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:26px}
+.rv-card{margin:0;padding:24px 22px;border-radius:22px;background:rgba(255,255,255,.035);border:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
+.rv-stars{color:var(--gold);letter-spacing:.12em;font-size:17px}
+.rv-card blockquote{margin:0;color:#e6e6ea;font-size:16px;line-height:1.65;flex:1}
+.rv-card figcaption{color:#fff;font-weight:600;font-size:14px}
+.rv-card figcaption span{color:var(--mute);font-weight:400}
+@media (max-width:1000px){.rv-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:560px){.rv-grid{grid-template-columns:1fr}}
+
+/* כפתור החיוג בפתיחה: רקע כהה כדי שהטלפון בתלת־ממד לא יסתיר את הטקסט */
+.hero .call-pick>summary{background:rgba(10,10,12,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}

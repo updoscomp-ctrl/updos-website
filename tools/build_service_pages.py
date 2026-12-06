@@ -90,7 +90,7 @@ def build(p):
     service = {"@context": "https://schema.org", "@type": "Service", "name": p['h1'], "serviceType": short,
                "description": p['description'], "provider": STORE,
                "areaServed": [{"@type": "City", "name": c} for c in
-                              ["מעלות-תרשיחא", "כפר ורדים", "מעונה", "כליל", "פסוטה", "מעיליא", "חורפיש", "בית ג'ן", "גורן", "אילון", "שלומי", "נהריה"]],
+                              ["מעלות-תרשיחא", "תרשיחא", "מעונה", "כפר ורדים", "מעיליא", "אבירים", "גורנות הגליל", "חוסן", "פקיעין", "פקיעין החדשה", "חורפיש", "ינוח-ג'ת", "כסרא-סמיע", "בית ג'ן", "ראמה", "פסוטה", "כליל", "גורן", "אילון", "שלומי", "נהריה", "כרמיאל"]],
                **({"url": url} if url else {})}
     faq = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
         {"@type": "Question", "name": f['q'], "acceptedAnswer": {"@type": "Answer", "text": f['a']}} for f in p['faq']]}
@@ -206,6 +206,7 @@ def build(p):
 </section>
 </main>
 {FOOT.replace('{links}', svc_links(slug))}
+<nav class="mbar" aria-label="פעולות מהירות"><a class="mb-wa" href="{wa}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/></svg>וואטסאפ</a><details class="mb-call"><summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>חיוג</summary><div class="mb-menu"><a href="tel:+972504228878"><b>לירן · נייד</b><span dir="ltr">050-422-8878</span></a><a href="tel:+97249971888"><b>טלפון בחנות</b><span dir="ltr">04-9971888</span></a></div></details><a class="mb-nav" href="https://waze.com/ul?ll=33.0147509,35.2821421&amp;navigate=yes" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>ניווט</a></nav>
 <a class="fab-wa" href="{wa}" target="_blank" rel="noopener" aria-label="וואטסאפ">
   <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6c-2 0-4-.6-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.7 8.7 0 0 1-2.6-1.6 9.6 9.6 0 0 1-1.8-2.2c-.2-.3 0-.5.1-.7l.5-.6.3-.5v-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.8.9 3.8.8a3.3 3.3 0 0 0 2.1-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.2-.3-.3-.6-.4z"/></svg>
 </a>
