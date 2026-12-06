@@ -17,14 +17,14 @@ MEDIA = {
     'iphone-repair': 'lab-macro-screen-off', 'phone-screen-replacement': 'lab-new-screen',
     'phone-battery-replacement': 'lab-macro-battery', 'samsung-repair': 'lab-over-shoulder',
     'laptop-repair': 'lab-macro-ssd', 'gaming-pc-build': 'lab-gaming-pc',
-    'data-recovery': 'lab-data', 'console-repair': 'lab-console', 'web-development': 'web-dev',
+    'data-recovery': 'lab-data', 'console-repair': 'lab-console', 'web-development': 'web-dev', 'tablet-repair': 'lab-tablet',
 }
 SHORT = {
     'iphone-repair': 'תיקון אייפון', 'phone-screen-replacement': 'החלפת מסך לטלפון',
     'phone-battery-replacement': 'החלפת סוללה לטלפון', 'samsung-repair': 'תיקון סמסונג',
     'laptop-repair': 'תיקון מחשבים ניידים', 'gaming-pc-build': 'בניית מחשב גיימינג',
     'data-recovery': 'שחזור מידע', 'console-repair': 'תיקון קונסולות',
-    'web-development': 'עיצוב אתרים ואפליקציות',
+    'tablet-repair': 'תיקון אייפד וטאבלטים', 'web-development': 'עיצוב אתרים ואפליקציות',
 }
 by_slug = {p['slug']: p for p in pages}
 

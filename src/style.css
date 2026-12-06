@@ -936,3 +936,5 @@ html.a11y-contrast .sec{background:#000}
 .cards > #web h3{font-size:clamp(24px,2.6vw,34px)}
 @media (max-width:820px){.cards > #web{grid-template-columns:1fr;justify-items:center;text-align:start;padding:24px 20px}.cards > #web video{order:0;width:min(220px,62vw)}.cards > #web .card-body{justify-self:stretch}}
 @media (max-width:820px){.cards > #web{grid-template-columns:minmax(0,1fr)}.cards > #web .card-body{width:100%;min-width:0}.cards > #web h3{font-size:24px}}
+/* שורה שלישית: טאבלטים בעמודה אחת, אתרים ואפליקציות על פני שתיים */
+@media (min-width:1001px){.cards > #web{grid-column:span 2}}
