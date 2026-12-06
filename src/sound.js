@@ -5,7 +5,7 @@
 const KEY = 'updos-sound';
 let ctx, master, sfxBus, musicBus, padBus, musicOn = false, started = false, duck = 1;
 let pref = localStorage.getItem(KEY); // 'on' | 'off' | null
-const MUSIC_VOL = 0.15, SFX_VOL = 0.42;
+const MUSIC_VOL = 0.32, SFX_VOL = 0.42;
 
 function init() {
   if (ctx) return ctx;
@@ -167,98 +167,29 @@ export function slide(v) { // פירוק במעבדה: תו עולה בסולם 
   pluck({ f: hzA(penta(Math.round(v * 10)) - 12), t: 0.18, v: 0.05, cut: 1800 + v * 4000, echo: 0.15 });
 }
 
-// ---------- מוזיקת רקע: "נאון" ----------
-// 100 BPM, ארפג'יו סינת שעולה ויורד, פד חם שנושם עם הקיק, בס רך ותופים עדינים.
-// הצלילים מתוזמנים מראש לפי שעון האודיו, כך שהקצב מדויק גם כשהדף עמוס.
-const BPM = 100, S16 = 60 / BPM / 4;
-// Fmaj7 – G6 – Em7 – Am9  (בחצאי טונים ביחס ל-A4)
-const PROG = [
-  { root: -16, notes: [-16, -9, -5, -1, 3] },
-  { root: -14, notes: [-14, -7, -2, 2, 5] },
-  { root: -17, notes: [-17, -10, -5, -2, 2] },
-  { root: -12, notes: [-12, -5, -2, 2, 7] },
-];
-let schedTimer, nextT = 0, step = 0, pad = [];
-function arpNotes(ch, bar) {
-  // מסלול של שתי אוקטבות למעלה ואז למטה; כל תיבה שנייה מתחילה מלמעלה
-  const up = []; for (let o = 0; o < 2; o++) ch.notes.slice(1).forEach(s => up.push(s + 12 * o + 12));
-  const path = up.concat(up.slice(1, -1).reverse());
-  return bar % 2 ? path.slice().reverse() : path;
-}
-function padChord(ch, at) {
-  pad.forEach(p => { p.g.gain.cancelScheduledValues(at); p.g.gain.setTargetAtTime(0, at, 0.6); p.o.forEach(o => { try { o.stop(at + 4); } catch (e) {} }); });
-  pad = ch.notes.map((s, i) => {
-    const g = ctx.createGain(); g.gain.setValueAtTime(0, at); g.gain.setTargetAtTime(0.03, at, 0.5);
-    const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 1100; f.Q.value = 1.5;
-    const lfo = ctx.createOscillator(); lfo.frequency.value = 0.09 + i * 0.02;
-    const lg = ctx.createGain(); lg.gain.value = 600; lfo.connect(lg).connect(f.frequency);
-    const p = ctx.createStereoPanner(); p.pan.value = -0.7 + i * 0.35;
-    const o = [-9, 9].map(d => { const x = ctx.createOscillator(); x.type = 'sawtooth'; x.frequency.value = hzA(s); x.detune.value = d; x.connect(f); x.start(at); return x; });
-    lfo.start(at); o.push(lfo);
-    f.connect(g).connect(p).connect(padBus);
-    const v = ctx.createGain(); v.gain.value = 0.35; p.connect(v).connect(ctx.verb);
-    return { g, o };
-  });
-}
-function kick(at, v = 0.32) {
-  const o = ctx.createOscillator(); o.frequency.setValueAtTime(140, at); o.frequency.exponentialRampToValueAtTime(42, at + 0.14);
-  const g = ctx.createGain(); g.gain.setValueAtTime(v, at); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.42);
-  o.connect(g).connect(musicBus); o.start(at); o.stop(at + 0.45);
-  // הפד "נושם" עם הקיק
-  padBus.gain.cancelScheduledValues(at); padBus.gain.setValueAtTime(0.35, at); padBus.gain.linearRampToValueAtTime(1, at + 0.32);
-}
-function hat(at, v = 0.03, open = false) { noise({ at, t: open ? 0.22 : 0.05, v, f: 8000, f2: 11000, type: 'highpass', q: 0.8, peak: 0.05, bus: musicBus, pan: 0.25 }); }
-function clap(at) { noise({ at, t: 0.25, v: 0.045, f: 1800, f2: 1200, q: 1.2, peak: 0.04, bus: musicBus, verb: 0.5 }); }
-function bassNote(s, at, len) {
-  const o = ctx.createOscillator(); o.type = 'triangle'; o.frequency.value = hzA(s - 12);
-  const o2 = ctx.createOscillator(); o2.type = 'sine'; o2.frequency.value = hzA(s - 24);
-  const g = ctx.createGain(); g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(0.16, at + 0.02); g.gain.setTargetAtTime(0.0001, at + len * 0.7, 0.08);
-  o.connect(g); o2.connect(g); g.connect(musicBus);
-  [o, o2].forEach(x => { x.start(at); x.stop(at + len + 0.4); });
-}
-function scheduleStep(s, at) {
-  const bar = Math.floor(s / 16), i = s % 16, ch = PROG[bar % PROG.length];
-  const sec = Math.floor(bar / 8) % 4; // 4 חלקים של 8 תיבות: פתיחה, קצב, שיא, נשימה
-  const cyc = Math.floor(bar / 32);
-  if (i === 0) padChord(ch, at);
-  // ארפג'יו: עולה ויורד, הפילטר נפתח ונסגר לאט לאורך הזמן
-  const path = arpNotes(ch, bar), note = path[i % path.length];
-  const sweep = 1800 + 1500 * (1 + Math.sin((s / 64) * Math.PI));
-  const arpOn = sec !== 3 || i % 2 === 0;
-  if (arpOn) pluck({ at, f: hzA(note), t: 0.28, v: i % 4 === 0 ? 0.05 : 0.035, cut: sweep, pan: Math.sin(s * 0.7) * 0.55, echo: 0.3, verb: 0.15, bus: musicBus });
-  // בס: סינקופה עדינה
-  if (sec > 0 && (i === 0 || i === 6 || i === 10)) bassNote(ch.root + (i === 10 ? 7 : 0), at, i === 0 ? S16 * 5 : S16 * 3);
-  // תופים: רק בחלקי הקצב והשיא
-  if (sec === 1 || sec === 2) {
-    if (i % 4 === 0) kick(at, sec === 2 ? 0.34 : 0.26);
-    if (i % 4 === 2) hat(at, 0.03, i === 14);
-    if (sec === 2 && (i === 4 || i === 12)) clap(at);
-    if (sec === 2 && i % 2 === 1) hat(at, 0.012);
-  }
-  // נגיעות מיוחדות: מפל פעמונים בסוף כל 4 תיבות, ריסר לפני מעבר חלק
-  if (i === 12 && bar % 4 === 3) [0, 2, 4, 6].forEach((k, j) => bell({ at: at + j * S16 * 0.5, f: hzA(penta(14 - k)), t: 1, v: 0.025, idx: 2, echo: 0.5, verb: 0.4, pan: 0.6 - j * 0.4, bus: musicBus }));
-  if (i === 0 && bar % 8 === 7) noise({ at, t: S16 * 16, v: 0.035, f: 300, f2: 8000, q: 2, peak: 0.95, bus: musicBus, verb: 0.3 });
-  // מנגינת פעמון קטנה בשיא, כל סבב קצת אחרת
-  if (sec === 2 && i % 8 === 4 && Math.random() < 0.7) bell({ at, f: hzA(penta(10 + ((bar + cyc + i) % 5))), t: 1.2, v: 0.022, idx: 1.8, echo: 0.55, verb: 0.3, pan: -0.3, bus: musicBus });
-}
-function scheduler() {
-  if (!musicOn) return;
-  if (nextT < ctx.currentTime - 0.1) nextT = ctx.currentTime + 0.05; // אחרי שהלשונית הייתה ברקע: לא להשמיע צבר צלילים
-  while (nextT < ctx.currentTime + 0.2) { scheduleStep(step, nextT); nextT += S16; step++; }
-}
+// ---------- מוזיקת רקע: "UPDOS Neon Lab" (נוצרה בסונו, גרסה בתשלום) ----------
+// הקובץ נטען רק כשהמוזיקה מתחילה, מתנגן בלולאה ועובר דרך אותו ערוץ עוצמה,
+// כך שכפתור הכיבוי, ההנמכה בזמן סרטון עם קול והשקט כשהלשונית ברקע ממשיכים לעבוד.
+const MUSIC_SRC = (/\/services\//.test(location.pathname) ? '../' : '') + 'assets/audio/neon-lab.mp3';
+let musicEl, musicNode, stopT;
 function startMusic() {
   if (musicOn || !ctx) return;
-  musicOn = true; step = 0; nextT = ctx.currentTime + 0.1;
+  musicOn = true; clearTimeout(stopT);
+  if (!musicEl) {
+    musicEl = new Audio(MUSIC_SRC); musicEl.loop = true; musicEl.preload = 'auto';
+    try { musicNode = ctx.createMediaElementSource(musicEl); musicNode.connect(musicBus); } catch (e) { musicNode = null; }
+  }
   musicBus.gain.cancelScheduledValues(ctx.currentTime);
-  musicBus.gain.setValueAtTime(0, ctx.currentTime);
-  musicBus.gain.setTargetAtTime(MUSIC_VOL * duck, ctx.currentTime, 1.4);
-  scheduler(); schedTimer = setInterval(scheduler, 40);
+  musicBus.gain.setValueAtTime(musicBus.gain.value, ctx.currentTime);
+  musicBus.gain.setTargetAtTime(MUSIC_VOL * duck, ctx.currentTime, 1.2);
+  if (!musicNode) musicEl.volume = 0.3;
+  musicEl.play().catch(() => {});
 }
 function stopMusic() {
-  if (!musicOn) return; musicOn = false; clearInterval(schedTimer);
+  if (!musicOn) return; musicOn = false;
   musicBus.gain.cancelScheduledValues(ctx.currentTime);
-  musicBus.gain.setTargetAtTime(0, ctx.currentTime, 0.4);
-  setTimeout(() => { if (!musicOn) { pad.forEach(p => p.o.forEach(o => { try { o.stop(); } catch (e) {} })); pad = []; } }, 2500);
+  musicBus.gain.setTargetAtTime(0, ctx.currentTime, 0.35);
+  stopT = setTimeout(() => { if (!musicOn && musicEl) musicEl.pause(); }, 1800);
 }
 export function setDuck(d) { // מנמיך את המוזיקה כשמתנגן סרטון עם קול
   duck = d; if (ctx && musicOn) musicBus.gain.setTargetAtTime(MUSIC_VOL * duck, ctx.currentTime, 0.4);
