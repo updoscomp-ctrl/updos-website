@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://updoscomp-ctrl.github.io/updos-website/sitemap.xml
+Sitemap: https://updos.co.il/sitemap.xml
