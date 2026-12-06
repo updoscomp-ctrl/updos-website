@@ -1102,3 +1102,16 @@ html.lock .brand .bn b.wm span,html.lock .brand .bn small,html.lock .brand .bn s
 @media (max-width:600px){.sec{padding-block:56px}}
 /* אותיות קטנות וקישורים בתחתית */
 @media (max-width:760px){.brand .bn small{font-size:11px}footer a{display:inline-block;padding:6px 0}}
+
+/* ===== העיגול של לירן בפתיחה: טבעת זהב-אדום מסתובבת וגל עדין שמושך את העין ===== */
+@property --hoA{syntax:'<angle>';inherits:false;initial-value:0deg}
+.hero-owner .ho-ring{position:relative;display:grid;place-items:center;width:48px;height:48px;flex:none;border-radius:50%}
+.hero-owner .ho-ring img{position:relative;z-index:2;width:40px;height:40px;border:2px solid #0a0a0d}
+.hero-owner .ho-ring::before{content:"";position:absolute;inset:0;border-radius:50%;z-index:1;background:conic-gradient(from var(--hoA),#ff2a36,#f2c46b,#fff3d1,#f2c46b,#ff2a36 55%,rgba(255,42,54,.15) 70%,#ff2a36);animation:hoSpin 3.2s linear infinite;box-shadow:0 0 14px rgba(242,196,107,.35)}
+.hero-owner .ho-ring::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid rgba(242,196,107,.7);z-index:0;animation:hoWave 2.6s cubic-bezier(.2,.7,.3,1) infinite}
+.hero-owner .ho-ring img{animation:hoBreath 2.6s ease-in-out infinite}
+@keyframes hoSpin{to{--hoA:360deg}}
+@keyframes hoWave{0%{transform:scale(.95);opacity:.9}70%,100%{transform:scale(1.75);opacity:0}}
+@keyframes hoBreath{0%,100%{transform:scale(1)}12%{transform:scale(1.07)}24%{transform:scale(1)}}
+.hero-owner:hover .ho-ring::before{animation-duration:1.2s;box-shadow:0 0 22px rgba(255,42,54,.55)}
+@media (prefers-reduced-motion:reduce){.hero-owner .ho-ring::before,.hero-owner .ho-ring::after,.hero-owner .ho-ring img{animation:none}}
