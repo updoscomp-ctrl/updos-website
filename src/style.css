@@ -669,7 +669,9 @@ body:has(.call-pick[open]) .avatar-bubble{opacity:0!important;pointer-events:non
 .soc-txt{flex:1;min-width:0}.soc-txt b{font-size:24px}.soc-go{display:none}
 .steps span{width:56px;height:56px;margin-bottom:12px}
 .process-line{top:28px}
-#why + #process,#lab3d + #inside,#faq + #areas{padding-top:40px}
+#lab3d + #inside,#faq + #areas{padding-top:40px}
+#top + #process{padding:56px 0 64px;border-block:1px solid rgba(255,40,50,.18);background:linear-gradient(90deg,#14060a,#0e0e12 40%,#0e0e12 60%,#14060a)}
+#top + #process .sec-head{margin-bottom:28px}
 #areas{padding-bottom:40px}#areas + #contact{padding-top:40px}
 .stats-in{padding:40px 0}
 .contact{grid-template-columns:1.05fr 1fr;gap:36px}
