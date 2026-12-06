@@ -251,16 +251,21 @@ export function slide(v) { // פירוק במעבדה: תו עולה בסולם 
 // כך שכפתור הכיבוי, ההנמכה בזמן סרטון עם קול והשקט כשהלשונית ברקע ממשיכים לעבוד.
 const MUSIC_SRC = (/\/services\//.test(location.pathname) ? '../' : '') + 'assets/audio/neon-lab.mp3';
 let musicEl, musicNode, stopT;
+const MPOS = 'updos-mpos';
 function startMusic() {
   if (musicOn || !ctx) return;
   musicOn = true; clearTimeout(stopT);
   if (!musicEl) {
     musicEl = new Audio(MUSIC_SRC); musicEl.loop = true; musicEl.preload = 'auto';
+    // ממשיכים מאותה נקודה בשיר כשעוברים בין דפים באתר
+    try { const m = JSON.parse(sessionStorage.getItem(MPOS) || 'null'); if (m && Date.now() - m.at < 30 * 60e3) { const seek = () => { const d = musicEl.duration || 0; let t = m.t + (Date.now() - m.at) / 1000; if (d) t %= d; try { musicEl.currentTime = t; } catch (e) {} }; musicEl.readyState >= 1 ? seek() : musicEl.addEventListener('loadedmetadata', seek, { once: true }); } } catch (e) {}
+    const save = () => { try { if (musicOn && !musicEl.paused) sessionStorage.setItem(MPOS, JSON.stringify({ t: musicEl.currentTime, at: Date.now() })); } catch (e) {} };
+    addEventListener('pagehide', save); setInterval(save, 2000);
     try { musicNode = ctx.createMediaElementSource(musicEl); musicNode.connect(musicBus); } catch (e) { musicNode = null; }
   }
   musicBus.gain.cancelScheduledValues(ctx.currentTime);
   musicBus.gain.setValueAtTime(musicBus.gain.value, ctx.currentTime);
-  musicBus.gain.setTargetAtTime(MUSIC_VOL * duck, ctx.currentTime, 1.2);
+  musicBus.gain.setTargetAtTime(MUSIC_VOL * duck, ctx.currentTime, sessionStorage.getItem(MPOS) ? 0.35 : 1.2);
   if (!musicNode) musicEl.volume = Math.min(1, 0.3 * volGain() / 0.9);
   musicEl.play().catch(() => {});
 }
@@ -354,6 +359,10 @@ export function initSound() {
     if (ctx && ctx.state === 'running') EVTS.forEach(t => removeEventListener(t, first, true));
   };
   EVTS.forEach(t => addEventListener(t, first, true));
+  // מגיעים מדף אחר באתר והמוזיקה פעלה שם: מנסים להמשיך מיד, בלי לחכות למגע
+  if (pref === 'on' && sessionStorage.getItem(MPOS) && !document.getElementById('intro')) {
+    unlock().then(() => { if (ctx && ctx.state === 'running') EVTS.forEach(t => removeEventListener(t, first, true)); }).catch(() => {});
+  }
 
   // אפקטים על כל רכיבי הממשק
   const HOVER = 'a, button, summary, .card, .soc, .lab-parts li, input[type=range]';

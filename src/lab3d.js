@@ -820,7 +820,21 @@ export function createLab(root) {
 
   const controls = new OrbitControls(camera, canvas);
   // בטלפון: גלילה אנכית על המודל גוללת את הדף, סיבוב רק בתנועה לצדדים
-  if (matchMedia('(pointer:coarse)').matches) canvas.style.touchAction = 'pan-y';
+  if (matchMedia('(pointer:coarse)').matches) {
+    // בטלפון: ברירת מחדל גלילה רגילה. נגיעה במודל (בלי גלילה) מפעילה "מצב סיבוב": אז האצבע מסובבת לכל כיוון.
+    // יוצאים בכפתור, אחרי 8 שניות בלי מגע, או כשהמודל יוצא מהמסך.
+    const stage = canvas.closest('.lab-stage') || canvas.parentElement;
+    const tip = document.createElement('button'); tip.type = 'button'; tip.className = 'lab-touch'; stage.append(tip);
+    let active = false, idleT, cancelled = false;
+    const idle = () => { clearTimeout(idleT); idleT = setTimeout(() => setRot(false), 8000); };
+    const setRot = on => { active = on; canvas.style.touchAction = on ? 'none' : 'pan-y'; stage.classList.toggle('rot-on', on); tip.textContent = on ? '✓ סיום סיבוב, חזרה לגלילה' : '☝ געו במודל כדי לסובב'; clearTimeout(idleT); if (on) idle(); };
+    setRot(false);
+    canvas.addEventListener('pointerdown', () => { cancelled = false; clearTimeout(idleT); });
+    canvas.addEventListener('pointercancel', () => { cancelled = true; if (active) idle(); });
+    canvas.addEventListener('pointerup', () => { if (!cancelled) { if (!active) setRot(true); else idle(); } });
+    tip.addEventListener('click', e => { e.stopPropagation(); setRot(!active); });
+    new IntersectionObserver(es => { if (!es[0].isIntersecting && active) setRot(false); }, { threshold: 0.2 }).observe(stage);
+  }
   controls.enableDamping = true; controls.dampingFactor = 0.08; controls.enablePan = false;
   controls.minDistance = 2.5; controls.maxDistance = 14; controls.maxPolarAngle = Math.PI * 0.52;
   controls.autoRotate = !REDUCE; controls.autoRotateSpeed = 0.7;
