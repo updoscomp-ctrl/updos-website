@@ -1,0 +1,224 @@
+# -*- coding: utf-8 -*-
+"""בונה דפי שירות לקידום מקומי מתוך seo/service-pages.json.
+הרצה:  python tools/build_service_pages.py [https://domain]
+בלי דומיין: הדפים נבנים בלי קישור קנוני ובלי מפת אתר מלאה (לשלב התצוגה המקדימה).
+"""
+import io, json, os, sys, html
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SITE = (sys.argv[1].rstrip('/') if len(sys.argv) > 1 else '')
+data = json.load(io.open(os.path.join(ROOT, 'seo', 'service-pages.json'), encoding='utf-8'))
+pages = data['pages']
+OUT = os.path.join(ROOT, 'services')
+os.makedirs(OUT, exist_ok=True)
+e = lambda s: html.escape(s, quote=True)
+
+MEDIA = {
+    'iphone-repair': 'lab-macro-screen-off', 'phone-screen-replacement': 'lab-new-screen',
+    'phone-battery-replacement': 'lab-macro-battery', 'samsung-repair': 'lab-over-shoulder',
+    'laptop-repair': 'lab-macro-ssd', 'gaming-pc-build': 'lab-gaming-pc',
+    'data-recovery': 'lab-data', 'console-repair': 'lab-console',
+}
+SHORT = {
+    'iphone-repair': 'תיקון אייפון', 'phone-screen-replacement': 'החלפת מסך לטלפון',
+    'phone-battery-replacement': 'החלפת סוללה לטלפון', 'samsung-repair': 'תיקון סמסונג',
+    'laptop-repair': 'תיקון מחשבים ניידים', 'gaming-pc-build': 'בניית מחשב גיימינג',
+    'data-recovery': 'שחזור מידע', 'console-repair': 'תיקון קונסולות',
+}
+by_slug = {p['slug']: p for p in pages}
+
+STORE = {
+    "@type": "ElectronicsStore", "name": "אפדוס מחשבים וסלולר", "alternateName": "UPDOS",
+    "telephone": "+972-50-422-8878",
+    "address": {"@type": "PostalAddress", "streetAddress": "הרב קוק 22", "addressLocality": "מעלות-תרשיחא",
+                "addressCountry": "IL"},
+    "geo": {"@type": "GeoCoordinates", "latitude": 33.0147509, "longitude": 35.2821421},
+    "hasMap": "https://www.google.com/maps?cid=3831168483009161411",
+}
+if SITE:
+    STORE["@id"] = SITE + "/#store"; STORE["url"] = SITE + "/"
+
+WA = 'https://wa.me/972504228878'
+NAV = """<header class="nav solid">
+  <a class="brand" href="../index.html" aria-label="אפדוס מחשבים וסלולר – לדף הבית"><img src="../assets/img/logo.svg" alt="לוגו אפדוס מחשבים וסלולר" width="54" height="48"><span>אפדוס<small>מחשבים וסלולר</small></span></a>
+  <nav class="nav-links" aria-label="ניווט ראשי">
+    <a href="../index.html#services">שירותים</a><a href="../index.html#lab3d">תלת־ממד</a><a href="../index.html#reels">סרטונים</a><a href="../index.html#areas">אזורי שירות</a><a href="../index.html#faq">שאלות</a><a href="#contact">צור קשר</a>
+    <div class="menu-cta"><a class="btn btn-wa" href="https://wa.me/972504228878" target="_blank" rel="noopener">וואטסאפ</a><a class="btn btn-ghost" href="tel:+97249971888">חנות 04-9971888</a></div>
+  </nav>
+  <a class="btn btn-wa sm" href="https://wa.me/972504228878" target="_blank" rel="noopener">וואטסאפ</a>
+  <button id="menu-btn" type="button" aria-label="פתיחת תפריט" aria-expanded="false"><i></i><i></i></button>
+</header>"""
+
+def svc_links(cur=None):
+    return ''.join(f'<li><a href="{s}.html"{" aria-current=\"page\"" if s == cur else ""}>{SHORT[s]}</a></li>' for s in SHORT)
+
+FOOT = """<footer class="foot">
+  <div class="wrap foot-in">
+    <img src="../assets/img/logo-on-dark.png" alt="אפדוס מחشבים וסלולר" width="90" height="80" loading="lazy">
+    <p><b>אפדוס מחשבים וסלולר</b> · הרב קוק 22, מעלות-תרשיחא · <a href="tel:+972504228878">050-422-8878</a> · <a href="tel:+97249971888">04-9971888</a></p>
+    <ul class="foot-svc">{links}</ul>
+    <p class="social"><a href="https://www.instagram.com/updos.comp/" target="_blank" rel="noopener">אינסטגרם</a> · <a href="https://www.facebook.com/profile.php?id=100063583360114" target="_blank" rel="noopener">פייסבוק</a> · <a href="https://www.google.com/maps?cid=3831168483009161411" target="_blank" rel="noopener">גוגל מפות</a></p>
+    <small>© <span id="year"></span> אפדוס מחשבים וסלולר. כל הזכויות שמורות.</small>
+  </div>
+</footer>""".replace('מחشבים', 'מחשבים')
+
+SCRIPT = """<script>
+(function(){var b=document.body,m=document.getElementById('menu-btn');
+function s(o){b.classList.toggle('menu-open',o);m.setAttribute('aria-expanded',o);m.setAttribute('aria-label',o?'סגירת תפריט':'פתיחת תפריט')}
+m.addEventListener('click',function(){s(!b.classList.contains('menu-open'))});
+addEventListener('keydown',function(e){if(e.key==='Escape')s(false)});
+document.querySelectorAll('.nav-links a').forEach(function(a){a.addEventListener('click',function(){s(false)})});
+document.getElementById('year').textContent=new Date().getFullYear();
+var v=document.querySelector('.svc-hero video');if(v&&!matchMedia('(prefers-reduced-motion: reduce)').matches){v.src=v.dataset.src;v.play().catch(function(){})}
+})();
+</script>"""
+
+def ld(obj):
+    return '<script type="application/ld+json">' + json.dumps(obj, ensure_ascii=False) + '</script>'
+
+def build(p):
+    slug = p['slug']; media = MEDIA[slug]; short = SHORT[slug]
+    url = f"{SITE}/services/{slug}.html" if SITE else None
+    wa_txt = f"היי, אשמח להצעת מחיר ל{short}"
+    from urllib.parse import quote
+    wa = f"{WA}?text={quote(wa_txt)}"
+    crumbs = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "אפדוס מחשבים וסלולר", **({"item": SITE + "/"} if SITE else {})},
+        {"@type": "ListItem", "position": 2, "name": short, **({"item": url} if url else {})}]}
+    service = {"@context": "https://schema.org", "@type": "Service", "name": p['h1'], "serviceType": short,
+               "description": p['description'], "provider": STORE,
+               "areaServed": [{"@type": "City", "name": c} for c in
+                              ["מעלות-תרשיחא", "כפר ורדים", "מעונה", "כליל", "פסוטה", "מעיליא", "חורפיש", "בית ג'ן", "גורן", "אילון", "שלומי", "נהריה"]],
+               **({"url": url} if url else {})}
+    faq = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": f['q'], "acceptedAnswer": {"@type": "Answer", "text": f['a']}} for f in p['faq']]}
+    head_extra = ''
+    if url:
+        head_extra = f'<link rel="canonical" href="{url}">\n<meta property="og:url" content="{url}">\n'
+    img = (SITE + '/assets/img/' if SITE else '../assets/img/') + media + '.jpg'
+    rel = ''.join(
+        f'<a class="svc-rel glass" href="{r}.html"><img src="../assets/img/{MEDIA[r]}.jpg" alt="{e(SHORT[r])} באפדוס מעלות" loading="lazy" width="480" height="270"><b>{e(SHORT[r])}</b><span>{e(by_slug[r]["h1"])}</span></a>'
+        for r in p['related'] if r in by_slug)
+    return f"""<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{e(p['title'])}</title>
+<meta name="description" content="{e(p['description'])}">
+<meta name="theme-color" content="#0a0a0c">
+<meta name="geo.region" content="IL-Z">
+<meta name="geo.placename" content="מעלות-תרשיחא">
+<meta name="geo.position" content="33.0147509;35.2821421">
+{head_extra}<meta property="og:type" content="website">
+<meta property="og:locale" content="he_IL">
+<meta property="og:site_name" content="אפדוס מחשבים וסלולר">
+<meta property="og:title" content="{e(p['title'])}">
+<meta property="og:description" content="{e(p['description'])}">
+<meta property="og:image" content="{img}">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/img/favicon.png">
+<link rel="preload" href="../assets/fonts/SecularOne-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="../assets/style.css">
+{ld(service)}
+{ld(faq)}
+{ld(crumbs)}
+</head>
+<body class="svc-page">
+{NAV}
+<main>
+<section class="svc-hero">
+  <video muted loop playsinline preload="none" data-src="../assets/video/{media}.mp4" poster="../assets/img/{media}.jpg" aria-hidden="true"></video>
+  <div class="wrap svc-hero-in">
+    <nav class="crumbs" aria-label="פירורי לחם"><a href="../index.html">דף הבית</a><span>›</span><a href="../index.html#services">שירותים</a><span>›</span><span aria-current="page">{e(short)}</span></nav>
+    <p class="eyebrow">אפדוס · הרב קוק 22, מעלות-תרשיחא</p>
+    <h1>{e(p['h1'])}</h1>
+    <p class="lead">{e(p['intro'][0])}</p>
+    <div class="cta"><a class="btn btn-wa" href="{wa}" target="_blank" rel="noopener">הצעת מחיר בוואטסאפ</a><a class="btn btn-ghost" href="tel:+97249971888">חנות 04-9971888</a><a class="btn btn-ghost" href="tel:+972504228878">נייד 050-422-8878</a></div>
+  </div>
+</section>
+
+<section class="sec svc-sec">
+  <div class="wrap narrow">
+    <p class="svc-text">{e(p['intro'][1])}</p>
+  </div>
+  <div class="wrap">
+    <div class="sec-head"><p class="eyebrow">מתי להגיע אלינו</p><h2>סימנים שהגיע הזמן לבדיקה</h2></div>
+    <ul class="svc-symptoms">{''.join(f'<li class="glass">{e(s)}</li>' for s in p['symptoms'])}</ul>
+  </div>
+</section>
+
+<section class="sec svc-sec">
+  <div class="wrap">
+    <div class="sec-head"><p class="eyebrow">איך זה עובד</p><h2>ארבעה צעדים, בלי הפתעות</h2></div>
+    <ol class="svc-steps">{''.join(f'<li class="glass"><span>{i+1:02d}</span><p>{e(s)}</p></li>' for i, s in enumerate(p['process']))}</ol>
+  </div>
+</section>
+
+<section class="sec svc-sec">
+  <div class="wrap">
+    <div class="sec-head"><p class="eyebrow">למה אפדוס</p><h2>מעבדה מקומית שאפשר לסמוך עליה</h2></div>
+    <ul class="svc-why">{''.join(f'<li>{e(s)}</li>' for s in p['why'])}</ul>
+  </div>
+</section>
+
+<section class="sec svc-sec">
+  <div class="wrap narrow">
+    <div class="sec-head"><p class="eyebrow">שאלות נפוצות</p><h2>שאלות על {e(short)}</h2></div>
+    <div class="faq">{''.join(f'<details><summary>{e(f["q"])}</summary><p>{e(f["a"])}</p></details>' for f in p['faq'])}</div>
+  </div>
+</section>
+
+<section class="sec svc-sec">
+  <div class="wrap">
+    <div class="sec-head"><p class="eyebrow">שירותים קשורים</p><h2>אולי תצטרכו גם</h2></div>
+    <div class="svc-related">{rel}</div>
+  </div>
+</section>
+
+<section class="sec svc-sec" id="contact">
+  <div class="wrap svc-contact glass">
+    <div>
+      <h2>מביאים את המכשיר להרב קוק 22</h2>
+      <p>המרכז המסחרי הישן במעלות-תרשיחא, בבניין בנק הפועלים לשעבר.</p>
+      <ul class="hours"><li><span>א׳–ה׳</span>08:00–19:00</li><li><span>שישי</span>09:00–14:00</li><li><span>שבת</span>סגור</li></ul>
+    </div>
+    <div class="svc-contact-cta">
+      <a class="btn btn-wa" href="{wa}" target="_blank" rel="noopener">שלחו הודעה בוואטסאפ</a>
+      <a class="btn btn-ghost" href="tel:+97249971888">טלפון בחנות 04-9971888</a>
+      <a class="btn btn-ghost" href="tel:+972504228878">נייד 050-422-8878</a>
+      <a class="btn btn-red sm" href="https://www.google.com/maps?cid=3831168483009161411" target="_blank" rel="noopener">ניווט בגוגל מפות</a>
+    </div>
+  </div>
+</section>
+</main>
+{FOOT.replace('{links}', svc_links(slug))}
+<a class="fab-wa" href="{wa}" target="_blank" rel="noopener" aria-label="וואטסאפ">
+  <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6c-2 0-4-.6-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.7 8.7 0 0 1-2.6-1.6 9.6 9.6 0 0 1-1.8-2.2c-.2-.3 0-.5.1-.7l.5-.6.3-.5v-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.8.9 3.8.8a3.3 3.3 0 0 0 2.1-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.2-.3-.3-.6-.4z"/></svg>
+</a>
+{SCRIPT}
+</body>
+</html>
+"""
+
+for p in pages:
+    io.open(os.path.join(OUT, p['slug'] + '.html'), 'w', encoding='utf-8', newline='\n').write(build(p))
+
+# llms.txt — תקציר לקוראי בינה מלאכותית
+base = SITE + '/' if SITE else ''
+lines = ["# אפדוס מחשבים וסלולר (UPDOS)", "",
+         "> מעבדת תיקון סלולר ומחשבים וחנות במעלות-תרשיחא: הרב קוק 22. נייד/וואטסאפ 050-422-8878, טלפון בחנות 04-9971888. שעות: א׳–ה׳ 08:00–19:00, ו׳ 09:00–14:00, שבת סגור.", "",
+         "## שירותים", ""]
+lines += [f"- [{SHORT[p['slug']]}]({base}services/{p['slug']}.html): {p['description']}" for p in pages]
+lines += ["", "## עוד", "", f"- [דף הבית]({base}index.html): כל השירותים, מעבדת תלת־ממד, סרטונים, שאלות נפוצות ויצירת קשר"]
+io.open(os.path.join(ROOT, 'llms.txt'), 'w', encoding='utf-8', newline='\n').write('\n'.join(lines) + '\n')
+
+robots = "User-agent: *\nAllow: /\n"
+if SITE:
+    robots += f"\nSitemap: {SITE}/sitemap.xml\n"
+    urls = [SITE + '/'] + [f"{SITE}/services/{p['slug']}.html" for p in pages]
+    sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + \
+         ''.join(f'  <url><loc>{u}</loc></url>\n' for u in urls) + '</urlset>\n'
+    io.open(os.path.join(ROOT, 'sitemap.xml'), 'w', encoding='utf-8', newline='\n').write(sm)
+io.open(os.path.join(ROOT, 'robots.txt'), 'w', encoding='utf-8', newline='\n').write(robots)
+print('built', len(pages), 'pages; site =', SITE or '(none)')

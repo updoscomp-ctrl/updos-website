@@ -1,0 +1,211 @@
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { createScene } from './scene.js';
+import { playIntro } from './intro.js';
+import { createLab } from './lab3d.js';
+gsap.registerPlugin(ScrollTrigger);
+gsap.ticker.lagSmoothing(0); // במכשיר איטי האנימציה קופצת לזמן הנכון ולא נתקעת
+
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const PHONE = '972504228878';
+
+/* ---------- פתיח: סרטון הלוגו ---------- */
+const intro = $('#intro');
+function closeIntro() {
+  if (!intro || intro.classList.contains('gone')) return;
+  intro.classList.add('gone'); sessionStorage.setItem('updosIntro', '1');
+  document.documentElement.classList.remove('lock');
+  if (!location.hash) scrollTo(0, 0);
+  setTimeout(() => intro.remove(), 900); heroIn();
+}
+if (intro && !reduce && !sessionStorage.getItem('updosIntro')) {
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  if (!location.hash) scrollTo(0, 0);
+  document.documentElement.classList.add('lock');
+  let tl = null;
+  try { tl = playIntro($('.intro-stage', intro), closeIntro); } catch (e) { closeIntro(); }
+  $('#skip').addEventListener('click', () => { tl?.kill(); closeIntro(); });
+  setTimeout(() => { if (!tl?.paused()) closeIntro(); }, 8000);
+} else { intro?.remove(); heroIn(); }
+
+/* ---------- תלת־ממד ---------- */
+let gl = null;
+const canvas = $('#gl');
+const labelsBox = $('#labels');
+const labelEls = [];
+try {
+  gl = createScene(canvas, {
+    onLabels(list, e) {
+      if (!labelsBox) return;
+      list.forEach((p, i) => {
+        let el = labelEls[i];
+        if (!el) { el = document.createElement('div'); el.className = 'tag3d'; el.innerHTML = `<i></i><span>${p.label}</span>`; labelsBox.appendChild(el); labelEls[i] = el; }
+        el.style.transform = `translate(${p.x}px, ${p.y}px)`;
+        el.style.opacity = Math.max(0, Math.min(1, (e - 0.45) * 3 - i * 0.12));
+      });
+    }
+  });
+} catch (err) { canvas.remove(); document.documentElement.classList.add('no-gl'); }
+
+let heroDone = false;
+function heroIn() {
+  if (heroDone) return; heroDone = true;
+  if (gl) gsap.to(gl.state, { enter: 1, duration: reduce ? 0 : 2.2, ease: 'expo.out' });
+  document.documentElement.classList.add('go');
+}
+
+if (gl) {
+  const s = gl.state;
+  // פירוק הטלפון בגלילה
+  gsap.timeline({ scrollTrigger: { trigger: '#teardown', start: 'top top', end: 'bottom bottom', scrub: 1 } })
+    .to(s, { x: gl.mobile ? 0 : -0.95, y: gl.mobile ? -0.25 : 0, s: gl.mobile ? 0.8 : 1.1, rotY: -1.05, rotX: 0.22, spin: 0, duration: 0.3, ease: 'power2.inOut' })
+    .to(s, { explode: 1, duration: 0.45, ease: 'power2.inOut' })
+    .to(s, { rotY: -0.7, duration: 0.25 });
+  // אחרי הפירוק הקנבס נעלם
+  ScrollTrigger.create({
+    trigger: '#teardown', start: 'bottom bottom', end: 'bottom top',
+    onUpdate: st => { canvas.style.opacity = 1 - st.progress; gl.setRunning(st.progress < 0.99); },
+    onLeaveBack: () => { canvas.style.opacity = 1; gl.setRunning(true); }
+  });
+  ScrollTrigger.create({ trigger: '#teardown', start: 'top 60%', end: 'bottom 40%', onToggle: st => labelsBox?.classList.toggle('on', st.isActive) });
+  $$('.td-step').forEach((el, i, all) => {
+    ScrollTrigger.create({ trigger: '#teardown', start: () => `top+=${(i / all.length) * 100}% top`, end: () => `top+=${((i + 1) / all.length) * 100}% top`, onToggle: st => el.classList.toggle('active', st.isActive) });
+  });
+}
+
+/* ---------- אנימציות כניסה ---------- */
+if (!reduce) {
+  $$('[data-reveal]').forEach(el => gsap.from(el, { y: 50, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 85%' } }));
+  $$('[data-stagger]').forEach(box => gsap.from(box.children, { y: 60, opacity: 0, duration: 0.9, stagger: 0.08, ease: 'power3.out', scrollTrigger: { trigger: box, start: 'top 82%' } }));
+  gsap.to('.process-line i', { scaleX: 1, ease: 'none', scrollTrigger: { trigger: '.process', start: 'top 70%', end: 'bottom 60%', scrub: true } });
+}
+
+/* ---------- מונים ---------- */
+$$('[data-count]').forEach(el => {
+  const to = parseFloat(el.dataset.count), dec = (el.dataset.count.split('.')[1] || '').length;
+  ScrollTrigger.create({ trigger: el, start: 'top 90%', once: true, onEnter: () => {
+    const o = { v: 0 }; gsap.to(o, { v: to, duration: reduce ? 0 : 1.8, ease: 'power2.out', onUpdate: () => { el.textContent = o.v.toFixed(dec); } });
+  } });
+});
+
+/* ---------- כרטיסי שירות: סרטון + הטיה ---------- */
+const io = new IntersectionObserver(es => es.forEach(e => {
+  const v = e.target; if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause();
+}), { rootMargin: '100px' });
+$$('.card video').forEach(v => io.observe(v));
+if (matchMedia('(hover:hover)').matches && !reduce) {
+  $$('.tilt').forEach(c => {
+    c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      c.style.transform = `perspective(900px) rotateY(${x * 10}deg) rotateX(${-y * 10}deg) translateY(-4px)`; c.style.setProperty('--mx', `${(x + .5) * 100}%`); c.style.setProperty('--my', `${(y + .5) * 100}%`); });
+    c.addEventListener('pointerleave', () => { c.style.transform = ''; });
+  });
+  // כפתורים מגנטיים
+  $$('.magnet').forEach(b => {
+    b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); gsap.to(b, { x: (e.clientX - r.left - r.width / 2) * 0.25, y: (e.clientY - r.top - r.height / 2) * 0.35, duration: .3 }); });
+    b.addEventListener('pointerleave', () => gsap.to(b, { x: 0, y: 0, duration: .6, ease: 'elastic.out(1,.4)' }));
+  });
+  // הילה שעוקבת אחרי העכבר
+  const glow = $('#cursor-glow');
+  addEventListener('pointermove', e => gsap.to(glow, { x: e.clientX, y: e.clientY, duration: .6, ease: 'power3.out' }), { passive: true });
+}
+
+/* ---------- סרטונים: חלון צפייה ---------- */
+const modal = $('#player'), mv = $('#player video');
+function openVideo(src, poster) {
+  if (!modal) return;
+  $$('video').forEach(v => { if (v !== mv && !v.paused && !v.muted) v.pause(); });
+  mv.src = src; mv.poster = poster || ''; mv.muted = false; modal.showModal(); mv.play().catch(() => {});
+}
+$$('.reel').forEach(r => r.addEventListener('click', () => openVideo(r.dataset.video, r.dataset.poster)));
+$$('[data-open-video]').forEach(b => b.addEventListener('click', () => openVideo(b.dataset.openVideo, b.dataset.poster)));
+
+/* ---------- לירן: הסרטון של הדמות הדיגיטלית ---------- */
+const lv = $('#liran-vid'), ls = $('#liran-sound');
+if (lv) {
+  new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting && !reduce) lv.play().catch(() => {}); else lv.pause();
+  }), { threshold: 0.35 }).observe(lv);
+  ls?.addEventListener('click', () => {
+    if (lv.muted) { lv.muted = false; lv.currentTime = 0; lv.play().catch(() => {}); ls.innerHTML = '<span aria-hidden="true">🔇</span> השתקה'; }
+    else { lv.muted = true; ls.innerHTML = '<span aria-hidden="true">🔊</span> הפעילו קול'; }
+  });
+}
+
+/* ---------- בועת הברכה של לירן ---------- */
+const ab = $('#avatar-bubble');
+if (ab) {
+  const face = $('#ab-face'), fv = $('#ab-face video'), msg = $('#ab-msg');
+  const firstVisit = intro && document.documentElement.classList.contains('lock');
+  setTimeout(() => {
+    ab.classList.add('show');
+    if (!reduce) fv.play().catch(() => {});
+    if (!sessionStorage.getItem('abClosed')) setTimeout(() => msg.classList.add('show'), 900);
+  }, firstVisit ? 9000 : 3500);
+  $('#ab-x').addEventListener('click', e => { e.stopPropagation(); msg.classList.remove('show'); sessionStorage.setItem('abClosed', '1'); });
+  const go = () => { msg.classList.remove('show'); openVideo('assets/video/reel-4.mp4', 'assets/img/avatar-poster.jpg'); };
+  face.addEventListener('click', go); msg.addEventListener('click', go);
+  // כשהמקטע של לירן על המסך הבועה נעלמת כדי לא להכפיל
+  const hideFor = new Set();
+  const io2 = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? hideFor.add(e.target) : hideFor.delete(e.target)); ab.classList.toggle('dim', hideFor.size > 0); }, { threshold: 0.2 });
+  ['#liran', '#lab3d'].forEach(s => $(s) && io2.observe($(s)));
+}
+modal?.addEventListener('close', () => { mv.pause(); mv.removeAttribute('src'); mv.load(); });
+modal?.addEventListener('click', e => { if (e.target === modal) modal.close(); });
+$('#player .x')?.addEventListener('click', () => modal.close());
+// גלילת קרוסלה בחיצים
+$$('[data-scroll]').forEach(b => b.addEventListener('click', () => { const t = $(b.dataset.target); t.scrollBy({ left: (b.dataset.scroll === 'next' ? -1 : 1) * t.clientWidth * 0.8, behavior: 'smooth' }); }));
+
+/* ---------- פתוח עכשיו? ---------- */
+function openStatus() {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jerusalem', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date()).map(x => [x.type, x.value]));
+  const m = +p.hour * 60 + +p.minute;
+  const hours = { Sun: [480, 1140], Mon: [480, 1140], Tue: [480, 1140], Wed: [480, 1140], Thu: [480, 1140], Fri: [540, 840] };
+  const h = hours[p.weekday]; const open = h && m >= h[0] && m < h[1];
+  $$('.open-now').forEach(el => {
+    el.classList.toggle('is-open', !!open);
+    el.querySelector('b').textContent = open ? `פתוח עכשיו · עד ${p.weekday === 'Fri' ? '14:00' : '19:00'}` : 'סגור כרגע · כתבו לנו בוואטסאפ';
+  });
+  const map = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 };
+  $$('.hours li').forEach((li, i) => li.classList.toggle('today', i === map[p.weekday]));
+}
+openStatus(); setInterval(openStatus, 60000);
+
+/* ---------- טופס שנפתח בוואטסאפ ---------- */
+$('#wa-form')?.addEventListener('submit', e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  const msg = `היי אפדוס 👋\nשם: ${f.get('name') || ''}\nמכשיר: ${f.get('device')}\nמה קרה: ${f.get('issue') || ''}`;
+  const a = document.createElement('a'); a.href = `https://wa.me/${PHONE}?text=${encodeURIComponent(msg)}`; a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove();
+});
+
+/* ---------- ניווט ---------- */
+const nav = $('.nav');
+ScrollTrigger.create({ start: 80, onUpdate: st => nav.classList.toggle('solid', st.scroll() > 80) });
+const menuBtn = $('#menu-btn');
+const setMenu = open => {
+  document.body.classList.toggle('menu-open', open);
+  if (menuBtn) { menuBtn.setAttribute('aria-expanded', String(open)); menuBtn.setAttribute('aria-label', open ? 'סגירת תפריט' : 'פתיחת תפריט'); }
+};
+menuBtn?.addEventListener('click', () => setMenu(!document.body.classList.contains('menu-open')));
+addEventListener('keydown', e => { if (e.key === 'Escape') setMenu(false); });
+// קישורי עוגן: קודם סוגרים את התפריט ואז גוללים בעדינות לקטע
+$$('a[href^="#"]').forEach(a => a.addEventListener('click', e => {
+  const id = a.getAttribute('href');
+  if (id.length < 2) return;
+  const t = document.querySelector(id);
+  if (!t) return;
+  e.preventDefault();
+  setMenu(false);
+  requestAnimationFrame(() => {
+    scrollTo({ top: t.getBoundingClientRect().top + scrollY - 70, behavior: reduce ? 'auto' : 'smooth' });
+    history.replaceState(null, '', id);
+  });
+}));
+$$('.nav-links a:not([href^="#"])').forEach(a => a.addEventListener('click', () => setMenu(false)));
+$('#year').textContent = new Date().getFullYear();
+
+/* ---------- מעבדה בתלת־ממד ---------- */
+const labRoot = $('#lab3d .lab-box');
+if (labRoot) { try { createLab(labRoot); } catch (e) { labRoot.querySelector('.lab-stage')?.remove(); } }
