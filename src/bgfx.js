@@ -1,5 +1,5 @@
-/* רקע חי עדין: נקודות קטנות כמו כוכבים שנעות לאט ומנצנצות בעדינות מעל הרקע המקורי.
-   בלי פסים ובלי הבהובים חזקים, כדי לא להסיח את העין. נעצר כשהלשונית מוסתרת
+/* רקע חי: נקודות קטנות כמו כוכבים שנעות ומנצנצות מעל הרקע המקורי, ומדי פעם כוכב נופל דק.
+   (לירן ביקש שיהיו יותר נראים וזזים יותר, 2026-12-06.) נעצר כשהלשונית מוסתרת
    ונשאר סטטי למי שביקש להפחית תנועה. */
 
 export function initBgFx() {
@@ -12,21 +12,21 @@ export function initBgFx() {
   const mobile = matchMedia('(max-width:820px)').matches;
   const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('a11y-still');
   const DPR = Math.min(devicePixelRatio || 1, 2);
-  const COLS = [[255, 255, 255], [255, 255, 255], [242, 196, 107], [255, 120, 125]];
-  let W = 0, H = 0, stars = [], last = 0, raf = 0;
+  const COLS = [[255, 255, 255], [255, 255, 255], [255, 255, 255], [242, 196, 107], [255, 120, 125]];
+  let W = 0, H = 0, stars = [], last = 0, raf = 0, shoot = null, nextShoot = 0;
 
   function build() {
     W = innerWidth; H = innerHeight;
     cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); cv.style.width = W + 'px'; cv.style.height = H + 'px';
-    const n = Math.round((W * H) / (mobile ? 9000 : 11000));
+    const n = Math.round((W * H) / (mobile ? 6500 : 7500));
     stars = Array.from({ length: n }, () => ({
       x: Math.random() * W, y: Math.random() * H,
-      r: 0.5 + Math.random() ** 2 * 1.3,
+      r: 0.7 + Math.random() ** 2 * 1.7,
       c: COLS[Math.floor(Math.random() * COLS.length)],
-      a: 0.25 + Math.random() * 0.45,
-      ph: Math.random() * Math.PI * 2, tw: 0.4 + Math.random() * 0.9,
-      vy: -(2 + Math.random() * 5), vx: (Math.random() - 0.5) * 2,
-      depth: 0.3 + Math.random() * 0.7
+      a: 0.4 + Math.random() * 0.5,
+      ph: Math.random() * Math.PI * 2, tw: 0.7 + Math.random() * 1.6,
+      vy: -(6 + Math.random() * 12), vx: (Math.random() - 0.5) * 6,
+      depth: 0.35 + Math.random() * 0.65
     }));
   }
 
@@ -36,13 +36,31 @@ export function initBgFx() {
     const sc = scrollY;
     stars.forEach(p => {
       if (dt) { p.x += p.vx * dt; p.y += p.vy * dt * p.depth; if (p.y < -4) { p.y = H + 4; p.x = Math.random() * W; } if (p.x < -4) p.x = W + 4; if (p.x > W + 4) p.x = -4; }
-      // תזוזה קלה בגלילה לפי עומק
-      let y = (p.y - sc * 0.04 * p.depth) % (H + 8); if (y < -4) y += H + 8;
-      const a = p.a * (0.55 + 0.45 * Math.sin(s * p.tw + p.ph));
+      // תזוזה בגלילה לפי עומק (פרלקסה)
+      let y = (p.y - sc * 0.08 * p.depth) % (H + 8); if (y < -4) y += H + 8;
+      const a = p.a * (0.45 + 0.55 * Math.sin(s * p.tw + p.ph));
       x.fillStyle = `rgba(${p.c[0]},${p.c[1]},${p.c[2]},${a})`;
       x.beginPath(); x.arc(p.x, y, p.r, 0, 7); x.fill();
-      if (p.r > 1.35) { x.fillStyle = `rgba(${p.c[0]},${p.c[1]},${p.c[2]},${a * 0.12})`; x.beginPath(); x.arc(p.x, y, p.r * 3.2, 0, 7); x.fill(); }
+      if (p.r > 1.2) { x.fillStyle = `rgba(${p.c[0]},${p.c[1]},${p.c[2]},${a * 0.18})`; x.beginPath(); x.arc(p.x, y, p.r * 3.4, 0, 7); x.fill(); }
     });
+    // כוכב נופל דק ועדין, פעם בכמה שניות
+    if (dt) {
+      if (!shoot && s > nextShoot) {
+        const fromRight = Math.random() < 0.5;
+        shoot = { x: fromRight ? W * (0.55 + Math.random() * 0.45) : W * Math.random() * 0.45, y: H * Math.random() * 0.45, vx: (fromRight ? -1 : 1) * (380 + Math.random() * 220), vy: 150 + Math.random() * 110, life: 0, max: 0.9 + Math.random() * 0.5 };
+        nextShoot = s + 5 + Math.random() * 6;
+      }
+      if (shoot) {
+        shoot.life += dt; shoot.x += shoot.vx * dt; shoot.y += shoot.vy * dt;
+        const k = shoot.life / shoot.max, fade = Math.sin(Math.min(1, k) * Math.PI);
+        const len = 0.16, tx = shoot.x - shoot.vx * len, ty = shoot.y - shoot.vy * len;
+        const g = x.createLinearGradient(shoot.x, shoot.y, tx, ty);
+        g.addColorStop(0, `rgba(255,240,215,${0.85 * fade})`); g.addColorStop(1, 'rgba(255,90,100,0)');
+        x.strokeStyle = g; x.lineWidth = 1.4; x.lineCap = 'round';
+        x.beginPath(); x.moveTo(shoot.x, shoot.y); x.lineTo(tx, ty); x.stroke();
+        if (k >= 1) shoot = null;
+      }
+    }
   }
 
   function frame(now) {
@@ -55,7 +73,7 @@ export function initBgFx() {
   function start() {
     cancelAnimationFrame(raf);
     if (still()) { paint(0, 0); return; }
-    last = performance.now(); raf = requestAnimationFrame(frame);
+    last = performance.now(); nextShoot = last / 1000 + 3; raf = requestAnimationFrame(frame);
   }
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { if (Math.abs(innerWidth - W) > 40 || Math.abs(innerHeight - H) > 160) { build(); if (still()) paint(0, 0); } }, 200); });
   addEventListener('scroll', () => { if (still()) paint(0, 0); }, { passive: true });
