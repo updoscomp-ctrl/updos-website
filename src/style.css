@@ -1121,3 +1121,7 @@ html.lock .brand .bn b.wm span,html.lock .brand .bn small,html.lock .brand .bn s
 .hero-owner .ho-ring::before{box-shadow:0 0 8px rgba(242,196,107,.25)}
 .hero-owner .ho-ring::after{inset:0;border-width:1px;border-color:rgba(242,196,107,.55)}
 .hero-owner:hover .ho-ring::before{box-shadow:0 0 12px rgba(242,196,107,.45)}
+/* העיגול של לירן גדול יותר, הטבעת נשארת דקה */
+.hero-owner .ho-ring{width:62px;height:62px}
+.hero-owner .ho-ring img{width:59px;height:59px}
+.hero-owner{gap:12px}
