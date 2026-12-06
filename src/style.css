@@ -548,3 +548,55 @@ html.a11y-contrast .btn{border:2px solid #fff!important}
 .cta:has(.call-pick){position:relative;z-index:30}
 .call-pick[open]{z-index:30}
 @media (max-width:520px){.call-menu{min-width:0;width:min(300px,calc(100vw - 32px))}}
+
+/* ---------- בתוך המכשיר ---------- */
+.in-grid{display:grid;grid-template-columns:minmax(280px,420px) 1fr;gap:28px;align-items:stretch;margin-top:10px}
+.in-tabs{list-style:none;display:grid;gap:10px;align-content:start}
+.in-tab{position:relative;width:100%;display:flex;gap:16px;align-items:flex-start;text-align:start;padding:18px 20px 22px;border-radius:18px;border:1px solid var(--line);background:rgba(255,255,255,.025);color:var(--mute);cursor:pointer;overflow:hidden;transition:background .35s,border-color .35s,color .35s,transform .35s}
+.in-tab:hover{border-color:rgba(255,255,255,.22);color:#fff}
+.in-num{font:400 30px/1 var(--h);color:rgba(255,255,255,.22);transition:color .35s;min-width:38px}
+.in-txt{display:grid;gap:4px}
+.in-txt b{font:400 22px/1.2 var(--h);color:#fff}
+.in-txt span{font-size:15px;line-height:1.55;max-height:0;opacity:0;overflow:hidden;transition:max-height .45s,opacity .35s}
+.in-tab.on{background:linear-gradient(135deg,rgba(255,31,45,.14),rgba(255,255,255,.03));border-color:rgba(255,40,50,.45);color:#d9d9de;box-shadow:0 18px 50px -20px rgba(255,30,45,.55);transform:translateX(-4px)}
+.in-tab.on .in-num{color:var(--red)}
+.in-tab.on .in-txt span{max-height:120px;opacity:1}
+.in-bar{position:absolute;inset-inline:20px;bottom:10px;height:3px;border-radius:3px;background:rgba(255,255,255,.08);opacity:0;transition:opacity .3s}
+.in-bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--red),var(--gold));transform-origin:right;transform:scaleX(var(--p,0))}
+.in-tab.on .in-bar{opacity:1}
+.in-screen{position:relative;min-height:440px;border-radius:26px;overflow:hidden;background:#050507;border:1px solid rgba(255,255,255,.12);box-shadow:0 40px 90px -30px rgba(0,0,0,.9),0 0 0 1px rgba(255,40,50,.12),0 0 80px -30px rgba(255,31,45,.45)}
+.in-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.06);transition:opacity .8s ease,transform 6s ease}
+.in-vid.on{opacity:1;transform:scale(1)}
+.in-screen::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,5,7,.35),transparent 30%,transparent 65%,rgba(5,5,7,.75)),repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);pointer-events:none}
+.in-hud{position:absolute;inset:0;z-index:2;pointer-events:none}
+.in-hud b{position:absolute;width:26px;height:26px;border:2px solid var(--gold);opacity:.85}
+.in-hud .c1{top:16px;right:16px;border-left:0;border-bottom:0;border-radius:0 10px 0 0}
+.in-hud .c2{top:16px;left:16px;border-right:0;border-bottom:0;border-radius:10px 0 0 0}
+.in-hud .c3{bottom:16px;right:16px;border-left:0;border-top:0;border-radius:0 0 10px 0}
+.in-hud .c4{bottom:16px;left:16px;border-right:0;border-top:0;border-radius:0 0 0 10px}
+.in-rec{position:absolute;top:22px;right:54px;display:flex;align-items:center;gap:8px;font:600 13px var(--b);color:#fff;letter-spacing:.02em}
+.in-rec i{width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red);animation:pulse 1.6s infinite}
+.in-label{position:absolute;bottom:22px;right:54px;font:400 clamp(22px,2.6vw,32px) var(--h);color:#fff;text-shadow:0 4px 20px rgba(0,0,0,.8)}
+.in-scan{position:absolute;inset-inline:0;top:0;height:2px;background:linear-gradient(90deg,transparent,rgba(255,60,70,.8),transparent);box-shadow:0 0 18px rgba(255,40,50,.7);animation:inScan 4.5s linear infinite}
+@keyframes inScan{0%{transform:translateY(0);opacity:0}8%{opacity:1}92%{opacity:1}100%{transform:translateY(440px);opacity:0}}
+@media (max-width:900px){
+  .in-grid{grid-template-columns:1fr;gap:16px}
+  .in-screen{min-height:0;aspect-ratio:4/5;order:-1}
+  .in-tabs{grid-template-columns:1fr 1fr;gap:8px}
+  .in-tab{padding:14px 14px 18px;gap:10px}
+  .in-num{font-size:22px;min-width:26px}
+  .in-txt b{font-size:17px}
+  .in-tab.on{transform:none}
+  .in-txt span{display:none}
+  @keyframes inScan{0%{transform:translateY(0);opacity:0}8%{opacity:1}92%{opacity:1}100%{transform:translateY(480px);opacity:0}}
+}
+@media (prefers-reduced-motion:reduce){.in-scan{display:none}.in-vid{transition:opacity .3s}}
+
+.in-cap{display:none}
+@media (max-width:900px){.in-cap{display:block;order:-1;margin-top:-4px;padding:0 4px;font-size:15px;line-height:1.6;color:#d6d6dc;min-height:3.2em}}
+/* הסרטונים אנכיים: מסך המעבדה בפורמט לאורך כדי לא לחתוך אותם */
+.in-grid{grid-template-columns:1fr minmax(300px,440px);align-items:center}
+.in-screen{min-height:0;aspect-ratio:4/5;width:100%}
+.in-scan{animation-name:inScan2}
+@keyframes inScan2{0%{top:0;opacity:0}8%{opacity:1}92%{opacity:1}100%{top:100%;opacity:0}}
+@media (max-width:900px){.in-grid{grid-template-columns:1fr;align-items:stretch}.in-screen{max-width:440px;margin-inline:auto}}

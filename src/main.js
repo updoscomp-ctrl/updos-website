@@ -72,20 +72,13 @@ function heroIn() {
 
 if (gl) {
   const s = gl.state;
-  // פירוק הטלפון בגלילה
-  gsap.timeline({ scrollTrigger: { trigger: '#teardown', start: 'top top', end: 'bottom bottom', scrub: 1 } })
-    .to(s, { x: gl.mobile ? 0 : -0.95, y: gl.mobile ? -0.25 : 0, s: gl.mobile ? 0.8 : 1.1, rotY: -1.05, rotX: 0.22, spin: 0, duration: 0.3, ease: 'power2.inOut' })
-    .to(s, { explode: 1, duration: 0.45, ease: 'power2.inOut' })
-    .to(s, { rotY: -0.7, duration: 0.25 });
-  // אחרי הפירוק הקנבס נעלם
+  // יציאה מהפתיחה: הטלפון מסתובב, נפתח קצת כרמז ונעלם בעדינות. בלי לעצור את הגלילה.
+  gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 1 } })
+    .to(s, { rotY: -1.0, rotX: 0.2, spin: 0, explode: 0.35, y: gl.mobile ? -0.6 : 0.35, duration: 1, ease: 'power1.inOut' });
   ScrollTrigger.create({
-    trigger: '#teardown', start: 'bottom bottom', end: 'bottom top',
+    trigger: '.hero', start: 'center top', end: 'bottom top',
     onUpdate: st => { canvas.style.opacity = 1 - st.progress; gl.setRunning(st.progress < 0.99); },
     onLeaveBack: () => { canvas.style.opacity = 1; gl.setRunning(true); }
-  });
-  ScrollTrigger.create({ trigger: '#teardown', start: 'top 60%', end: 'bottom 40%', onToggle: st => labelsBox?.classList.toggle('on', st.isActive) });
-  $$('.td-step').forEach((el, i, all) => {
-    ScrollTrigger.create({ trigger: '#teardown', start: () => `top+=${(i / all.length) * 100}% top`, end: () => `top+=${((i + 1) / all.length) * 100}% top`, onToggle: st => el.classList.toggle('active', st.isActive) });
   });
 }
 
@@ -228,3 +221,34 @@ $$('.call-pick').forEach(d => {
   document.addEventListener('click', e => { if (d.open && !d.contains(e.target)) d.open = false; });
   d.addEventListener('keydown', e => { if (e.key === 'Escape' && d.open) { d.open = false; d.querySelector('summary').focus(); } });
 });
+
+/* ---------- בתוך המכשיר: ארבעה נושאים שמתחלפים לבד ---------- */
+{
+  const sec = $('#inside');
+  if (sec) {
+    const tabs = $$('.in-tab', sec), vids = $$('.in-vid', sec), label = $('#in-label');
+    const DUR = 6000; let cur = 0, timer = null, t0 = 0, visible = false;
+    const load = v => { if (!v.src && v.dataset.src) v.src = v.dataset.src; };
+    const show = i => {
+      cur = i;
+      tabs.forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-pressed', k === i ? 'true' : 'false'); b.style.setProperty('--p', 0); });
+      vids.forEach((v, k) => { v.classList.toggle('on', k === i); if (k === i) { load(v); if (!reduce && visible) v.play().catch(() => {}); } else v.pause(); });
+      if (label) label.textContent = tabs[i].querySelector('.in-num').textContent + ' · ' + tabs[i].querySelector('b').textContent;
+      const cap = $('#in-cap'); if (cap) cap.textContent = tabs[i].querySelector('.in-txt span').textContent;
+      t0 = performance.now();
+    };
+    const tick = () => {
+      if (!visible || reduce) return;
+      const p = Math.min(1, (performance.now() - t0) / DUR);
+      tabs[cur].style.setProperty('--p', p);
+      if (p >= 1) show((cur + 1) % tabs.length);
+      timer = requestAnimationFrame(tick);
+    };
+    tabs.forEach((b, i) => b.addEventListener('click', () => show(i)));
+    new IntersectionObserver(es => es.forEach(e => {
+      visible = e.isIntersecting;
+      if (visible) { show(cur); cancelAnimationFrame(timer); timer = requestAnimationFrame(tick); }
+      else { cancelAnimationFrame(timer); vids.forEach(v => v.pause()); }
+    }), { threshold: 0.35 }).observe(sec);
+  }
+}
