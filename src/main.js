@@ -222,3 +222,9 @@ $('#year').textContent = new Date().getFullYear();
 /* ---------- מעבדה בתלת־ממד ---------- */
 const labRoot = $('#lab3d .lab-box');
 if (labRoot) { try { createLab(labRoot); } catch (e) { labRoot.querySelector('.lab-stage')?.remove(); } }
+
+/* ---------- בחירת מספר לחיוג: סגירה בלחיצה מחוץ לתפריט או ב-Esc ---------- */
+$$('.call-pick').forEach(d => {
+  document.addEventListener('click', e => { if (d.open && !d.contains(e.target)) d.open = false; });
+  d.addEventListener('keydown', e => { if (e.key === 'Escape' && d.open) { d.open = false; d.querySelector('summary').focus(); } });
+});

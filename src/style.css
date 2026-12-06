@@ -525,3 +525,26 @@ html.a11y-contrast .btn{border:2px solid #fff!important}
 .legal ul{padding-inline-start:22px;display:grid;gap:8px}
 .legal a{color:var(--gold);text-decoration:underline;text-underline-offset:3px}
 .legal-date{margin-top:36px;font-size:14px!important;color:#9a9aa2!important}
+/* כפתור המוזיקה: תו מוזיקלי, עם קו חוצה כשהמוזיקה כבויה */
+.snd-ico{width:20px;height:20px}
+.snd-ico .stem{fill:none;stroke:currentColor;stroke-width:2}
+.snd-ico .nh{fill:currentColor;stroke:none}
+.snd-ico .x{stroke:#ff4d57;stroke-width:2.4;display:block}
+.snd.on .snd-ico .x{display:none}
+.snd:not(.on){color:#fff;border-color:rgba(255,77,87,.5)}
+.snd.on .snd-ico{animation:noteBob 1.6s ease-in-out infinite}
+@keyframes noteBob{50%{transform:translateY(-2px) rotate(-6deg)}}
+@media (prefers-reduced-motion:reduce){.snd.on .snd-ico{animation:none}}
+/* בחירת מספר לחיוג */
+.call-pick{position:relative;display:inline-block}
+.call-pick summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.call-pick summary::-webkit-details-marker{display:none}
+.call-pick summary svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;transition:transform .25s}
+.call-pick[open] summary svg{transform:rotate(180deg)}
+.call-menu{position:absolute;top:calc(100% + 8px);inset-inline-start:0;z-index:20;min-width:300px;display:grid;gap:6px;padding:8px;border-radius:16px;background:rgba(16,16,20,.97);border:1px solid rgba(255,255,255,.16);box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.call-menu a{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:12px 14px;border-radius:11px;text-decoration:none;background:rgba(255,255,255,.04);transition:background .2s}
+.call-menu a:hover,.call-menu a:focus-visible{background:rgba(255,31,45,.16)}
+.call-menu b{font-weight:600;font-size:15px;white-space:nowrap}.call-menu span{white-space:nowrap}.call-menu span{font:700 16px var(--b);color:var(--gold)}
+.cta:has(.call-pick){position:relative;z-index:30}
+.call-pick[open]{z-index:30}
+@media (max-width:520px){.call-menu{min-width:0;width:min(300px,calc(100vw - 32px))}}
