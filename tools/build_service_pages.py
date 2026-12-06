@@ -20,6 +20,8 @@ MEDIA = {
     'data-recovery': 'lab-data', 'console-repair': 'lab-console', 'web-development': 'web-dev', 'tablet-repair': 'lab-tablet', 'business-marketing-videos': 'lab-marketing',
     'lines-and-store': 'lab-shop', 'remote-support': 'lab-remote',
 }
+# רקע עליון רגוע לעמודים שהסרטון הראשי שלהם הוא הדגמה מפורטת
+BG = {'web-development': 'lab-web'}
 SHORT = {
     'iphone-repair': 'תיקון אייפון', 'phone-screen-replacement': 'החלפת מסך לטלפון',
     'phone-battery-replacement': 'החלפת סוללה לטלפון', 'samsung-repair': 'תיקון סמסונג',
@@ -138,7 +140,7 @@ def build(p):
 {NAV}
 <main id="main-content" tabindex="-1">
 <section class="svc-hero">
-  <video class="svc-bg" muted loop playsinline preload="none" data-src="../assets/video/{media}.mp4" poster="../assets/img/{media}.jpg" aria-hidden="true"></video>
+  <video class="svc-bg" muted loop playsinline preload="none" data-src="../assets/video/{BG.get(slug, media)}.mp4" poster="../assets/img/{BG.get(slug, media)}.jpg" aria-hidden="true"></video>
   <div class="wrap svc-hero-in">
   <div class="svc-hero-text">
     <nav class="crumbs" aria-label="פירורי לחם"><a href="../index.html">דף הבית</a><span>›</span><a href="../index.html#services">שירותים</a><span>›</span><span aria-current="page">{e(short)}</span></nav>
