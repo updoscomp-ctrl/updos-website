@@ -23,6 +23,8 @@ def page(slug, title, desc, crumb, body):
     # הדף יושב בתיקייה הראשית: מורידים את ../ ומתקנים קישורים לדפי שירות
     h = h.replace('href="../"', 'href="./"').replace('../', '')
     f = f.replace('../', '')
+    h = h.replace('href="#contact"', 'href="index.html#contact"')
+    f = f.replace(' aria-current="page"', '')
     f = re.sub(r'href="([a-z0-9-]+\.html)"', lambda m: m.group(0) if m.group(1) in ('index.html', 'accessibility.html', 'privacy.html') else f'href="services/{m.group(1)}"', f)
     f = re.sub(r'<a class="fab-wa" href="[^"]*"', '<a class="fab-wa" href="https://wa.me/972504228878"', f)
     f = re.sub(r"var v=document.querySelector\('.svc-hero video'\).*?\n", '', f)

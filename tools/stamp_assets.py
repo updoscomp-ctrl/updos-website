@@ -31,6 +31,20 @@ for p in ['index.html', 'accessibility.html', 'privacy.html'] + glob.glob('servi
     s2 = MEDIA.sub(_mv, s)
     if s2 != s: io.open(p, 'w', encoding='utf-8', newline='\n').write(s2)
 print('media stamped', len(_mh))
+# שם היישוב לא נשבר בין שתי שורות בכותרות
+HD = re.compile(r'(<h[1-3][^>]*>)(.*?)(</h[1-3]>)', re.S)
+for p in ['index.html', 'accessibility.html', 'privacy.html'] + glob.glob('services/*.html'):
+    s = io.open(p, encoding='utf-8').read()
+    s2 = HD.sub(lambda m: m.group(1) + re.sub(r'(?<!class="nw">)מעלות-תרשיחא', '<span class="nw">מעלות-תרשיחא</span>', m.group(2)) + m.group(3), s)
+    if s2 != s: io.open(p, 'w', encoding='utf-8', newline='\n').write(s2)
+
+# טווח שעות (08:00–19:00) נשאר משמאל לימין בתוך טקסט עברי, כדי שלא יוצג הפוך
+_TR = re.compile(r'(?<!ltr">)(\d\d:\d\d–\d\d:\d\d)')
+_SC = re.compile(r'(<script\b.*?</script>|<title>.*?</title>|<meta[^>]*>)', re.S)
+for p in ['index.html', 'accessibility.html', 'privacy.html'] + glob.glob('services/*.html'):
+    s = io.open(p, encoding='utf-8').read()
+    s2 = ''.join(part if _SC.fullmatch(part) else _TR.sub(r'<bdi dir="ltr">\1</bdi>', part) for part in _SC.split(s))
+    if s2 != s: io.open(p, 'w', encoding='utf-8', newline='\n').write(s2)
 
 # ---------- מדיניות אבטחת תוכן (CSP) ----------
 # GitHub Pages לא מאפשר לשלוח כותרות אבטחה, לכן המדיניות נכתבת בתוך כל דף.

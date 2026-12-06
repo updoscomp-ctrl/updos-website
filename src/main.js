@@ -95,7 +95,7 @@ if (!reduce) {
       onLeaveBack: b => { b.forEach(c => { c.classList.remove('shown'); c.style.removeProperty('transform'); }); gsap.to(b, { y: 70, opacity: 0, scale: .97, duration: .45, stagger: .05, ease: 'power2.in', overwrite: true }); },
     });
   }
-  $$('[data-stagger]:not(.cards)').forEach(box => gsap.from(box.children, { y: 60, opacity: 0, duration: 0.9, stagger: 0.08, ease: 'power3.out', scrollTrigger: { trigger: box, start: 'top 82%' } }));
+  $$('[data-stagger]:not(.cards)').forEach(box => gsap.from(box.children, { y: 60, opacity: 0, duration: 0.9, stagger: 0.08, ease: 'power3.out', clearProps: 'transform,translate', onStart: () => box.classList.add('st-run'), onComplete: () => { box.classList.remove('st-run'); box.classList.add('st-done'); }, scrollTrigger: { trigger: box, start: 'top 82%' } }));
   gsap.to('.process-line i', { scaleX: 1, ease: 'none', scrollTrigger: { trigger: '.process', start: 'top 70%', end: 'bottom 60%', scrub: true } });
 }
 
@@ -169,13 +169,18 @@ if (ab) {
   const io2 = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? hideFor.add(e.target) : hideFor.delete(e.target)); ab.classList.toggle('dim', hideFor.size > 0); }, { threshold: 0.2 });
   ['#liran', '#lab3d'].forEach(s => $(s) && io2.observe($(s)));
   // בטלפון התמונה לא מסתירה את כפתורי הפתיחה: מופיעה רק אחרי שגוללים מהם
-  if (matchMedia('(max-width:820px)').matches) ['.hero .cta', '#reviews', '#faq', '#areas', '#contact'].forEach(q => $(q) && io2.observe($(q)));
+  if (matchMedia('(max-width:820px)').matches) ['.hero .cta', '#services', '#process', '#reviews', '#faq', '#areas', '#contact', 'footer'].forEach(q => $(q) && io2.observe($(q)));
 }
 modal?.addEventListener('close', () => { mv.pause(); mv.removeAttribute('src'); mv.load(); });
 modal?.addEventListener('click', e => { if (e.target === modal) modal.close(); });
 $('#player .x')?.addEventListener('click', () => modal.close());
 // גלילת קרוסלה בחיצים
 $$('[data-scroll]').forEach(b => b.addEventListener('click', () => { const t = $(b.dataset.target); t.scrollBy({ left: (b.dataset.scroll === 'next' ? -1 : 1) * t.clientWidth * 0.8, behavior: 'smooth' }); }));
+// החיצים מוצגים רק כשיש באמת מה לגלול
+const arrowsFit = () => $$('[data-scroll]').forEach(b => { const t = $(b.dataset.target); if (t) b.hidden = t.scrollWidth <= t.clientWidth + 4; });
+arrowsFit(); addEventListener('resize', arrowsFit); addEventListener('load', arrowsFit);
+// בפתיחת הדף במחשב, כפתור הוואטסאפ הצף לא מסתיר את הכפתורים הראשיים
+{ const hero = $('.hero'); if (hero) new IntersectionObserver(es => document.body.classList.toggle('in-hero', es[0].intersectionRatio > 0.55), { threshold: [0, 0.55, 1] }).observe(hero); }
 
 /* ---------- פתוח עכשיו? ---------- */
 function openStatus() {

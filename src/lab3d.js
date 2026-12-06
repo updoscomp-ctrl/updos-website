@@ -205,7 +205,7 @@ function flat(shape, w, h, mat) {
 function lens(r) {
   const g = new THREE.Group(), face = o => { o.rotation.x = Math.PI / 2; return o; };
   g.add(face(cyl(r * 1.18, 0.04, new THREE.MeshPhysicalMaterial({ color: 0x55555a, metalness: 1, roughness: 0.35 }), 40)));
-  const gl = face(cyl(r, 0.046, new THREE.MeshPhysicalMaterial({ color: 0x030306, metalness: 0.2, roughness: 0.04, clearcoat: 1, iridescence: 1, iridescenceIOR: 1.35, iridescenceThicknessRange: [180, 520] }), 40)); g.add(gl);
+  const gl = face(cyl(r, 0.046, new THREE.MeshPhysicalMaterial({ color: 0x030306, metalness: 0.2, roughness: 0.04, clearcoat: 1, iridescence: 1, iridescenceIOR: 1.35, iridescenceThicknessMinimum: 180, iridescenceThicknessMaximum: 520 }), 40)); g.add(gl);
   [0.72, 0.5].forEach((k, n) => { const t = new THREE.Mesh(new THREE.TorusGeometry(r * k, r * 0.035, 8, 40), new THREE.MeshStandardMaterial({ color: n ? 0x2a2c36 : 0x44465a, metalness: 0.8, roughness: 0.3 })); t.position.z = -0.024; g.add(t); });
   const pupil = new THREE.Mesh(new THREE.SphereGeometry(r * 0.3, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshPhysicalMaterial({ color: 0x0a0d2a, emissive: 0x1a1f6a, emissiveIntensity: 0.08, roughness: 0.02, clearcoat: 1, iridescence: 1 }));
   pupil.rotation.x = -Math.PI / 2; pupil.position.z = -0.02; g.add(pupil);
@@ -819,6 +819,8 @@ export function createLab(root) {
   composer.addPass(new OutputPass());
 
   const controls = new OrbitControls(camera, canvas);
+  // בטלפון: גלילה אנכית על המודל גוללת את הדף, סיבוב רק בתנועה לצדדים
+  if (matchMedia('(pointer:coarse)').matches) canvas.style.touchAction = 'pan-y';
   controls.enableDamping = true; controls.dampingFactor = 0.08; controls.enablePan = false;
   controls.minDistance = 2.5; controls.maxDistance = 14; controls.maxPolarAngle = Math.PI * 0.52;
   controls.autoRotate = !REDUCE; controls.autoRotateSpeed = 0.7;
@@ -917,6 +919,8 @@ export function createLab(root) {
     stopTour(); clearDiag();
     selected = i; paint();
     info.innerHTML = partCard(i);
+    // בטלפון: גוללים בעדינות אל ההסבר כדי שיראו מה נפתח
+    if (matchMedia('(max-width:820px)').matches) { const ir = info.getBoundingClientRect(); if (ir.top > innerHeight - 80 || ir.bottom < 60) info.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
     if (parts[i].e < 0.5) { slider.value = 70; setExplode(0.7); }
     focusParts([i]);
   }
@@ -1057,11 +1061,18 @@ export function createLab(root) {
     ringM.material.emissiveIntensity = 2.4 + Math.sin(s * 2) * 0.6;
     composer.render();
     const r = canvas.getBoundingClientRect();
-    parts.forEach((p, i) => {
-      const b = pinsBox.children[i]; if (!b) return;
+    const placed = [];
+    const order = parts.map((p, i) => i).sort((a, b) => (b === selected) - (a === selected));
+    order.forEach(i => {
+      const p = parts[i], b = pinsBox.children[i]; if (!b) return;
       p.obj.getWorldPosition(v3); v3.project(camera);
-      b.style.transform = `translate(${(v3.x * 0.5 + 0.5) * r.width}px, ${(-v3.y * 0.5 + 0.5) * r.height}px)`;
-      b.style.visibility = v3.z < 1 ? 'visible' : 'hidden';
+      const x = (v3.x * 0.5 + 0.5) * r.width, y = (-v3.y * 0.5 + 0.5) * r.height;
+      b.style.transform = `translate(${x}px, ${y}px)`;
+      // סיכה שיושבת על סיכה אחרת מוסתרת, כדי שלחיצה תפתח את החלק הנכון
+      const clash = placed.some(q => Math.hypot(q[0] - x, q[1] - y) < 30);
+      const vis = v3.z < 1 && !clash;
+      b.style.visibility = vis ? 'visible' : 'hidden';
+      if (vis) placed.push([x, y]);
     });
   }
   new IntersectionObserver(es => es.forEach(e => {

@@ -143,7 +143,7 @@ def build(p):
   <video class="svc-bg" muted loop playsinline preload="none" data-src="../assets/video/{BG.get(slug, media)}.mp4" poster="../assets/img/{BG.get(slug, media)}.jpg" aria-hidden="true"></video>
   <div class="wrap svc-hero-in">
   <div class="svc-hero-text">
-    <nav class="crumbs" aria-label="פירורי לחם"><a href="../index.html">דף הבית</a><span>›</span><a href="../index.html#services">שירותים</a><span>›</span><span aria-current="page">{e(short)}</span></nav>
+    <nav class="crumbs" aria-label="פירורי לחם"><a href="../index.html">דף הבית</a><span aria-hidden="true">‹</span><a href="../index.html#services">שירותים</a><span aria-hidden="true">‹</span><span aria-current="page">{e(short)}</span></nav>
     <p class="eyebrow">אפדוס · הרב קוק 22, מעלות-תרשיחא</p>
     <h1>{e(p['h1'])}</h1>
     <p class="lead">{e(p['intro'][0])}</p>

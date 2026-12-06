@@ -1047,3 +1047,58 @@ html.lock .brand .bn b.wm span,html.lock .brand .bn small,html.lock .brand .bn s
 
 /* סרטון ההלחמה בראש הדף: קובץ חד שנחתך מראש בדיוק לחלון, לכן הוא ממורכז */
 .hp-media video{object-position:50% 50%}
+
+/* ===== תיקונים מבדיקת המחשב (2026-12-06) ===== */
+/* כותרת עליונה: הלוגו לא מתכווץ, טקסט כפתור המוזיקה מוסתר עד 1366, ובמסכים צרים התפריט מתהדק */
+.nav .brand{flex:none}
+@media (min-width:821px) and (max-width:1366px){.snd .snd-label{display:none!important}.snd{padding:0 12px}.nav{gap:16px}.nav-links{gap:14px}}
+@media (min-width:821px) and (max-width:1180px){.nav-links a{font-size:13.5px;padding-inline:4px}.brand .bn small{display:none}.nav .btn-wa{padding-inline:14px}}
+@media (min-width:821px) and (max-width:1000px){.nav-links{gap:8px}.nav-links a{font-size:12.5px}.brand .bn b.wm{font-size:20px}}
+@media (min-width:1300px){.nav{padding-inline:max(4vw,calc((100vw - 1220px) / 2))}}
+/* שעות הפתיחה בדפי השירות: עמודה אחת, בלי שבירת שעות */
+.svc-contact .hours{grid-template-columns:1fr!important;max-width:340px}
+.svc-contact .hours li{gap:16px}.svc-contact .hours li span{white-space:nowrap}
+/* אנימציית כניסה של קבוצות: בלי מעבר CSS שמתנגש בה */
+[data-stagger].st-run>*{transition:none!important}
+/* כפתור הוואטסאפ הצף נעלם במחשב כל עוד רואים את פתיחת הדף */
+.fab-wa{transition:opacity .35s,transform .35s}
+@media (min-width:821px){body.in-hero .fab-wa{opacity:0;transform:scale(.6);pointer-events:none}}
+/* הבועה של לירן: התמונה צמודה לשמאל, ההודעה המוסתרת לא תופסת מקום */
+.avatar-bubble{flex-direction:row-reverse}
+.ab-msg:not(.show){position:absolute;visibility:hidden}
+/* תפריט המספרים בפתיחה לא יוצא מהמסך במחשבים צרים */
+@media (min-width:821px) and (max-width:1100px){.hero .call-menu{left:auto;right:0;transform:none;top:auto;bottom:calc(100% + 8px)}}
+/* שם יישוב בכותרות */
+.nw{white-space:nowrap}
+/* ריחוף לכפתורים שחסר להם */
+.hero .call-pick>summary:hover{background:rgba(255,255,255,.14)}
+.snd:not(.on):hover{border-color:rgba(242,196,107,.6)}
+/* כפתורי Waze וגוגל מפות מתחת למפה, כדי לא להסתיר את הקרדיט של גוגל */
+.map-go{position:static;background:#0e0e12;padding:14px 16px;border-top:1px solid var(--line)}
+@media (min-width:821px) and (max-width:1366px){.nav-links{gap:2px}.nav-links a{padding:10px 12px}.snd.on .snd-eq{display:none!important}}
+@media (min-width:821px) and (max-width:1180px){.nav-links a{padding:9px 9px;font-size:14px}}
+@media (min-width:821px) and (max-width:1000px){.nav-links a{padding:9px 7px;font-size:13px}}
+
+/* ===== תיקונים מבדיקת המובייל (2026-12-06) ===== */
+/* הבועה של לירן: רק התמונה וההודעה תופסות לחיצות, לא כל המסגרת */
+.avatar-bubble.show{pointer-events:none}
+.avatar-bubble.show .ab-face,.avatar-bubble.show .ab-msg.show{pointer-events:auto}
+/* מעבדת התלת־ממד בטלפון: גלילה אנכית עובדת, תיבת ההסבר בלי רווח ריק */
+@media (max-width:820px){.lab-stage{touch-action:pan-y}.lab-info{min-height:0}.lab-parts{align-items:start}}
+/* כפתורי הטלפון בדפי השירות שומרים על הריווח של כפתור */
+@media (max-width:820px){#contact a.btn[href^="tel:"],#contact a.btn[href^="mailto:"]{display:inline-flex;padding:12px 22px}}
+/* כפתור הנגישות בטלפון: קטן ומוצמד לקצה, לא מסתיר טקסט */
+@media (max-width:760px){.a11y-btn{width:34px;height:40px;opacity:.85}.a11y-btn svg{width:22px;height:22px}.a11y-btn:focus-visible,.a11y-btn:active{opacity:1}}
+/* ווייז בתפריט: טקסט כהה וקריא */
+.nav-links .menu-cta .btn-waze{color:#05202b}
+/* מסך צר מאוד: כפתור המוזיקה בלי מילים */
+@media (max-width:340px){.snd .snd-label{display:none!important}#snd{padding-inline:10px}}
+/* פירורי לחם מיושרים */
+.crumbs{align-items:center}
+@media (max-width:820px){.crumbs>span{padding:9px 0}}
+/* תפריט המספרים אטום */
+.call-menu{background:#101014}
+/* ריווח בין אזורים בטלפון */
+@media (max-width:600px){.sec{padding-block:56px}}
+/* אותיות קטנות וקישורים בתחתית */
+@media (max-width:760px){.brand .bn small{font-size:11px}footer a{display:inline-block;padding:6px 0}}
