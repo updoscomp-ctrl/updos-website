@@ -70,7 +70,7 @@ def csp_for(html):
     ])
 # תמונת התצוגה בוואטסאפ/פייסבוק: עד שהדומיין updos.co.il פעיל, התמונה נטענת מכתובת GitHub Pages.
 # כשהדומיין מחובר, לשנות OG_IMG_BASE ל-'https://updos.co.il' ולבנות מחדש.
-OG_IMG_BASE = 'https://updoscomp-ctrl.github.io/updos-website'
+OG_IMG_BASE = 'https://updos.co.il'
 OGI = re.compile(r'https://[\w.-]+(?:/updos-website)?/assets/img/og-share\.jpg(?:\?v=\w+)?')
 import hashlib
 OG_V = hashlib.md5(open('assets/img/og-share.jpg','rb').read()).hexdigest()[:8]
