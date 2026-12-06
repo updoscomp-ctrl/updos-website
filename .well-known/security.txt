@@ -1,0 +1,6 @@
+# דיווח על בעיית אבטחה באתר אפדוס מחשבים וסלולר
+Contact: mailto:Updos@walla.com
+Contact: https://wa.me/972504228878
+Expires: 2027-12-06T00:00:00.000Z
+Preferred-Languages: he, en
+Canonical: https://updoscomp-ctrl.github.io/updos-website/.well-known/security.txt

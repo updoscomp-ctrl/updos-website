@@ -1,10 +1,41 @@
 # -*- coding: utf-8 -*-
 """מוסיף לקישורים לקבצי הקוד והעיצוב גרסה לפי תוכן הקובץ, כדי שדפדפנים (בעיקר בטלפון)
 יורידו את הגרסה החדשה מיד אחרי עדכון ולא יציגו עותק ישן מהזיכרון."""
-import io, re, glob, hashlib
+import io, re, glob, hashlib, base64
 h = {n: hashlib.md5(open(f'assets/{n}', 'rb').read()).hexdigest()[:8] for n in ('app.js', 'style.css', 'sound.js')}
 for p in ['index.html', 'accessibility.html', 'privacy.html'] + glob.glob('services/*.html'):
     s = io.open(p, encoding='utf-8').read()
     s2 = re.sub(r'assets/(app\.js|style\.css|sound\.js)(\?v=[\w]+)?"', lambda m: f'assets/{m.group(1)}?v={h[m.group(1)]}"', s)
     if s2 != s: io.open(p, 'w', encoding='utf-8', newline='\n').write(s2)
 print('stamped', h)
+
+# ---------- מדיניות אבטחת תוכן (CSP) ----------
+# GitHub Pages לא מאפשר לשלוח כותרות אבטחה, לכן המדיניות נכתבת בתוך כל דף.
+# מותר להריץ רק את קבצי הקוד של האתר ואת הסקריפטים הקצרים שבתוך הדף, לפי טביעת אצבע (hash).
+# אם מישהו ישתיל קוד זר בדף, הדפדפן יסרב להריץ אותו.
+INLINE = re.compile(r'<script>(.*?)</script>', re.S)
+def csp_for(html):
+    hashes = sorted({"'sha256-" + base64.b64encode(hashlib.sha256(m.encode('utf-8')).digest()).decode() + "'" for m in INLINE.findall(html)})
+    return '; '.join([
+        "default-src 'self'",
+        "script-src 'self' " + ' '.join(hashes),
+        "style-src 'self' 'unsafe-inline'",
+        "img-src 'self' data: blob:",
+        "media-src 'self' blob:",
+        "font-src 'self' data:",
+        "connect-src 'self'",
+        "worker-src 'self' blob:",
+        "frame-src https://maps.google.com https://www.google.com",
+        "object-src 'none'",
+        "base-uri 'self'",
+        "form-action 'self'",
+        "upgrade-insecure-requests",
+    ])
+SEC = re.compile(r'\n?<meta http-equiv="Content-Security-Policy" content="[^"]*">\n<meta name="referrer" content="[^"]*">')
+for p in ['index.html', 'accessibility.html', 'privacy.html'] + glob.glob('services/*.html'):
+    s = io.open(p, encoding='utf-8').read()
+    s2 = SEC.sub('', s)
+    tag = f'<meta http-equiv="Content-Security-Policy" content="{csp_for(s2)}">\n<meta name="referrer" content="strict-origin-when-cross-origin">'
+    s2 = s2.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + tag, 1)
+    if s2 != s: io.open(p, 'w', encoding='utf-8', newline='\n').write(s2)
+print('csp ok')
