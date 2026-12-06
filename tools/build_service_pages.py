@@ -57,7 +57,7 @@ FOOT = """<footer class="foot">
     <img src="../assets/img/logo-on-dark.png" alt="אפדוס מחشבים וסלולר" width="90" height="80" loading="lazy">
     <p><b>אפדוס מחשבים וסלולר</b> · הרב קוק 22, מעלות-תרשיחא · <a href="tel:+972504228878">050-422-8878</a> · <a href="tel:+97249971888">04-9971888</a></p>
     <ul class="foot-svc">{links}</ul>
-    <p class="social"><a href="https://www.instagram.com/updos.comp/" target="_blank" rel="noopener">אינסטגרם</a> · <a href="https://www.facebook.com/profile.php?id=100063583360114" target="_blank" rel="noopener">פייסבוק</a> · <a href="https://www.google.com/maps?cid=3831168483009161411" target="_blank" rel="noopener">גוגל מפות</a></p>
+    <p class="social"><a href="https://www.tiktok.com/@updos.phone" target="_blank" rel="noopener">טיקטוק</a> · <a href="https://www.instagram.com/updos.comp/" target="_blank" rel="noopener">אינסטגרם</a> · <a href="https://www.facebook.com/profile.php?id=100063583360114" target="_blank" rel="noopener">פייסבוק</a> · <a href="https://www.google.com/maps?cid=3831168483009161411" target="_blank" rel="noopener">גוגל מפות</a></p>
     <small>© <span id="year"></span> אפדוס מחשבים וסלולר. כל הזכויות שמורות.</small>
   </div>
 </footer>""".replace('מחشבים', 'מחשבים')
