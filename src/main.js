@@ -166,7 +166,7 @@ if (ab) {
   face.addEventListener('click', go); msg.addEventListener('click', go);
   // כשהמקטע של לירן על המסך הבועה נעלמת כדי לא להכפיל
   const hideFor = new Set();
-  const io2 = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? hideFor.add(e.target) : hideFor.delete(e.target)); ab.classList.toggle('dim', hideFor.size > 0); }, { threshold: 0.2 });
+  const io2 = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? hideFor.add(e.target) : hideFor.delete(e.target)); ab.classList.toggle('dim', hideFor.size > 0); }, { threshold: 0 });
   ['#liran', '#lab3d'].forEach(s => $(s) && io2.observe($(s)));
   // בטלפון התמונה לא מסתירה את כפתורי הפתיחה: מופיעה רק אחרי שגוללים מהם
   if (matchMedia('(max-width:820px)').matches) ['.hero .cta', '#services', '#process', '#reviews', '#faq', '#areas', '#contact', 'footer'].forEach(q => $(q) && io2.observe($(q)));
