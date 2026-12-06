@@ -1248,3 +1248,13 @@ a,button,.hp-tile{-webkit-tap-highlight-color:transparent}
 .hero h1 .h1-where::before{content:"";flex:none;width:46px;height:2px;border-radius:2px;background:linear-gradient(90deg,#f2c46b,#ff3b46)}
 @media (max-width:820px){.hero h1 .h1-where{font-size:.36em;gap:10px}.hero h1 .h1-where::before{width:28px}}
 @media (max-width:820px){.hero h1 .h1-where{justify-content:center}.hero h1 .h1-where::after{content:"";flex:none;width:28px;height:2px;border-radius:2px;background:linear-gradient(90deg,#ff3b46,#f2c46b)}}
+
+/* ===== פתיחה: כל הטקסט ממורכז וסימטרי, גם במחשב ===== */
+.hero-text{text-align:center;display:flex;flex-direction:column;align-items:center}
+.hero-text .hero-kicker,.hero-text .cta,.hero-text .hero-meta{justify-content:center}
+.hero h1{text-wrap:balance}
+.hero h1 .h1-where{justify-content:center}
+.hero h1 .h1-where::after{content:"";flex:none;width:46px;height:2px;border-radius:2px;background:linear-gradient(90deg,#ff3b46,#f2c46b)}
+.hero-text .lead{max-width:34em;margin-inline:auto;text-wrap:balance}
+.hero-text .hero-facts{display:inline-flex;flex-direction:column;align-items:flex-start;margin-inline:auto;text-align:right}
+@media (max-width:820px){.hero h1 .h1-where::after{width:28px}}
