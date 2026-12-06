@@ -68,6 +68,14 @@ def csp_for(html):
         "form-action 'self'",
         "upgrade-insecure-requests",
     ])
+# תמונת התצוגה בוואטסאפ/פייסבוק: עד שהדומיין updos.co.il פעיל, התמונה נטענת מכתובת GitHub Pages.
+# כשהדומיין מחובר, לשנות OG_IMG_BASE ל-'https://updos.co.il' ולבנות מחדש.
+OG_IMG_BASE = 'https://updoscomp-ctrl.github.io/updos-website'
+OGI = re.compile(r'https://[\w.-]+(?:/updos-website)?/assets/img/og-share\.jpg')
+for p in ['index.html', 'accessibility.html', 'privacy.html'] + glob.glob('services/*.html'):
+    s = io.open(p, encoding='utf-8').read()
+    s2 = OGI.sub(OG_IMG_BASE + '/assets/img/og-share.jpg', s)
+    if s2 != s: io.open(p, 'w', encoding='utf-8', newline='\n').write(s2)
 SEC = re.compile(r'\n?<meta http-equiv="Content-Security-Policy" content="[^"]*">\n<meta name="referrer" content="[^"]*">')
 for p in ['index.html', 'accessibility.html', 'privacy.html'] + glob.glob('services/*.html'):
     s = io.open(p, encoding='utf-8').read()
