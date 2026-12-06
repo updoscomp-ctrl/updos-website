@@ -84,7 +84,7 @@ const M = {
   tint: () => new THREE.MeshPhysicalMaterial({ color: 0x9fb0c8, metalness: 0, roughness: 0.04, transparent: true, opacity: 0.16, depthWrite: false }),
   copper: () => new THREE.MeshStandardMaterial({ color: 0xc87a45, metalness: 1, roughness: 0.28 }),
   gold: () => new THREE.MeshStandardMaterial({ color: GOLD, metalness: 1, roughness: 0.22 }),
-  steel: () => new THREE.MeshStandardMaterial({ color: 0xb9bcc4, metalness: 1, roughness: 0.18 }),
+  steel: () => new THREE.MeshStandardMaterial({ color: 0xa7aab2, metalness: 1, roughness: 0.34 }),
   red: () => new THREE.MeshStandardMaterial({ color: RED, emissive: RED, emissiveIntensity: 0.8 }),
   pcb: () => new THREE.MeshStandardMaterial({ map: pcbTex(), metalness: 0.35, roughness: 0.5 }),
   flex: () => new THREE.MeshStandardMaterial({ color: 0xd9822b, metalness: 0.2, roughness: 0.45 }),
@@ -141,10 +141,10 @@ function flat(shape, w, h, mat) {
 // עדשת מצלמה: טבעת מתכת, זכוכית כהה עם ציפוי צבעוני, טבעות פנימיות ואישון
 function lens(r) {
   const g = new THREE.Group(), face = o => { o.rotation.x = Math.PI / 2; return o; };
-  g.add(face(cyl(r * 1.18, 0.04, new THREE.MeshPhysicalMaterial({ color: 0xb3aea6, metalness: 1, roughness: 0.22 }), 40)));
+  g.add(face(cyl(r * 1.18, 0.04, new THREE.MeshPhysicalMaterial({ color: 0x55555a, metalness: 1, roughness: 0.35 }), 40)));
   const gl = face(cyl(r, 0.046, new THREE.MeshPhysicalMaterial({ color: 0x030306, metalness: 0.2, roughness: 0.04, clearcoat: 1, iridescence: 1, iridescenceIOR: 1.35, iridescenceThicknessRange: [180, 520] }), 40)); g.add(gl);
   [0.72, 0.5].forEach((k, n) => { const t = new THREE.Mesh(new THREE.TorusGeometry(r * k, r * 0.035, 8, 40), new THREE.MeshStandardMaterial({ color: n ? 0x2a2c36 : 0x44465a, metalness: 0.8, roughness: 0.3 })); t.position.z = -0.024; g.add(t); });
-  const pupil = new THREE.Mesh(new THREE.SphereGeometry(r * 0.3, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshPhysicalMaterial({ color: 0x0a0d2a, emissive: 0x1a1f6a, emissiveIntensity: 0.25, roughness: 0.02, clearcoat: 1, iridescence: 1 }));
+  const pupil = new THREE.Mesh(new THREE.SphereGeometry(r * 0.3, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshPhysicalMaterial({ color: 0x0a0d2a, emissive: 0x1a1f6a, emissiveIntensity: 0.08, roughness: 0.02, clearcoat: 1, iridescence: 1 }));
   pupil.rotation.x = -Math.PI / 2; pupil.position.z = -0.02; g.add(pupil);
   return g;
 }
@@ -191,7 +191,7 @@ const DEVICES = {
     build(add) {
       // מידות בהשראת טלפון דגל מודרני: 1.5 × 3.1 × 0.17, מסגרת טיטניום שטוחה
       const W = 1.5, H = 3.1, D = 0.17;
-      const ti = new THREE.MeshPhysicalMaterial({ color: 0xa9a49b, metalness: 1, roughness: 0.32, clearcoat: 0.25, clearcoatRoughness: 0.4 });
+      const ti = new THREE.MeshPhysicalMaterial({ color: 0x4a4a4f, metalness: 1, roughness: 0.42, clearcoat: 0.15, clearcoatRoughness: 0.5 });
       const frame = new THREE.Group();
       const band = rr(W - 0.03, H - 0.03, 0.245); band.holes.push(rr(1.36, 2.96, 0.19));
       frame.add(ext(band, D - 0.03, ti, 0.015));
@@ -205,19 +205,19 @@ const DEVICES = {
       const screen = new THREE.Group();
       screen.add(at(ext(rr(1.47, 3.07, 0.23), 0.012, new THREE.MeshPhysicalMaterial({ color: 0x030304, roughness: 0.04, clearcoat: 1, metalness: 0.1 })), 0, 0, 0));
       const lt = lockTex();
-      const disp = flat(rr(1.37, 2.97, 0.19), 1.37, 2.97, new THREE.MeshPhysicalMaterial({ map: lt, emissive: 0xffffff, emissiveMap: lt, emissiveIntensity: 0.38, roughness: 0.05, clearcoat: 1 }));
-      disp.position.z = 0.0068; screen.add(disp);
-      const isl = flat(rr(0.34, 0.1, 0.05), 0.34, 0.1, new THREE.MeshPhysicalMaterial({ color: 0x000000, roughness: 0.1, clearcoat: 1 })); isl.position.set(0, 1.335, 0.0075); screen.add(isl);
+      const disp = flat(rr(1.37, 2.97, 0.19), 1.37, 2.97, new THREE.MeshPhysicalMaterial({ map: lt, emissive: 0xffffff, emissiveMap: lt, emissiveIntensity: 0.3, roughness: 0.18, clearcoat: 0.3, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+      disp.position.z = 0.0095; screen.add(disp);
+      const isl = flat(rr(0.34, 0.1, 0.05), 0.34, 0.1, new THREE.MeshPhysicalMaterial({ color: 0x000000, roughness: 0.1, clearcoat: 1 })); isl.position.set(0, 1.335, 0.011); screen.add(isl);
       const td = new THREE.Group(); [[-0.1, 0x111118], [0.0, 0x1a0a2a], [0.1, 0x111118]].forEach(([x, c]) => { const s = cyl(0.028, 0.03, M.emis(c, 0.4), 16); s.rotation.x = Math.PI / 2; s.position.x = x; td.add(s); }); td.add(at(box(0.36, 0.08, 0.02, M.dark()), 0, 0, -0.015)); td.position.set(0, 1.335, -0.022); screen.add(td);
       const sflex = flexCable(0.5, 0.22); sflex.position.set(0.35, 0.1, -0.012); screen.add(sflex);
-      screen.position.z = 0.079;
+      screen.position.z = 0.0815;
 
       // לוח אם כפול (שתי שכבות עם מסגרת ביניהן), מגני מתכת ושבב ראשי
       const board = new THREE.Group();
       const pcbM = new THREE.MeshStandardMaterial({ map: pcbTex(), color: 0x6f7f74, metalness: 0.35, roughness: 0.45 });
       [-0.019, 0.019].forEach(z => board.add(at(ext(rr(0.7, 1.1, 0.06), 0.016, pcbM), 0, 0, z)));
       const inter = rr(0.68, 1.08, 0.05); inter.holes.push(rr(0.6, 1.0, 0.04)); board.add(ext(inter, 0.022, M.gold()));
-      [[-0.1, 0.25, 0.36, 0.38], [0.16, -0.2, 0.24, 0.42], [-0.12, -0.3, 0.3, 0.26]].forEach(([x, y, w, h]) => board.add(at(rbox(w, h, 0.025, 0.01, M.steel()), x, y, 0.038)));
+      [[-0.1, 0.25, 0.36, 0.38], [0.16, -0.2, 0.24, 0.42], [-0.12, -0.3, 0.3, 0.26]].forEach(([x, y, w, h]) => board.add(at(rbox(w, h, 0.025, 0.01, new THREE.MeshStandardMaterial({ color: 0x6d7077, metalness: 1, roughness: 0.48 })), x, y, 0.038)));
       const soc = rbox(0.26, 0.26, 0.03, 0.02, new THREE.MeshPhysicalMaterial({ color: 0x1a1b1f, metalness: 0.4, roughness: 0.25, clearcoat: 1 })); soc.position.set(0.16, 0.3, 0.035); board.add(soc);
       for (let i = 0; i < 22; i++) board.add(at(box(0.02 + Math.random() * 0.03, 0.012, 0.012, Math.random() < 0.5 ? M.gold() : M.dark()), -0.3 + Math.random() * 0.6, -0.5 + Math.random() * 1.0, 0.034));
       board.add(at(flexCable(0.4, 0.09), 0.3, -0.6, 0.03));
@@ -226,14 +226,14 @@ const DEVICES = {
       // סוללה גדולה עם תווית ופסי הדבקה
       const battery = new THREE.Group();
       battery.add(ext(rr(1.18, 1.3, 0.06), 0.052, new THREE.MeshPhysicalMaterial({ color: 0x15161a, metalness: 0.55, roughness: 0.28, clearcoat: 1 }), 0.006));
-      const lab = flat(rr(1.0, 1.1, 0.04), 1.0, 1.1, new THREE.MeshStandardMaterial({ map: battTex(), roughness: 0.6 })); lab.position.z = 0.033; battery.add(lab);
+      const lab = flat(rr(1.0, 1.1, 0.04), 1.0, 1.1, new THREE.MeshStandardMaterial({ map: battTex(), roughness: 0.6 })); lab.position.z = 0.037; battery.add(lab);
       [-0.3, 0, 0.3].forEach(x => battery.add(at(box(0.12, 0.25, 0.004, new THREE.MeshStandardMaterial({ color: 0x0c0c0e, roughness: 0.9 })), x, -0.72, 0.03)));
       battery.add(at(box(0.3, 0.14, 0.02, M.gold()), 0.42, 0.68, 0.02));
       battery.position.set(0, -0.48, 0.004);
 
       // מצלמות: בליטת זכוכית עם שלוש עדשות, פלאש וחיישן עומק, ומודולים פנימיים
       const cam = new THREE.Group();
-      const plate = ext(rr(0.68, 0.68, 0.17), 0.035, new THREE.MeshPhysicalMaterial({ color: 0xb7b2aa, roughness: 0.12, clearcoat: 1 })); plate.position.z = -0.104; cam.add(plate);
+      const plate = ext(rr(0.68, 0.68, 0.17), 0.035, new THREE.MeshPhysicalMaterial({ color: 0x2c2d31, roughness: 0.18, clearcoat: 0.6, clearcoatRoughness: 0.3 })); plate.position.z = -0.104; cam.add(plate);
       [[0.14, 0.15], [0.14, -0.15], [-0.14, 0]].forEach(([x, y]) => { const l = lens(0.105); l.position.set(x, y, -0.122); cam.add(l); const mod = rbox(0.23, 0.23, 0.1, 0.02, M.dark()); mod.position.set(x, y, -0.04); cam.add(mod); });
       const fl = cyl(0.035, 0.012, M.emis(0xfff0d0, 0.25), 20); fl.rotation.x = Math.PI / 2; fl.position.set(-0.17, 0.22, -0.123); cam.add(fl);
       const lidar = cyl(0.03, 0.012, new THREE.MeshPhysicalMaterial({ color: 0x050507, roughness: 0.05, clearcoat: 1 }), 20); lidar.rotation.x = Math.PI / 2; lidar.position.set(-0.17, -0.22, -0.123); cam.add(lidar);
@@ -253,7 +253,7 @@ const DEVICES = {
       for (let i = 0; i < 7; i++) coil.add(new THREE.Mesh(new THREE.TorusGeometry(0.16 + i * 0.04, 0.007, 6, 64), M.copper()));
       for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2; const m = box(0.08, 0.045, 0.014, M.dark()); m.position.set(Math.cos(a) * 0.56, Math.sin(a) * 0.56, 0); m.rotation.z = a; coil.add(m); }
       coil.position.set(0, -0.35, -0.068);
-      const back = ext(rr(1.47, 3.07, 0.235), 0.012, new THREE.MeshPhysicalMaterial({ color: 0xbfbab2, roughness: 0.55, metalness: 0.05, clearcoat: 0.35, clearcoatRoughness: 0.6 })); back.position.z = -0.079;
+      const back = ext(rr(1.47, 3.07, 0.235), 0.012, new THREE.MeshPhysicalMaterial({ color: 0x232428, roughness: 0.68, metalness: 0.05, clearcoat: 0.12, clearcoatRoughness: 0.8 })); back.position.z = -0.0815;
       const sc = screws([[-0.14, -1.565, 0], [0.14, -1.565, 0]], 0.022, 0.06, '-y');
 
       add('screws', sc, [0, -1.1, 0], { t: 'ברגים תחתונים', what: 'שני ברגים קטנים ליד שקע הטעינה שמחזיקים את המסך סגור. ברוב הדגמים הם בעלי ראש מיוחד.', issues: 'בורג שהוחלף בבורג ארוך מדי עלול לפגוע בלוח.', fix: 'עובדים עם מברגים מתאימים ומחזירים כל בורג בדיוק למקום שלו.', heat: 0.1 });
@@ -500,11 +500,11 @@ export function createLab(root) {
   try { renderer = new THREE.WebGLRenderer({ canvas, antialias: !MOBILE, alpha: false, powerPreference: 'high-performance' }); }
   catch (e) { stage.insertAdjacentHTML('beforeend', '<div class="lab-fail"><p>הדפדפן הזה לא תומך בתלת־ממד. אפשר עדיין לבחור חלק מהרשימה ולקרוא עליו.</p></div>'); throw e; }
   renderer.setPixelRatio(Math.min(devicePixelRatio, MOBILE ? 1.4 : 1.75));
-  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene(); scene.background = new THREE.Color(BG); scene.fog = new THREE.Fog(BG, 14, 32);
-  const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
+  const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.85;
   const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
   const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(4, 7, 5); key.castShadow = true;
   key.shadow.mapSize.set(MOBILE ? 1024 : 2048, MOBILE ? 1024 : 2048); Object.assign(key.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 25 }); key.shadow.bias = -0.0004; key.shadow.radius = 6;
@@ -515,7 +515,7 @@ export function createLab(root) {
 
   // במה: משטח מסתובב עם טבעת אדומה, צל ורשת
   const stageG = new THREE.Group(); scene.add(stageG);
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(4.2, 72), new THREE.MeshStandardMaterial({ color: 0x101014, metalness: 0.8, roughness: 0.42 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; stageG.add(floor);
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(4.2, 72), new THREE.MeshStandardMaterial({ color: 0x0c0c0f, metalness: 0.45, roughness: 0.62 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; stageG.add(floor);
   const ringM = new THREE.Mesh(new THREE.TorusGeometry(4.2, 0.03, 8, 160), M.emis(RED, 3)); ringM.rotation.x = Math.PI / 2; stageG.add(ringM);
   const ring2 = new THREE.Mesh(new THREE.TorusGeometry(3.3, 0.008, 6, 160), M.emis(GOLD, 1.6)); ring2.rotation.x = Math.PI / 2; ring2.position.y = 0.005; stageG.add(ring2);
   const ticks = new THREE.Group(); for (let i = 0; i < 60; i++) { const t = box(0.02, 0.005, i % 5 ? 0.12 : 0.28, M.emis(i % 5 ? 0x3a1a1d : RED, i % 5 ? 0.6 : 2)); const a = i / 60 * Math.PI * 2; t.position.set(Math.cos(a) * 3.85, 0.004, Math.sin(a) * 3.85); t.rotation.y = -a + Math.PI / 2; ticks.add(t); } stageG.add(ticks);
@@ -535,7 +535,7 @@ export function createLab(root) {
   // אפקט זוהר
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
-  const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.42, 0.4, 0.9); composer.addPass(bloom);
+  const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.3, 0.35, 0.95); composer.addPass(bloom);
   composer.addPass(new OutputPass());
 
   const controls = new OrbitControls(camera, canvas);
