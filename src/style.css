@@ -714,7 +714,7 @@ body:has(.call-pick[open]) .avatar-bubble{opacity:0!important;pointer-events:non
   .hero{min-height:auto;padding-bottom:50px}
 }
 @media (max-width:520px){.hp-media{aspect-ratio:16/8}.hp-body{padding:16px}.hp-grid{gap:8px}.hp-tile{padding:10px;column-gap:9px}.hp-ico{width:34px;height:34px}.hp-tile b{font-size:14px}.hp-tile small{font-size:12px}.scroll-hint{display:none}}
-@media (prefers-reduced-motion:reduce){.hp-media video{display:none}.hp-media{background:url(../assets/img/lab-soldering.jpg) center/cover}}
+@media (prefers-reduced-motion:reduce){.hp-media video{display:none}.hp-media{background:url(../assets/img/hero-soldering.jpg) center/cover}}
 
 /* ראש הדף: צד הטקסט מסודר */
 .hero-kicker{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:18px;font-size:14px;color:#cfd0d6}
@@ -1044,3 +1044,6 @@ html.lock .brand .bn b.wm span,html.lock .brand .bn small,html.lock .brand .bn s
 .cards > #web.card video{z-index:0}
 .cards > #web.card::before{display:block;z-index:1}
 @media (min-width:761px){.cards > #web.card::before{background:linear-gradient(to top,rgba(8,8,10,.97) 42%,rgba(8,8,10,.6) 62%,rgba(8,8,10,.1) 85%,transparent)}}
+
+/* סרטון ההלחמה בראש הדף: קובץ חד שנחתך מראש בדיוק לחלון, לכן הוא ממורכז */
+.hp-media video{object-position:50% 50%}
