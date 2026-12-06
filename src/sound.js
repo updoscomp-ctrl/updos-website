@@ -338,6 +338,9 @@ export function initSound() {
   const onTouch = e => { if (!document.body.classList.contains('menu-open')) return; clearTimeout(clearT); const t = e.touches[0]; if (t) touchHi(t.clientX, t.clientY); };
   addEventListener('touchstart', onTouch, { passive: true });
   addEventListener('touchmove', onTouch, { passive: true });
+  // גיבוי לדפדפנים ששולחים אירועי מצביע במקום מגע
+  addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && document.body.classList.contains('menu-open')) { clearTimeout(clearT); touchHi(e.clientX, e.clientY); } }, { passive: true });
+  addEventListener('pointermove', e => { if (e.pointerType === 'touch' && document.body.classList.contains('menu-open')) touchHi(e.clientX, e.clientY); }, { passive: true });
   addEventListener('touchend', () => { clearTimeout(clearT); clearT = setTimeout(() => { touchEl?.classList.remove('touch-hi'); touchEl = null; }, 450); }, { passive: true });
   // תפריט נייד
   new MutationObserver(() => {
