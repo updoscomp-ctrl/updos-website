@@ -265,3 +265,7 @@ $$('.call-pick, .mb-call').forEach(d => {
     }), { threshold: 0.35 }).observe(sec);
   }
 }
+
+import { initBgFx } from './bgfx.js';
+// רקע חי: נטען אחרי שהדף מוכן, כדי לא לעכב את הטעינה
+(window.requestIdleCallback || (f => setTimeout(f, 300)))(() => { try { initBgFx(); } catch (e) {} });

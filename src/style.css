@@ -870,3 +870,10 @@ body:has(.call-pick[open]) .avatar-bubble{opacity:0!important;pointer-events:non
 .brand:hover .bn b{background:linear-gradient(180deg,#fff 30%,#ffb3b8);-webkit-background-clip:text;background-clip:text}
 @media (max-width:1240px) and (min-width:821px){.brand .bn b{font-size:30px}.brand .bn small{font-size:10.6px}}
 @media (max-width:820px){.brand img{height:40px}.brand .bn{padding-inline-start:11px;row-gap:4px}.brand .bn b{font-size:27px}.brand .bn small{font-size:9.6px}}
+
+/* רקע חי: מסלולי מעגל ופולסים */
+#bgfx{position:fixed;inset:0;z-index:-1;pointer-events:none;-webkit-mask-image:radial-gradient(ellipse 120% 95% at 50% 40%,#000 45%,rgba(0,0,0,.35) 100%);mask-image:radial-gradient(ellipse 120% 95% at 50% 40%,#000 45%,rgba(0,0,0,.35) 100%)}
+html.a11y-contrast #bgfx{display:none!important}
+/* הרקע החי נראה לאורך כל האתר: הסקשנים שקופים למחצה */
+.sec{background:rgba(10,10,12,.58)}
+html.a11y-contrast .sec{background:#000}
