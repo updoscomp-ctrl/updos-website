@@ -145,7 +145,7 @@ def build(p):
   <div class="svc-hero-text">
     <nav class="crumbs" aria-label="פירורי לחם"><a href="../index.html">דף הבית</a><span aria-hidden="true">‹</span><a href="../index.html#services">שירותים</a><span aria-hidden="true">‹</span><span aria-current="page">{e(short)}</span></nav>
     <p class="eyebrow">אפדוס · הרב קוק 22, מעלות-תרשיחא</p>
-    <h1>{e(p['h1'])}</h1>
+    <h1>{e(p['h1'].replace(' אצלנו באפדוס', ''))}<span class="h1-brand">אצלנו באפדוס</span></h1>
     <p class="lead">{e(p['intro'][0])}</p>
     <div class="cta"><a class="btn btn-wa" href="{wa}" target="_blank" rel="noopener">הצעת מחיר בוואטסאפ</a><a class="btn btn-ghost" href="tel:+97249971888">חנות / וואטסאפ 04-9971888</a><a class="btn btn-ghost" href="tel:+972504228878">נייד 050-422-8878</a></div>
   </div>
