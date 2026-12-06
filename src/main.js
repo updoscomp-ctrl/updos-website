@@ -39,7 +39,7 @@ if (intro && !reduce && !sessionStorage.getItem('updosIntro')) {
     setTimeout(() => closeIntro(), 8000);
   };
   $('#enter-snd').addEventListener('click', () => go(true));
-  $('#enter-mute').addEventListener('click', () => go(false));
+  $('#enter-mute')?.addEventListener('click', () => go(false));
   try { $('#enter-snd').focus({ preventScroll: true }); } catch (e) {}
   $('#skip').addEventListener('click', () => { tl?.kill(); closeIntro(); });
 } else { intro?.remove(); heroIn(); }
