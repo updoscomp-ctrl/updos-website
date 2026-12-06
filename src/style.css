@@ -1145,3 +1145,17 @@ html.lock .brand .bn b.wm span,html.lock .brand .bn small,html.lock .brand .bn s
 .hp-ico{isolation:isolate}
 .hp-ico img{clip-path:inset(0 round 16px)}
 @media (max-width:520px){.hp-ico{width:56px;height:56px;border-radius:14px}.hp-ico img,.hp-ico::after{border-radius:14px}.hp-ico img{clip-path:inset(0 round 14px)}.hp-badge{width:20px;height:20px;bottom:-5px;inset-inline-start:-5px}.hp-ico .hp-badge svg{width:11px;height:11px}}
+/* ===== כרטיס יצירת קשר בדף הבית: שעות בעמודה אחת מיושרת לימין, כפתורי מפה שווים ===== */
+#contact .info .hours{grid-template-columns:1fr;gap:2px;margin:16px -12px 14px;max-width:none}
+#contact .info .hours li{display:flex;justify-content:space-between;align-items:center;padding:9px 12px;border-radius:10px;border-bottom:1px solid rgba(255,255,255,.06)}
+#contact .info .hours li:last-child{border-bottom:0}
+#contact .info .hours li span{color:#e9e9ee;font-weight:500}
+#contact .info .hours li bdi{font-variant-numeric:tabular-nums;letter-spacing:.02em}
+#contact .info .hours li.today{border-bottom-color:transparent}
+#contact .info .hours li.today span{color:#fff;font-weight:700}
+#contact .info .status-btn{width:100%;justify-content:center;margin-top:4px}
+.map-go{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:14px}
+.map-go .btn{width:100%;justify-content:center;gap:8px;min-height:50px;margin:0}
+@media (max-width:560px){.map-go{gap:8px;padding:12px}.map-go .btn{padding-inline:10px;font-size:15px}}
+.map-go .btn svg{width:20px;height:20px;fill:currentColor;flex:none}
+.map-go{grid-template-columns:repeat(2,minmax(0,1fr))}.map-go .btn{white-space:nowrap}@media (max-width:420px){.map-go .btn{font-size:13.5px;padding-inline:8px;gap:6px}.map-go .btn svg{width:17px;height:17px}}
