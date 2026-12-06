@@ -1115,3 +1115,9 @@ html.lock .brand .bn b.wm span,html.lock .brand .bn small,html.lock .brand .bn s
 @keyframes hoBreath{0%,100%{transform:scale(1)}12%{transform:scale(1.07)}24%{transform:scale(1)}}
 .hero-owner:hover .ho-ring::before{animation-duration:1.2s;box-shadow:0 0 22px rgba(255,42,54,.55)}
 @media (prefers-reduced-motion:reduce){.hero-owner .ho-ring::before,.hero-owner .ho-ring::after,.hero-owner .ho-ring img{animation:none}}
+/* טבעת דקה ויוקרתית יותר (בקשת לירן) */
+.hero-owner .ho-ring{width:44px;height:44px}
+.hero-owner .ho-ring img{width:41px;height:41px;border:1px solid #0a0a0d}
+.hero-owner .ho-ring::before{box-shadow:0 0 8px rgba(242,196,107,.25)}
+.hero-owner .ho-ring::after{inset:0;border-width:1px;border-color:rgba(242,196,107,.55)}
+.hero-owner:hover .ho-ring::before{box-shadow:0 0 12px rgba(242,196,107,.45)}
