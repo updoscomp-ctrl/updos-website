@@ -640,3 +640,8 @@ html.a11y-contrast .btn{border:2px solid #fff!important}
 
 /* כפתור החיוג בפתיחה: רקע כהה כדי שהטלפון בתלת־ממד לא יסתיר את הטקסט */
 .hero .call-pick>summary{background:rgba(10,10,12,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+
+/* תפריט המספרים נפתח ממורכז מתחת לכפתור "התקשרו אלינו" */
+.call-menu{inset-inline-start:auto;left:50%;right:auto;transform:translateX(-50%)}
+/* כשתפריט המספרים פתוח, הבועה עם התמונה לא מסתירה אותו */
+body:has(.call-pick[open]) .avatar-bubble{opacity:0!important;pointer-events:none!important}
