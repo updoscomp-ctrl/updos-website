@@ -857,3 +857,16 @@ body:has(.call-pick[open]) .avatar-bubble{opacity:0!important;pointer-events:non
   .lab-parts button b{width:22px;height:22px;font-size:11px}
 }
 @media (max-width:820px){.lab-stage{min-height:460px}}
+
+/* שם העסק בראש האתר: נעילה מדויקת. "אפדוס" גדול, ו"מחשבים וסלולר" נמתח בדיוק לרוחב שלו */
+.brand{gap:14px;align-items:center}
+.brand img{height:46px}
+.brand .bn{display:inline-grid;grid-template-columns:max-content;row-gap:5px;padding-inline-start:14px;border-inline-start:1px solid rgba(255,255,255,.14);font:inherit;letter-spacing:0}
+.brand .bn b{display:block;font:900 33px/.86 var(--b);letter-spacing:-.025em;background:linear-gradient(180deg,#fff 30%,#c9c9d1);-webkit-background-clip:text;background-clip:text;color:transparent;padding-bottom:1px}
+.brand .bn small{display:flex;justify-content:space-between;align-items:center;margin:0;font:600 11.6px/1 var(--b);letter-spacing:0;color:#b4b5be;white-space:nowrap}
+.brand .bn small::before{display:none}
+.brand .bn small i{font-style:normal}
+.brand .bn small i+i{display:flex;align-items:center;gap:0}
+.brand:hover .bn b{background:linear-gradient(180deg,#fff 30%,#ffb3b8);-webkit-background-clip:text;background-clip:text}
+@media (max-width:1240px) and (min-width:821px){.brand .bn b{font-size:30px}.brand .bn small{font-size:10.6px}}
+@media (max-width:820px){.brand img{height:40px}.brand .bn{padding-inline-start:11px;row-gap:4px}.brand .bn b{font-size:27px}.brand .bn small{font-size:9.6px}}

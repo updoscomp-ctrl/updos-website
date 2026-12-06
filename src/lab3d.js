@@ -120,53 +120,152 @@ function screws(list, r = 0.035, len = 0.06, axis = 'z') {
 }
 function flexCable(len, w = 0.08, mat = M.flex()) { return box(w, len, 0.006, mat); }
 
+// ---------- צורות מעוגלות, עדשות ומסך נעילה ----------
+function rr(w, h, r) {
+  const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
+  s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.bezierCurveTo(x + w - r * 0.35, y, x + w, y + r * 0.35, x + w, y + r);
+  s.lineTo(x + w, y + h - r); s.bezierCurveTo(x + w, y + h - r * 0.35, x + w - r * 0.35, y + h, x + w - r, y + h);
+  s.lineTo(x + r, y + h); s.bezierCurveTo(x + r * 0.35, y + h, x, y + h - r * 0.35, x, y + h - r);
+  s.lineTo(x, y + r); s.bezierCurveTo(x, y + r * 0.35, x + r * 0.35, y, x + r, y);
+  return s;
+}
+function ext(shape, depth, mat, bevel = 0) {
+  const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: bevel > 0, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 4, curveSegments: 20 });
+  g.translate(0, 0, -depth / 2); g.computeVertexNormals(); return new THREE.Mesh(g, mat);
+}
+function flat(shape, w, h, mat) {
+  const g = new THREE.ShapeGeometry(shape, 20), uv = g.attributes.uv, p = g.attributes.position;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, p.getX(i) / w + 0.5, p.getY(i) / h + 0.5);
+  return new THREE.Mesh(g, mat);
+}
+// עדשת מצלמה: טבעת מתכת, זכוכית כהה עם ציפוי צבעוני, טבעות פנימיות ואישון
+function lens(r) {
+  const g = new THREE.Group(), face = o => { o.rotation.x = Math.PI / 2; return o; };
+  g.add(face(cyl(r * 1.18, 0.04, new THREE.MeshPhysicalMaterial({ color: 0xb3aea6, metalness: 1, roughness: 0.22 }), 40)));
+  const gl = face(cyl(r, 0.046, new THREE.MeshPhysicalMaterial({ color: 0x030306, metalness: 0.2, roughness: 0.04, clearcoat: 1, iridescence: 1, iridescenceIOR: 1.35, iridescenceThicknessRange: [180, 520] }), 40)); g.add(gl);
+  [0.72, 0.5].forEach((k, n) => { const t = new THREE.Mesh(new THREE.TorusGeometry(r * k, r * 0.035, 8, 40), new THREE.MeshStandardMaterial({ color: n ? 0x2a2c36 : 0x44465a, metalness: 0.8, roughness: 0.3 })); t.position.z = -0.024; g.add(t); });
+  const pupil = new THREE.Mesh(new THREE.SphereGeometry(r * 0.3, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshPhysicalMaterial({ color: 0x0a0d2a, emissive: 0x1a1f6a, emissiveIntensity: 0.25, roughness: 0.02, clearcoat: 1, iridescence: 1 }));
+  pupil.rotation.x = -Math.PI / 2; pupil.position.z = -0.02; g.add(pupil);
+  return g;
+}
+function lockTex() {
+  const W = 740, H = 1600, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#2b0308'); g.addColorStop(0.5, '#120306'); g.addColorStop(1, '#050507'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  [[160, 1100, 520, 'rgba(255,31,45,.55)'], [620, 520, 420, 'rgba(242,120,40,.28)'], [380, 1500, 600, 'rgba(120,20,60,.4)']].forEach(([cx, cy, r, col]) => { const rg = x.createRadialGradient(cx, cy, 0, cx, cy, r); rg.addColorStop(0, col); rg.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = rg; x.fillRect(0, 0, W, H); });
+  x.fillStyle = '#fff'; x.textAlign = 'center';
+  const d = new Date(), days = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'], months = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
+  x.font = '600 44px Heebo, sans-serif'; x.fillStyle = 'rgba(255,255,255,.85)'; x.fillText(`יום ${days[d.getDay()]}, ${d.getDate()} ב${months[d.getMonth()]}`, W / 2, 300);
+  x.font = '700 250px Heebo, sans-serif'; x.fillStyle = 'rgba(255,255,255,.95)'; x.fillText(`${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`, W / 2, 540);
+  // הודעה
+  x.fillStyle = 'rgba(40,40,46,.62)'; x.beginPath(); x.roundRect(40, 1020, W - 80, 150, 36); x.fill();
+  x.fillStyle = '#ff1f2d'; x.beginPath(); x.roundRect(W - 140, 1050, 72, 72, 18); x.fill();
+  x.strokeStyle = '#fff'; x.lineWidth = 8; x.lineCap = 'round'; x.beginPath(); x.arc(W - 104, 1090, 20, -Math.PI * 0.3, Math.PI * 1.3); x.stroke(); x.beginPath(); x.moveTo(W - 104, 1062); x.lineTo(W - 104, 1086); x.stroke();
+  x.textAlign = 'right'; x.fillStyle = '#fff'; x.font = '700 34px Heebo, sans-serif'; x.fillText('אפדוס מחשבים וסלולר', W - 165, 1080);
+  x.fillStyle = 'rgba(255,255,255,.75)'; x.font = '400 31px Heebo, sans-serif'; x.fillText('המכשיר שלך מוכן לאיסוף', W - 165, 1128);
+  x.textAlign = 'left'; x.fillStyle = 'rgba(255,255,255,.5)'; x.font = '400 26px Heebo, sans-serif'; x.fillText('עכשיו', 70, 1080);
+  // כפתורים תחתונים ופס בית
+  [[130, 'flash'], [W - 130, 'cam']].forEach(([cx, k]) => {
+    x.fillStyle = 'rgba(30,30,34,.7)'; x.beginPath(); x.arc(cx, 1400, 62, 0, 7); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 6;
+    if (k === 'flash') { x.beginPath(); x.roundRect(cx - 14, 1372, 28, 58, 6); x.stroke(); x.beginPath(); x.moveTo(cx - 14, 1392); x.lineTo(cx + 14, 1392); x.stroke(); }
+    else { x.beginPath(); x.roundRect(cx - 30, 1380, 60, 42, 8); x.stroke(); x.beginPath(); x.arc(cx, 1401, 11, 0, 7); x.stroke(); }
+  });
+  x.fillStyle = 'rgba(255,255,255,.85)'; x.beginPath(); x.roundRect(W / 2 - 120, 1540, 240, 12, 6); x.fill();
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}
+function battTex() {
+  const c = document.createElement('canvas'); c.width = 600; c.height = 660; const x = c.getContext('2d');
+  x.fillStyle = '#0d0e11'; x.fillRect(0, 0, 600, 660); x.fillStyle = '#e9e9ec'; x.textAlign = 'center';
+  x.font = '700 46px sans-serif'; x.fillText('Li-ion Polymer Battery', 300, 250);
+  x.font = '500 34px sans-serif'; x.fillStyle = '#b9bac0'; x.fillText('3.87V  ·  Rechargeable', 300, 315);
+  x.font = '400 24px monospace'; x.fillText('UPD-616-00XXX', 300, 380);
+  x.strokeStyle = '#b9bac0'; x.lineWidth = 3; x.strokeRect(150, 440, 300, 110);
+  for (let i = 0; i < 40; i++) { x.fillStyle = i % 2 ? '#0d0e11' : '#d9d9de'; x.fillRect(170 + i * 6.5, 455, i % 3 ? 4 : 2, 80); }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+
 // ---------- המכשירים ----------
 // add(key, object, explodeVector, info) ; info: t כותרת, what, issues, fix, heat 0..1, outer (מעטפת שנעלמת ברנטגן)
 const DEVICES = {
   phone: {
-    label: 'טלפון', cam: [2.2, 1.2, 4.6], floor: 0.35,
+    label: 'טלפון', cam: [2.4, 1.0, 4.4], floor: 0.35,
     build(add) {
+      // מידות בהשראת טלפון דגל מודרני: 1.5 × 3.1 × 0.17, מסגרת טיטניום שטוחה
+      const W = 1.5, H = 3.1, D = 0.17;
+      const ti = new THREE.MeshPhysicalMaterial({ color: 0xa9a49b, metalness: 1, roughness: 0.32, clearcoat: 0.25, clearcoatRoughness: 0.4 });
       const frame = new THREE.Group();
-      const rail = rbox(1.5, 3.05, 0.2, 0.2, M.alu(0xa3a6ae)); frame.add(rail);
-      [[0.77, 0.75], [0.77, 0.45], [-0.77, 0.9]].forEach(([x, y]) => { const b = rbox(0.03, 0.18, 0.06, 0.015, M.alu(0xb5b8c0)); b.position.set(x, y, 0); frame.add(b); });
-      const screenMat = new THREE.MeshPhysicalMaterial({ map: screenTex(), emissive: 0xffffff, emissiveMap: screenTex(), emissiveIntensity: 0.5, roughness: 0.06, clearcoat: 1 });
-      const screen = new THREE.Group(); const glassS = rbox(1.44, 2.98, 0.04, 0.18, screenMat); screen.add(glassS);
-      const island = rbox(0.36, 0.1, 0.01, 0.05, M.black()); island.position.set(0, 1.32, 0.022); screen.add(island);
-      const sflex = flexCable(0.5, 0.18); sflex.position.set(0.3, 0.2, -0.03); sflex.rotation.z = 0.2; screen.add(sflex);
-      screen.position.z = 0.13;
-      const board = new THREE.Group(); board.add(box(1.25, 1.3, 0.03, M.pcb()));
-      const soc = box(0.32, 0.32, 0.05, M.dark()); soc.position.set(-0.2, 0.1, 0.035); board.add(soc);
-      const shield = box(0.5, 0.42, 0.04, M.steel()); shield.position.set(0.3, -0.25, 0.03); board.add(shield);
-      const bflex = flexCable(0.5); bflex.position.set(0.45, -0.75, 0.02); board.add(bflex);
-      board.position.set(0, 0.75, 0.02);
+      const band = rr(W - 0.03, H - 0.03, 0.245); band.holes.push(rr(1.36, 2.96, 0.19));
+      frame.add(ext(band, D - 0.03, ti, 0.015));
+      const mid = ext(rr(1.38, 2.98, 0.18), 0.012, M.alu(0x6f7178)); mid.position.z = -0.056; frame.add(mid);
+      // כפתורים, פסי אנטנה וחורי רמקול
+      [[-0.757, 1.02, 0.12], [-0.757, 0.72, 0.24], [-0.757, 0.44, 0.24], [0.757, 0.62, 0.36]].forEach(([x, y, l]) => frame.add(at(rbox(0.03, l, 0.07, 0.015, ti), x, y, 0)));
+      [[-0.75, 1.22], [0.75, 1.22], [-0.75, -1.22], [0.75, -1.22], [0.42, 1.548], [-0.42, -1.548]].forEach(([x, y]) => { const a = box(Math.abs(y) > 1.5 ? 0.03 : 0.032, Math.abs(y) > 1.5 ? 0.032 : 0.03, 0.172, new THREE.MeshStandardMaterial({ color: 0x55534f, roughness: 0.7 })); a.position.set(x, y, 0); frame.add(a); });
+      for (let i = 0; i < 6; i++) [1, -1].forEach(sd => { const h = cyl(0.016, 0.03, M.black(), 10); h.position.set(sd * (0.3 + i * 0.055), -1.55, 0); frame.add(h); });
+
+      // מסך: זכוכית שחורה, תצוגה עם מסך נעילה, "אי" שחור וחיישני פנים
+      const screen = new THREE.Group();
+      screen.add(at(ext(rr(1.47, 3.07, 0.23), 0.012, new THREE.MeshPhysicalMaterial({ color: 0x030304, roughness: 0.04, clearcoat: 1, metalness: 0.1 })), 0, 0, 0));
+      const lt = lockTex();
+      const disp = flat(rr(1.37, 2.97, 0.19), 1.37, 2.97, new THREE.MeshPhysicalMaterial({ map: lt, emissive: 0xffffff, emissiveMap: lt, emissiveIntensity: 0.38, roughness: 0.05, clearcoat: 1 }));
+      disp.position.z = 0.0068; screen.add(disp);
+      const isl = flat(rr(0.34, 0.1, 0.05), 0.34, 0.1, new THREE.MeshPhysicalMaterial({ color: 0x000000, roughness: 0.1, clearcoat: 1 })); isl.position.set(0, 1.335, 0.0075); screen.add(isl);
+      const td = new THREE.Group(); [[-0.1, 0x111118], [0.0, 0x1a0a2a], [0.1, 0x111118]].forEach(([x, c]) => { const s = cyl(0.028, 0.03, M.emis(c, 0.4), 16); s.rotation.x = Math.PI / 2; s.position.x = x; td.add(s); }); td.add(at(box(0.36, 0.08, 0.02, M.dark()), 0, 0, -0.015)); td.position.set(0, 1.335, -0.022); screen.add(td);
+      const sflex = flexCable(0.5, 0.22); sflex.position.set(0.35, 0.1, -0.012); screen.add(sflex);
+      screen.position.z = 0.079;
+
+      // לוח אם כפול (שתי שכבות עם מסגרת ביניהן), מגני מתכת ושבב ראשי
+      const board = new THREE.Group();
+      const pcbM = new THREE.MeshStandardMaterial({ map: pcbTex(), color: 0x6f7f74, metalness: 0.35, roughness: 0.45 });
+      [-0.019, 0.019].forEach(z => board.add(at(ext(rr(0.7, 1.1, 0.06), 0.016, pcbM), 0, 0, z)));
+      const inter = rr(0.68, 1.08, 0.05); inter.holes.push(rr(0.6, 1.0, 0.04)); board.add(ext(inter, 0.022, M.gold()));
+      [[-0.1, 0.25, 0.36, 0.38], [0.16, -0.2, 0.24, 0.42], [-0.12, -0.3, 0.3, 0.26]].forEach(([x, y, w, h]) => board.add(at(rbox(w, h, 0.025, 0.01, M.steel()), x, y, 0.038)));
+      const soc = rbox(0.26, 0.26, 0.03, 0.02, new THREE.MeshPhysicalMaterial({ color: 0x1a1b1f, metalness: 0.4, roughness: 0.25, clearcoat: 1 })); soc.position.set(0.16, 0.3, 0.035); board.add(soc);
+      for (let i = 0; i < 22; i++) board.add(at(box(0.02 + Math.random() * 0.03, 0.012, 0.012, Math.random() < 0.5 ? M.gold() : M.dark()), -0.3 + Math.random() * 0.6, -0.5 + Math.random() * 1.0, 0.034));
+      board.add(at(flexCable(0.4, 0.09), 0.3, -0.6, 0.03));
+      board.position.set(-0.27, 0.86, 0.012);
+
+      // סוללה גדולה עם תווית ופסי הדבקה
       const battery = new THREE.Group();
-      const cell = rbox(1.15, 1.45, 0.06, 0.03, new THREE.MeshPhysicalMaterial({ color: 0x1b1d24, metalness: 0.5, roughness: 0.3, clearcoat: 1 })); battery.add(cell);
-      const bl = box(0.6, 0.18, 0.005, M.red()); bl.position.z = 0.033; battery.add(bl);
-      const tab = box(0.25, 0.12, 0.02, M.gold()); tab.position.set(0.35, 0.78, 0.01); battery.add(tab);
-      battery.position.set(0, -0.6, 0.02);
-      const cam = new THREE.Group(); cam.add(rbox(0.55, 0.55, 0.08, 0.1, M.glass()));
-      [[-0.12, 0.12], [0.12, 0.12], [-0.12, -0.12]].forEach(([x, y]) => { const l = cyl(0.1, 0.05, M.black()); l.rotation.x = Math.PI / 2; l.position.set(x, y, 0.05); cam.add(l); const r = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.012, 8, 32), M.alu()); r.position.set(x, y, 0.075); cam.add(r); const lens = new THREE.Mesh(new THREE.SphereGeometry(0.06, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), M.emis(0x2a3cff, 0.25)); lens.rotation.x = Math.PI / 2; lens.position.set(x, y, 0.07); cam.add(lens); });
-      const flash = cyl(0.035, 0.02, M.emis(0xfff2d0, 0.9)); flash.rotation.x = Math.PI / 2; flash.position.set(0.12, -0.12, 0.05); cam.add(flash);
-      cam.position.set(-0.38, 1.12, -0.16);
-      const port = new THREE.Group(); port.add(rbox(0.28, 0.1, 0.08, 0.04, M.gold())); const pf = flexCable(0.3, 0.24); pf.position.set(0, 0.2, 0); port.add(pf); port.position.set(0, -1.52, 0);
+      battery.add(ext(rr(1.18, 1.3, 0.06), 0.052, new THREE.MeshPhysicalMaterial({ color: 0x15161a, metalness: 0.55, roughness: 0.28, clearcoat: 1 }), 0.006));
+      const lab = flat(rr(1.0, 1.1, 0.04), 1.0, 1.1, new THREE.MeshStandardMaterial({ map: battTex(), roughness: 0.6 })); lab.position.z = 0.033; battery.add(lab);
+      [-0.3, 0, 0.3].forEach(x => battery.add(at(box(0.12, 0.25, 0.004, new THREE.MeshStandardMaterial({ color: 0x0c0c0e, roughness: 0.9 })), x, -0.72, 0.03)));
+      battery.add(at(box(0.3, 0.14, 0.02, M.gold()), 0.42, 0.68, 0.02));
+      battery.position.set(0, -0.48, 0.004);
+
+      // מצלמות: בליטת זכוכית עם שלוש עדשות, פלאש וחיישן עומק, ומודולים פנימיים
+      const cam = new THREE.Group();
+      const plate = ext(rr(0.68, 0.68, 0.17), 0.035, new THREE.MeshPhysicalMaterial({ color: 0xb7b2aa, roughness: 0.12, clearcoat: 1 })); plate.position.z = -0.104; cam.add(plate);
+      [[0.14, 0.15], [0.14, -0.15], [-0.14, 0]].forEach(([x, y]) => { const l = lens(0.105); l.position.set(x, y, -0.122); cam.add(l); const mod = rbox(0.23, 0.23, 0.1, 0.02, M.dark()); mod.position.set(x, y, -0.04); cam.add(mod); });
+      const fl = cyl(0.035, 0.012, M.emis(0xfff0d0, 0.25), 20); fl.rotation.x = Math.PI / 2; fl.position.set(-0.17, 0.22, -0.123); cam.add(fl);
+      const lidar = cyl(0.03, 0.012, new THREE.MeshPhysicalMaterial({ color: 0x050507, roughness: 0.05, clearcoat: 1 }), 20); lidar.rotation.x = Math.PI / 2; lidar.position.set(-0.17, -0.22, -0.123); cam.add(lidar);
+      const mic = cyl(0.01, 0.01, M.black(), 10); mic.rotation.x = Math.PI / 2; mic.position.set(-0.06, 0.25, -0.123); cam.add(mic);
+      cam.position.set(0.38, 1.1, 0);
+
+      // שקע USB-C, מנוע רטט ורמקול
+      const port = new THREE.Group(); port.add(ext(rr(0.24, 0.07, 0.034), 0.09, new THREE.MeshStandardMaterial({ color: 0x0d0d10, metalness: 0.6, roughness: 0.3 })));
+      port.children[0].rotation.x = Math.PI / 2; port.add(at(box(0.15, 0.012, 0.06, M.gold()), 0, 0, 0)); port.add(at(flexCable(0.28, 0.3), 0, 0.17, 0.02)); port.position.set(0, -1.5, 0);
       const audio = new THREE.Group();
-      const spk = rbox(0.42, 0.22, 0.07, 0.03, M.grille()); spk.position.set(0.32, 0, 0); audio.add(spk);
-      const tap = rbox(0.38, 0.2, 0.08, 0.03, M.steel()); tap.position.set(-0.34, 0, 0); audio.add(tap);
-      audio.position.set(0, -1.32, 0.02);
-      const sim = new THREE.Group(); sim.add(rbox(0.03, 0.42, 0.11, 0.015, M.alu(0xc9ccd3))); const simCard = box(0.005, 0.3, 0.08, M.gold()); simCard.position.x = 0.012; sim.add(simCard); sim.position.set(0.76, 0.3, 0);
-      const coil = new THREE.Group(); for (let i = 0; i < 6; i++) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.22 + i * 0.045, 0.008, 6, 64), M.copper()); coil.add(t); } const mag = new THREE.Mesh(new THREE.TorusGeometry(0.58, 0.02, 6, 64), M.dark()); coil.add(mag); coil.position.set(0, -0.15, -0.085);
-      const back = rbox(1.5, 3.05, 0.03, 0.2, new THREE.MeshPhysicalMaterial({ color: 0x2a0d10, metalness: 0.4, roughness: 0.22, clearcoat: 1 })); back.position.z = -0.115;
-      const sc = screws([[-0.2, -1.6, 0], [0.2, -1.6, 0]], 0.03, 0.08, '-y');
+      const taptic = rbox(0.48, 0.16, 0.055, 0.02, M.steel()); taptic.position.set(-0.36, 0, 0); audio.add(taptic);
+      const spk = rbox(0.4, 0.18, 0.055, 0.02, M.grille()); spk.position.set(0.34, 0, 0); audio.add(spk);
+      audio.position.set(0, -1.31, 0.005);
+      const sim = new THREE.Group(); sim.add(rbox(0.025, 0.42, 0.1, 0.012, ti)); sim.add(at(box(0.005, 0.3, 0.08, M.gold()), 0.012, 0, 0)); sim.position.set(0.757, 0.15, 0);
+      // טעינה אלחוטית: סליל נחושת וטבעת מגנטים
+      const coil = new THREE.Group();
+      for (let i = 0; i < 7; i++) coil.add(new THREE.Mesh(new THREE.TorusGeometry(0.16 + i * 0.04, 0.007, 6, 64), M.copper()));
+      for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2; const m = box(0.08, 0.045, 0.014, M.dark()); m.position.set(Math.cos(a) * 0.56, Math.sin(a) * 0.56, 0); m.rotation.z = a; coil.add(m); }
+      coil.position.set(0, -0.35, -0.068);
+      const back = ext(rr(1.47, 3.07, 0.235), 0.012, new THREE.MeshPhysicalMaterial({ color: 0xbfbab2, roughness: 0.55, metalness: 0.05, clearcoat: 0.35, clearcoatRoughness: 0.6 })); back.position.z = -0.079;
+      const sc = screws([[-0.14, -1.565, 0], [0.14, -1.565, 0]], 0.022, 0.06, '-y');
+
       add('screws', sc, [0, -1.1, 0], { t: 'ברגים תחתונים', what: 'שני ברגים קטנים ליד שקע הטעינה שמחזיקים את המסך סגור. ברוב הדגמים הם בעלי ראש מיוחד.', issues: 'בורג שהוחלף בבורג ארוך מדי עלול לפגוע בלוח.', fix: 'עובדים עם מברגים מתאימים ומחזירים כל בורג בדיוק למקום שלו.', heat: 0.1 });
-      add('screen', screen, [-1.9, 0.25, 0.9], { t: 'מסך ותצוגה', what: 'שכבת זכוכית, מגע ותצוגה (OLED או LCD) שמחוברות יחד, עם כבל שמתחבר ללוח.', issues: 'סדקים, כתמים שחורים, קווים, מגע שלא מגיב.', fix: 'מחליפים מסך ומוודאים שהמגע, הבהירות והחיישנים עובדים.', heat: 0.35, outer: true });
-      add('board', board, [0, 0.25, 0.85], { t: 'לוח אם', what: 'המוח של הטלפון: מעבד, זיכרון, אחסון ושבבי תקשורת, מתחת למגני מתכת.', issues: 'נזקי מים, קצר אחרי נפילה, מכשיר שלא נדלק.', fix: 'אבחון במיקרוסקופ, ניקוי נזקי מים ושחזור מידע כשאפשר.', heat: 1 });
-      add('battery', battery, [0, 0, 0.42], { t: 'סוללה', what: 'סוללת ליתיום שמאבדת קיבולת עם הזמן והטעינות.', issues: 'מתרוקנת מהר, נכבה באחוזים גבוהים, סוללה נפוחה.', fix: 'מחליפים סוללה ובודקים את מצב הטעינה של המכשיר.', heat: 0.55 });
-      add('camera', cam, [0, 0.25, -0.9], { t: 'מצלמות', what: 'מודולי מצלמה עם עדשות, מייצב וחיישן, מתחת לזכוכית מגן.', issues: 'תמונה מטושטשת, עדשה שבורה, מצלמה שלא נפתחת.', fix: 'החלפת זכוכית עדשה או מודול מצלמה.', heat: 0.3 });
+      add('screen', screen, [-1.9, 0.25, 0.9], { t: 'מסך ותצוגה', what: 'זכוכית, שכבת מגע ותצוגת OLED שמחוברות יחד, עם חיישני הפנים והמצלמה הקדמית בחלק העליון.', issues: 'סדקים, כתמים שחורים, קווים, מגע שלא מגיב.', fix: 'מחליפים מסך ומוודאים שהמגע, הבהירות, זיהוי הפנים והחיישנים עובדים.', heat: 0.35, outer: true });
+      add('board', board, [0, 0.25, 0.95], { t: 'לוח אם', what: 'המוח של הטלפון: לוח כפול בשתי שכבות, עם מעבד, זיכרון, אחסון ושבבי תקשורת מתחת למגני מתכת.', issues: 'נזקי מים, קצר אחרי נפילה, מכשיר שלא נדלק.', fix: 'אבחון במיקרוסקופ, ניקוי נזקי מים ושחזור מידע כשאפשר.', heat: 1 });
+      add('battery', battery, [0, -0.2, 0.65], { t: 'סוללה', what: 'סוללת ליתיום גדולה שמודבקת בפסי הדבקה נשלפים, ומאבדת קיבולת עם הזמן והטעינות.', issues: 'מתרוקנת מהר, נכבה באחוזים גבוהים, סוללה נפוחה.', fix: 'מחליפים סוללה ובודקים את מצב הטעינה של המכשיר.', heat: 0.55 });
+      add('camera', cam, [0.35, 0.35, -1.0], { t: 'מצלמות', what: 'שלוש מצלמות אחוריות עם עדשות, מייצב וחיישן, פלאש וחיישן עומק, מתחת לזכוכית מגן.', issues: 'תמונה מטושטשת, עדשה שבורה, מצלמה שלא נפתחת או רועדת.', fix: 'החלפת זכוכית עדשה או מודול מצלמה.', heat: 0.3 });
       add('audio', audio, [0, -0.45, 0.6], { t: 'רמקול ומנוע רטט', what: 'הרמקול התחתון ומנוע הרטט שנותן את התחושה במגע ובהתראות.', issues: 'קול חלש או צורם, רטט שלא עובד, אחרי מים.', fix: 'ניקוי רשתות, בדיקה והחלפת רמקול או מנוע רטט.', heat: 0.2 });
-      add('port', port, [0, -0.9, 0], { t: 'שקע טעינה ומיקרופון', what: 'השקע שדרכו נטען המכשיר ועובר מידע, ולצידו המיקרופון הראשי.', issues: 'טוען רק בזווית, לא נטען, לא שומעים אותי בשיחה.', fix: 'ניקוי מקצועי או החלפת שקע טעינה.', heat: 0.35 });
+      add('port', port, [0, -0.9, 0], { t: 'שקע טעינה ומיקרופון', what: 'שקע USB-C שדרכו נטען המכשיר ועובר מידע, ולצידו המיקרופון הראשי.', issues: 'טוען רק בזווית, לא נטען, לא שומעים אותי בשיחה.', fix: 'ניקוי מקצועי או החלפת שקע טעינה.', heat: 0.35 });
       add('sim', sim, [0.9, 0, 0], { t: 'מגש SIM', what: 'המגש שמחזיק את כרטיס הסים.', issues: 'אין קליטה, "אין SIM", מגש תקוע.', fix: 'בדיקת המגש והקורא, ניקוי או החלפה.', heat: 0.15 });
-      add('coil', coil, [0, 0, -0.55], { t: 'טעינה אלחוטית', what: 'סליל נחושת ומגנטים שמאפשרים טעינה בלי כבל.', issues: 'לא נטען על משטח אלחוטי אחרי נפילה.', fix: 'בדיקת הסליל והחיבור שלו, החלפה כשצריך.', heat: 0.5 });
-      add('back', back, [1.9, -0.25, -0.9], { t: 'גב המכשיר', what: 'גב זכוכית או מתכת שמגן על החלקים הפנימיים.', issues: 'גב סדוק אחרי נפילה.', fix: 'החלפת גב, ומגנים או כיסויים להגנה.', heat: 0.2, outer: true });
+      add('coil', coil, [0, 0, -0.6], { t: 'טעינה אלחוטית ומגנטים', what: 'סליל נחושת וטבעת מגנטים שמאפשרים טעינה בלי כבל ומחזיקים אביזרים מגנטיים.', issues: 'לא נטען על משטח אלחוטי אחרי נפילה.', fix: 'בדיקת הסליל והחיבור שלו, החלפה כשצריך.', heat: 0.5 });
+      add('back', back, [1.9, -0.25, -0.9], { t: 'גב זכוכית', what: 'גב זכוכית מט שמגן על החלקים הפנימיים.', issues: 'גב סדוק אחרי נפילה.', fix: 'החלפת גב, ומגנים או כיסויים להגנה.', heat: 0.2, outer: true });
       add(null, frame, null, { outer: true, heat: 0.25 });
     },
     symptoms: [
