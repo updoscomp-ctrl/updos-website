@@ -775,17 +775,19 @@ export function createLab(root) {
 
   // ---------- רינדור ----------
   let renderer;
-  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: !MOBILE, alpha: false, powerPreference: 'high-performance' }); }
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: !MOBILE, alpha: false, powerPreference: MOBILE ? 'default' : 'high-performance' }); }
   catch (e) { stage.insertAdjacentHTML('beforeend', '<div class="lab-fail"><p>הדפדפן הזה לא תומך בתלת־ממד. אפשר עדיין לבחור חלק מהרשימה ולקרוא עליו.</p></div>'); throw e; }
-  renderer.setPixelRatio(Math.min(devicePixelRatio, MOBILE ? 1.4 : 1.75));
+  renderer.setPixelRatio(Math.min(devicePixelRatio, MOBILE ? 1.15 : 1.75));
+  // אם הטלפון מפיל את התלת־ממד (חוסר זיכרון), מציגים הודעה עם טעינה מחדש במקום מסך ריק
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (!stage.querySelector('.lab-fail')) { stage.insertAdjacentHTML('beforeend', '<div class="lab-fail"><p>ההדמיה נעצרה בטלפון הזה.</p><button type="button" class="btn sm">לטעון מחדש</button></div>'); stage.querySelector('.lab-fail button').addEventListener('click', () => location.reload()); } });
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = MOBILE ? THREE.BasicShadowMap : THREE.PCFShadowMap;
   const scene = new THREE.Scene(); scene.background = new THREE.Color(BG); scene.fog = new THREE.Fog(BG, 14, 32);
   const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.85;
   const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
   const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(4, 7, 5); key.castShadow = true;
-  key.shadow.mapSize.set(MOBILE ? 1024 : 2048, MOBILE ? 1024 : 2048); Object.assign(key.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 25 }); key.shadow.bias = -0.0004; key.shadow.radius = 6;
+  key.shadow.mapSize.set(MOBILE ? 512 : 2048, MOBILE ? 512 : 2048); Object.assign(key.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 25 }); key.shadow.bias = -0.0004; key.shadow.radius = 6;
   scene.add(key);
   const rim = new THREE.PointLight(RED, 34, 12); rim.position.set(-3, 1.5, -3); scene.add(rim);
   const gl2 = new THREE.PointLight(GOLD, 14, 10); gl2.position.set(3, -1.5, 3); scene.add(gl2);
