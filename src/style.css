@@ -784,3 +784,6 @@ body:has(.call-pick[open]) .avatar-bubble{opacity:0!important;pointer-events:non
 @media (max-width:1240px) and (min-width:821px){.nav-links a{padding:9px 11px;font-size:14px}.brand span{font-size:22px}}
 .brand small{white-space:nowrap}
 @media (max-width:820px){.brand span{font-size:21px;padding-inline-start:10px}.brand small{font-size:10.5px;letter-spacing:.06em}}
+/* סרטון ההלחמה בלוח: נקודת ההלחמה במרכז */
+.hp-media{aspect-ratio:16/8}
+.hp-media video{object-position:50% 69%}
