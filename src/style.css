@@ -645,3 +645,35 @@ html.a11y-contrast .btn{border:2px solid #fff!important}
 .call-menu{inset-inline-start:auto;left:50%;right:auto;transform:translateX(-50%)}
 /* כשתפריט המספרים פתוח, הבועה עם התמונה לא מסתירה אותו */
 body:has(.call-pick[open]) .avatar-bubble{opacity:0!important;pointer-events:none!important}
+
+/* ===== מחשב: פריסה מהודקת ומקצועית (2026-12-06) ===== */
+@media (min-width:1024px){
+.sec{padding:88px 0}
+.sec-head{margin-bottom:36px}
+.sec-head h2{font-size:clamp(32px,3vw,44px)}
+.sec-head p:not(.eyebrow){font-size:17px;margin-top:10px}
+#faq .narrow{width:var(--wrap)}
+.faq{grid-template-columns:1fr 1fr;align-items:start;gap:12px 18px}
+.faq summary{padding:18px 22px;font-size:17px}
+.card{min-height:340px}.cards{gap:18px}
+.card h3{font-size:22px}.card-body{padding:22px}
+.lab-stage{min-height:460px}
+.why{grid-template-columns:.9fr 1.1fr;gap:48px}
+.why-media{aspect-ratio:1/1;max-height:520px}
+.why-list{gap:10px}.why-list li{padding:14px 20px}
+.reel{flex-basis:220px}
+.liran-points{margin:18px 0 24px;gap:10px}
+.social-grid{gap:16px}
+.soc{min-height:auto;flex-direction:row;align-items:center;padding:20px 22px;gap:16px}
+.soc-ico{width:58px;height:58px;margin:0;flex:none;border-radius:18px}.soc-ico svg{width:32px;height:32px}
+.soc-txt{flex:1;min-width:0}.soc-txt b{font-size:24px}.soc-go{display:none}
+.steps span{width:56px;height:56px;margin-bottom:12px}
+.process-line{top:28px}
+#why + #process,#lab3d + .stats + #why{padding-top:40px}
+.contact{grid-template-columns:1.05fr 1fr;gap:36px}
+.hours{grid-template-columns:1fr 1fr;gap:4px 10px}
+.map-box .map{height:260px}
+.glass{padding:24px}
+.review-box{padding:36px 44px;gap:44px}
+#areas .sec-head{margin-bottom:24px}
+}
