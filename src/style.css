@@ -669,7 +669,9 @@ body:has(.call-pick[open]) .avatar-bubble{opacity:0!important;pointer-events:non
 .soc-txt{flex:1;min-width:0}.soc-txt b{font-size:24px}.soc-go{display:none}
 .steps span{width:56px;height:56px;margin-bottom:12px}
 .process-line{top:28px}
-#why + #process,#lab3d + .stats + #why{padding-top:40px}
+#why + #process,#lab3d + #inside,#faq + #areas{padding-top:40px}
+#areas{padding-bottom:40px}#areas + #contact{padding-top:40px}
+.stats-in{padding:40px 0}
 .contact{grid-template-columns:1.05fr 1fr;gap:36px}
 .hours{grid-template-columns:1fr 1fr;gap:4px 10px}
 .map-box .map{height:260px}
@@ -677,3 +679,9 @@ body:has(.call-pick[open]) .avatar-bubble{opacity:0!important;pointer-events:non
 .review-box{padding:36px 44px;gap:44px}
 #areas .sec-head{margin-bottom:24px}
 }
+/* סרטונים + רשתות בחלק אחד */
+.soc-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:40px 0 18px;padding-top:28px;border-top:1px solid var(--line)}
+.soc-head b{font:400 26px var(--h)}
+.soc-head span{color:var(--mute)}
+#reels .social-grid{scroll-margin-top:110px}
+@media (max-width:820px){.soc-head{margin:30px 0 14px;padding-top:22px}.soc-head b{font-size:22px}}
