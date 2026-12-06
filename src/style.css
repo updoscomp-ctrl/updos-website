@@ -600,3 +600,6 @@ html.a11y-contrast .btn{border:2px solid #fff!important}
 .in-scan{animation-name:inScan2}
 @keyframes inScan2{0%{top:0;opacity:0}8%{opacity:1}92%{opacity:1}100%{top:100%;opacity:0}}
 @media (max-width:900px){.in-grid{grid-template-columns:1fr;align-items:stretch}.in-screen{max-width:440px;margin-inline:auto}}
+
+/* פתיח: הפינות לא תופסות שורה ברשת, כדי שהלוגו יישב בדיוק במרכז */
+.ix-corners{position:absolute;inset:0;pointer-events:none}
