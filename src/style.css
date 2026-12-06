@@ -1159,3 +1159,9 @@ html.lock .brand .bn b.wm span,html.lock .brand .bn small,html.lock .brand .bn s
 @media (max-width:560px){.map-go{gap:8px;padding:12px}.map-go .btn{padding-inline:10px;font-size:15px}}
 .map-go .btn svg{width:20px;height:20px;fill:currentColor;flex:none}
 .map-go{grid-template-columns:repeat(2,minmax(0,1fr))}.map-go .btn{white-space:nowrap}@media (max-width:420px){.map-go .btn{font-size:13.5px;padding-inline:8px;gap:6px}.map-go .btn svg{width:17px;height:17px}}
+/* כרטיסי "במה נוכל לעזור": אפקט ריחוף אחד בלבד, על הכרטיס כולו (בלי זום/זוהר נפרד על התמונה) */
+.hp-tile:hover .hp-ico img,.hp-tile:focus-visible .hp-ico img{transform:none;filter:saturate(1.05)}
+.hp-tile:hover .hp-ico,.hp-tile:focus-visible .hp-ico{box-shadow:0 0 0 1px rgba(255,255,255,.14),0 8px 20px -8px rgba(0,0,0,.8)}
+.hp-tile{transition:transform .3s cubic-bezier(.2,.8,.2,1),border-color .3s,background .3s,box-shadow .3s}
+.hp-tile:hover,.hp-tile:focus-visible{transform:translateY(-3px);border-color:rgba(255,60,70,.6);background:rgba(255,40,50,.08);box-shadow:0 12px 26px -14px rgba(255,40,50,.55)}
+@media (hover:none){.hp-tile:hover{transform:none;border-color:var(--line);background:rgba(255,255,255,.03);box-shadow:none}.hp-tile:active{transform:scale(.97);border-color:rgba(255,60,70,.6);background:rgba(255,40,50,.08)}}
