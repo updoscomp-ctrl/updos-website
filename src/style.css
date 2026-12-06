@@ -440,3 +440,37 @@ main,.foot{position:relative;z-index:2}
 @media (prefers-reduced-motion:reduce){.snd.on .snd-eq i{animation:none;height:10px}}
 .nav-links a{white-space:nowrap}
 @media (max-width:1240px) and (min-width:821px){.snd-label{display:none}.snd{padding:0 12px}.nav-links{gap:18px}.nav{gap:18px}}
+
+/* ===== מסך כניסה ===== */
+.intro-gate{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;z-index:3;background:radial-gradient(ellipse at 50% 45%,rgba(255,31,45,.14),transparent 55%),#050507;transition:opacity .6s,visibility .6s}
+#intro.go .intro-gate{opacity:0;visibility:hidden;pointer-events:none}
+#intro:not(.go) #skip{display:none}
+.gate-btn{position:relative;width:132px;height:132px;border-radius:50%;border:2px solid rgba(255,60,70,.85);background:radial-gradient(circle,rgba(255,31,45,.22),rgba(10,10,12,.9) 70%);cursor:pointer;display:grid;place-items:center;box-shadow:0 0 40px rgba(255,31,45,.45),inset 0 0 30px rgba(255,31,45,.25);transition:transform .3s,box-shadow .3s;margin-bottom:14px}
+.gate-btn:hover{transform:scale(1.06);box-shadow:0 0 70px rgba(255,31,45,.7),inset 0 0 40px rgba(255,31,45,.35)}
+.gate-btn svg{width:58px;height:58px;fill:none;stroke:#ff2b38;stroke-width:4.5;stroke-linecap:round;filter:drop-shadow(0 0 8px rgba(255,40,50,.9))}
+.gate-ring{position:absolute;inset:-14px;border-radius:50%;border:1px solid rgba(255,60,70,.5);animation:gate 2.2s ease-out infinite}
+@keyframes gate{0%{transform:scale(.85);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+.gate-title{font:400 30px var(--h);color:#fff;letter-spacing:.02em}
+.gate-sub{color:var(--mute);font-size:15px;text-align:center;padding:0 24px}
+.gate-mute{margin-top:16px;background:none;border:1px solid rgba(255,255,255,.18);color:#cfd0d6;font:500 14px var(--b);padding:9px 20px;border-radius:99px;cursor:pointer}
+.gate-mute:hover{border-color:rgba(255,255,255,.4);color:#fff}
+/* כפתור הסאונד: אייקון רמקול ברור */
+.snd-ico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.snd-ico .spk{fill:currentColor;stroke:none}
+.snd .snd-ico .wv{display:none}.snd.on .snd-ico .wv{display:block}.snd.on .snd-ico .x{display:none}
+.snd .snd-eq{display:none}.snd.on .snd-eq{display:flex}
+@media (max-width:1240px) and (min-width:821px){.snd-label{display:inline}.snd .snd-eq{display:none!important}}
+@media (max-width:820px){.snd-label{display:inline;font-size:12px}.snd .snd-eq{display:none!important}.snd{gap:6px}}
+
+/* ===== מפה וניווט ===== */
+.map-box{position:relative;margin-top:20px;border-radius:26px;overflow:hidden;border:1px solid var(--line)}
+.map-box .map{margin:0;height:340px;border-radius:0;display:block}
+.map-pin{position:absolute;top:16px;right:16px;display:grid;padding:10px 16px;border-radius:14px;background:rgba(10,10,12,.85);border:1px solid rgba(255,40,50,.45);backdrop-filter:blur(8px);font-size:14px;color:var(--mute)}
+.map-pin b{color:#fff;font:400 18px var(--h)}
+.map-go{position:absolute;inset-inline:0;bottom:0;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;padding:40px 16px 16px;background:linear-gradient(180deg,transparent,rgba(8,8,10,.92) 55%)}
+.btn-waze{background:linear-gradient(135deg,#3dd6ff,#14a8e0);color:#05202b;box-shadow:0 10px 36px -10px rgba(51,204,255,.7)}
+.btn-waze:hover{box-shadow:0 14px 46px -8px rgba(51,204,255,.95)}
+.btn-waze svg{width:22px;height:22px;fill:currentColor}
+.nav-links .menu-cta .btn-waze{grid-column:1/-1;justify-content:center}
+.svc-page .map-box{margin-top:18px}
+@media (max-width:560px){.map-box .map{height:300px}.map-go .btn{flex:1 1 100%;justify-content:center}}

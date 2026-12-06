@@ -71,6 +71,52 @@ export const sfx = {
   card: () => { noise({ t: 0.22, v: 0.05, f: 3000, f2: 9000, q: 3 }); tone({ f: 1568, type: 'sine', t: 0.18, v: 0.04, echo: 0.6 }); },
   whoosh: () => noise({ t: 0.45, v: 0.14, f: 300, f2: 4000 }),
 };
+// מכה עמוקה (סאב) עם רעש מסונן
+function impact(when, v = 0.5, f = 70) {
+  if (!on()) return;
+  const n = ctx.currentTime + when;
+  const o = ctx.createOscillator(); o.type = 'sine';
+  o.frequency.setValueAtTime(f * 1.8, n); o.frequency.exponentialRampToValueAtTime(f * 0.5, n + 0.9);
+  const g = ctx.createGain(); g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(v, n + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, n + 1.2);
+  o.connect(g).connect(sfxBus); o.start(n); o.stop(n + 1.3);
+  noise({ t: 0.5, v: v * 0.35, f: 2500, f2: 200, type: 'lowpass', q: 0.7, when });
+}
+
+// פסקול לאנימציית הלוגו (הזמנים תואמים ל-intro.js, בשניות מתחילת הפתיח)
+export function introSfx() {
+  if (!on()) return;
+  // פתיחה: מכה עמוקה וריסר שעולה עד הנחיתה של האותיות
+  impact(0.05, 0.45, 60);
+  noise({ t: 2.0, v: 0.12, f: 200, f2: 7000, q: 2.5, when: 0.15 });
+  tone({ f: 110, f2: 440, type: 'sawtooth', t: 2.0, v: 0.035, bp: 900, q: 3, when: 0.15 });
+  // גלגלי האותיות: תקתוק שמאט ונוחת בקליק מתכתי לכל אות
+  for (let i = 0; i < 5; i++) {
+    const start = 0.3 + i * 0.08, land = 2.0 + i * 0.22;
+    let t = start, gap = 0.035;
+    while (t < land - 0.06) { tone({ f: 3200 + i * 180, type: 'square', t: 0.012, v: 0.022, bp: 4200, q: 6, when: t }); t += gap; gap *= 1.11; }
+    tone({ f: 1900 - i * 90, f2: 900, type: 'triangle', t: 0.09, v: 0.16, when: land });
+    noise({ t: 0.06, v: 0.06, f: 6000, f2: 3000, q: 4, when: land });
+  }
+  // כפתור ההדלקה נדלק: זמזום חשמלי, טון עולה ומכה
+  noise({ t: 0.25, v: 0.12, f: 1500, f2: 9000, q: 8, when: 2.18 });
+  tone({ f: 180, f2: 1400, type: 'sawtooth', t: 0.4, v: 0.06, bp: 1600, q: 5, when: 2.2 });
+  tone({ f: 60, type: 'square', t: 0.5, v: 0.05, bp: 120, q: 2, when: 2.2 });
+  impact(2.22, 0.55, 55);
+  // מתאר הטלפון נמתח: נצנוץ גבוה
+  tone({ f: 2093, f2: 4186, type: 'sine', t: 1.2, v: 0.035, echo: 0.5, when: 2.15 });
+  // שורת הכיתוב: ווש
+  noise({ t: 0.7, v: 0.1, f: 400, f2: 6000, q: 1.5, when: 2.9 });
+  // ברק הזהב: אקורד זכוכית
+  [1319, 1760, 2349, 3136].forEach((f, i) => tone({ f, type: 'sine', t: 1.4, v: 0.05, a: 0.02, echo: 0.8, when: 3.5 + i * 0.09 }));
+  noise({ t: 1.1, v: 0.05, f: 5000, f2: 12000, q: 6, when: 3.5 });
+  // יציאה לאתר
+  noise({ t: 0.9, v: 0.12, f: 5000, f2: 300, q: 1, when: 4.7 });
+  tone({ f: 220, f2: 55, type: 'sine', t: 0.9, v: 0.12, when: 4.75 });
+}
+export async function enable() { pref = 'on'; localStorage.setItem(KEY, 'on'); await unlock(false); }
+export function silence() { pref = 'off'; localStorage.setItem(KEY, 'off'); stopMusic(); render(); }
+export function startMusicLater(ms) { setTimeout(() => { if (on()) startMusic(); }, ms); }
+
 let lastSlide = 0;
 export function slide(v) { // מקרב/מרחיק את החלקים במעבדה: צליל שעולה עם הערך
   const n = performance.now(); if (n - lastSlide < 45) return; lastSlide = n;
@@ -147,14 +193,15 @@ function render() {
   const live = pref !== 'off' && started;
   btn.classList.toggle('on', live);
   btn.setAttribute('aria-pressed', String(live));
-  btn.setAttribute('aria-label', live ? 'כיבוי סאונד ומוזיקה' : 'הפעלת סאונד ומוזיקה');
-  btn.querySelector('.snd-label').textContent = live ? 'סאונד פועל' : 'הפעלת סאונד';
+  btn.setAttribute('aria-label', live ? 'השתקת הסאונד והמוזיקה' : 'הפעלת סאונד ומוזיקה');
+  btn.title = live ? 'לחצו להשתקה' : 'לחצו להפעלת סאונד';
+  btn.querySelector('.snd-label').textContent = live ? 'השתקה' : 'הפעלת קול';
 }
-async function unlock() {
+async function unlock(music = true) {
   if (!init()) return;
   if (ctx.state !== 'running') { try { await ctx.resume(); } catch (e) { return; } }
   started = true;
-  if (pref !== 'off') { startMusic(); }
+  if (pref !== 'off' && music) { startMusic(); }
   render();
 }
 export function toggle() {
@@ -174,6 +221,7 @@ export function initSound() {
   // מגע ראשון בדף מדליק את הסאונד (אם המבקר לא כיבה אותו בעבר)
   const first = e => {
     if (btn && btn.contains(e.target)) return;
+    if (document.getElementById('intro')) return; // מסך הכניסה מטפל בסאונד בעצמו
     if (pref !== 'off') unlock();
     ['pointerdown', 'keydown', 'touchend'].forEach(t => removeEventListener(t, first, true));
   };

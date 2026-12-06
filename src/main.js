@@ -3,7 +3,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { createScene } from './scene.js';
 import { playIntro } from './intro.js';
 import { createLab } from './lab3d.js';
-import { initSound } from './sound.js';
+import { initSound, enable, silence, introSfx, startMusicLater } from './sound.js';
 gsap.registerPlugin(ScrollTrigger);
 try { initSound(); } catch (e) {}
 gsap.ticker.lagSmoothing(0); // במכשיר איטי האנימציה קופצת לזמן הנכון ולא נתקעת
@@ -26,10 +26,19 @@ if (intro && !reduce && !sessionStorage.getItem('updosIntro')) {
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   if (!location.hash) scrollTo(0, 0);
   document.documentElement.classList.add('lock');
-  let tl = null;
-  try { tl = playIntro($('.intro-stage', intro), closeIntro); } catch (e) { closeIntro(); }
+  let tl = null, began = false;
+  try { tl = playIntro($('.intro-stage', intro), closeIntro, { paused: true }); } catch (e) { closeIntro(); }
+  // מסך כניסה: הלחיצה מאפשרת לדפדפן להשמיע קול, ואז הלוגו מתגלגל עם האפקטים
+  const go = async withSound => {
+    if (began) return; began = true;
+    intro.classList.add('go');
+    if (withSound) { try { await enable(); introSfx(); startMusicLater(5300); } catch (e) {} } else silence();
+    if (tl) tl.play(0); else closeIntro();
+    setTimeout(() => closeIntro(), 8000);
+  };
+  $('#enter-snd').addEventListener('click', () => go(true));
+  $('#enter-mute').addEventListener('click', () => go(false));
   $('#skip').addEventListener('click', () => { tl?.kill(); closeIntro(); });
-  setTimeout(() => { if (!tl?.paused()) closeIntro(); }, 8000);
 } else { intro?.remove(); heroIn(); }
 
 /* ---------- תלת־ממד ---------- */

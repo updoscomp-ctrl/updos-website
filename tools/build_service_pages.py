@@ -43,9 +43,9 @@ NAV = """<header class="nav solid">
   <a class="brand" href="../index.html" aria-label="אפדוס מחשבים וסלולר – לדף הבית"><img src="../assets/img/logo.svg" alt="לוגו אפדוס מחשבים וסלולר" width="54" height="48"><span>אפדוס<small>מחשבים וסלולר</small></span></a>
   <nav class="nav-links" aria-label="ניווט ראשי">
     <a href="../index.html#services">שירותים</a><a href="../index.html#lab3d">תלת־ממד</a><a href="../index.html#reels">סרטונים</a><a href="../index.html#areas">אזורי שירות</a><a href="../index.html#faq">שאלות</a><a href="#contact">צור קשר</a>
-    <div class="menu-cta"><a class="btn btn-wa" href="https://wa.me/972504228878" target="_blank" rel="noopener">וואטסאפ</a><a class="btn btn-ghost" href="tel:+97249971888">חנות 04-9971888</a></div>
+    <div class="menu-cta"><a class="btn btn-wa" href="https://wa.me/972504228878" target="_blank" rel="noopener">וואטסאפ</a><a class="btn btn-ghost" href="tel:+97249971888">חנות 04-9971888</a><a class="btn btn-waze" href="https://waze.com/ul?ll=33.0147509,35.2821421&navigate=yes" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C7 3 3.6 6.4 3.6 10.6c0 1.6.5 3 1.3 4.1-.3 1.2-1 2-2 2.4.9.6 2.4.8 3.7.3A9.4 9.4 0 0 0 12 19c5 0 8.4-3.5 8.4-8.4S17 3 12 3zm-3 9.2a1.1 1.1 0 1 1 0-2.2 1.1 1.1 0 0 1 0 2.2zm6 0a1.1 1.1 0 1 1 0-2.2 1.1 1.1 0 0 1 0 2.2zm-3 3.6c-1.6 0-2.9-.9-3.3-2.1h1.3c.4.6 1.1 1 2 1s1.6-.4 2-1h1.3c-.4 1.2-1.7 2.1-3.3 2.1z"/></svg>ניווט בווייז</a></div>
   </nav>
-  <button id="snd" class="snd" type="button" aria-pressed="false" aria-label="הפעלת סאונד ומוזיקה"><span class="snd-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="snd-label">הפעלת סאונד</span></button>
+  <button id="snd" class="snd" type="button" aria-pressed="false" aria-label="הפעלת סאונד ומוזיקה"><svg class="snd-ico" viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z"/><path class="wv" d="M15.2 9.2a4 4 0 0 1 0 5.6M17.8 6.6a7.6 7.6 0 0 1 0 10.8"/><path class="x" d="M16 9.5l5 5m0-5l-5 5"/></svg><span class="snd-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="snd-label">הפעלת קול</span></button>
   <a class="btn btn-wa sm" href="https://wa.me/972504228878" target="_blank" rel="noopener">וואטסאפ</a>
   <button id="menu-btn" type="button" aria-label="פתיחת תפריט" aria-expanded="false"><i></i><i></i></button>
 </header>"""
@@ -190,8 +190,15 @@ def build(p):
       <a class="btn btn-wa" href="{wa}" target="_blank" rel="noopener">שלחו הודעה בוואטסאפ</a>
       <a class="btn btn-ghost" href="tel:+97249971888">טלפון בחנות 04-9971888</a>
       <a class="btn btn-ghost" href="tel:+972504228878">נייד 050-422-8878</a>
-      <a class="btn btn-red sm" href="https://www.google.com/maps?cid=3831168483009161411" target="_blank" rel="noopener">ניווט בגוגל מפות</a>
+      <a class="btn btn-waze" href="https://waze.com/ul?ll=33.0147509,35.2821421&navigate=yes" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C7 3 3.6 6.4 3.6 10.6c0 1.6.5 3 1.3 4.1-.3 1.2-1 2-2 2.4.9.6 2.4.8 3.7.3A9.4 9.4 0 0 0 12 19c5 0 8.4-3.5 8.4-8.4S17 3 12 3zm-3 9.2a1.1 1.1 0 1 1 0-2.2 1.1 1.1 0 0 1 0 2.2zm6 0a1.1 1.1 0 1 1 0-2.2 1.1 1.1 0 0 1 0 2.2zm-3 3.6c-1.6 0-2.9-.9-3.3-2.1h1.3c.4.6 1.1 1 2 1s1.6-.4 2-1h1.3c-.4 1.2-1.7 2.1-3.3 2.1z"/></svg>נווטו עם Waze</a>
     </div>
+  </div>
+  <div class="wrap">
+      <div class="map-box">
+        <iframe class="map" src="https://maps.google.com/maps?q=33.0147509,35.2821421&z=16&hl=iw&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="מפה – אפדוס מחשבים וסלולר, הרב קוק 22 מעלות"></iframe>
+        <div class="map-pin"><b>אפדוס</b><span>הרב קוק 22, מעלות</span></div>
+        <div class="map-go"><a class="btn btn-waze" href="https://waze.com/ul?ll=33.0147509,35.2821421&navigate=yes" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C7 3 3.6 6.4 3.6 10.6c0 1.6.5 3 1.3 4.1-.3 1.2-1 2-2 2.4.9.6 2.4.8 3.7.3A9.4 9.4 0 0 0 12 19c5 0 8.4-3.5 8.4-8.4S17 3 12 3zm-3 9.2a1.1 1.1 0 1 1 0-2.2 1.1 1.1 0 0 1 0 2.2zm6 0a1.1 1.1 0 1 1 0-2.2 1.1 1.1 0 0 1 0 2.2zm-3 3.6c-1.6 0-2.9-.9-3.3-2.1h1.3c.4.6 1.1 1 2 1s1.6-.4 2-1h1.3c-.4 1.2-1.7 2.1-3.3 2.1z"/></svg>נווטו עם Waze</a><a class="btn btn-ghost" href="https://www.google.com/maps/dir/?api=1&destination=33.0147509,35.2821421" target="_blank" rel="noopener">Google Maps</a></div>
+      </div>
   </div>
 </section>
 </main>
