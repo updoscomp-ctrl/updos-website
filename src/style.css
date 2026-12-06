@@ -1165,3 +1165,28 @@ html.lock .brand .bn b.wm span,html.lock .brand .bn small,html.lock .brand .bn s
 .hp-tile{transition:transform .3s cubic-bezier(.2,.8,.2,1),border-color .3s,background .3s,box-shadow .3s}
 .hp-tile:hover,.hp-tile:focus-visible{transform:translateY(-3px);border-color:rgba(255,60,70,.6);background:rgba(255,40,50,.08);box-shadow:0 12px 26px -14px rgba(255,40,50,.55)}
 @media (hover:none){.hp-tile:hover{transform:none;border-color:var(--line);background:rgba(255,255,255,.03);box-shadow:none}.hp-tile:active{transform:scale(.97);border-color:rgba(255,60,70,.6);background:rgba(255,40,50,.08)}}
+
+/* ===== צור קשר: כותרת מעל, טופס וכרטיס הפרטים באותו גובה זה לצד זה, מפה ברוחב מלא מתחת ===== */
+#contact .contact{grid-template-columns:1fr 1fr;grid-template-areas:"head head" "form info" "map map";gap:28px 32px;align-items:stretch}
+#contact .contact>div,#contact .contact-side{display:contents}
+#contact .contact .sec-head{grid-area:head;margin-bottom:0}
+#contact #wa-form{grid-area:form;display:flex;flex-direction:column;gap:16px;margin:0}
+#contact #wa-form label:last-of-type{flex:1;display:flex;flex-direction:column}
+#contact #wa-form textarea{flex:1;min-height:110px}
+#contact .info{grid-area:info;margin:0;display:flex;flex-direction:column}
+#contact .map-box{grid-area:map;margin:0}
+#contact .map-box .map{height:360px}
+/* פרטי הקשר במרכז העמודה */
+#contact .info .open-now{align-self:center}
+#contact .info>p{text-align:center}
+#contact .info>p small{display:block;margin-top:2px}
+#contact .info .hours{margin-top:auto}
+@media (max-width:820px){
+  #contact .contact{grid-template-columns:1fr;grid-template-areas:"head" "form" "info" "map";gap:20px}
+  #contact .map-box .map{height:300px}
+}
+/* כותרות "אזורי שירות" ו"צור קשר" במרכז */
+#areas .sec-head,#contact .sec-head{text-align:center;margin-inline:auto;max-width:780px}
+#areas .sec-head p:not(.eyebrow),#contact .sec-head p:not(.eyebrow){margin-inline:auto;max-width:640px}
+@media (max-width:820px){#areas .sec-head h2,#contact .sec-head h2{text-wrap:balance}#areas .sec-head p:not(.eyebrow),#contact .sec-head p:not(.eyebrow){font-size:16px}}
+#areas .sec-head p:not(.eyebrow),#contact .sec-head p:not(.eyebrow){max-width:720px;text-wrap:balance}
