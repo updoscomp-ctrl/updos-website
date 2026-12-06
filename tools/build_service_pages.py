@@ -17,13 +17,14 @@ MEDIA = {
     'iphone-repair': 'lab-macro-screen-off', 'phone-screen-replacement': 'lab-new-screen',
     'phone-battery-replacement': 'lab-macro-battery', 'samsung-repair': 'lab-over-shoulder',
     'laptop-repair': 'lab-macro-ssd', 'gaming-pc-build': 'lab-gaming-pc',
-    'data-recovery': 'lab-data', 'console-repair': 'lab-console',
+    'data-recovery': 'lab-data', 'console-repair': 'lab-console', 'web-development': 'web-dev',
 }
 SHORT = {
     'iphone-repair': 'תיקון אייפון', 'phone-screen-replacement': 'החלפת מסך לטלפון',
     'phone-battery-replacement': 'החלפת סוללה לטלפון', 'samsung-repair': 'תיקון סמסונג',
     'laptop-repair': 'תיקון מחשבים ניידים', 'gaming-pc-build': 'בניית מחשב גיימינג',
     'data-recovery': 'שחזור מידע', 'console-repair': 'תיקון קונסולות',
+    'web-development': 'עיצוב אתרים ואפליקציות',
 }
 by_slug = {p['slug']: p for p in pages}
 
@@ -152,7 +153,7 @@ def build(p):
     <p class="svc-text">{e(p['intro'][1])}</p>
   </div>
   <div class="wrap">
-    <div class="sec-head"><p class="eyebrow">מתי להגיע אלינו</p><h2>סימנים שהגיע הזמן לבדיקה</h2></div>
+    <div class="sec-head"><p class="eyebrow">{e(p.get("sym_eyebrow", "מתי להגיע אלינו"))}</p><h2>{e(p.get("sym_h2", "סימנים שהגיע הזמן לבדיקה"))}</h2></div>
     <ul class="svc-symptoms">{''.join(f'<li class="glass">{e(s)}</li>' for s in p['symptoms'])}</ul>
   </div>
 </section>
@@ -166,7 +167,7 @@ def build(p):
 
 <section class="sec svc-sec">
   <div class="wrap">
-    <div class="sec-head"><p class="eyebrow">למה אפדוס</p><h2>מעבדה מקומית שאפשר לסמוך עליה</h2></div>
+    <div class="sec-head"><p class="eyebrow">למה אפדוס</p><h2>{e(p.get("why_h2", "מעבדה מקומית שאפשר לסמוך עליה"))}</h2></div>
     <ul class="svc-why">{''.join(f'<li>{e(s)}</li>' for s in p['why'])}</ul>
   </div>
 </section>
