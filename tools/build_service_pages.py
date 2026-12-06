@@ -128,7 +128,7 @@ def build(p):
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="../assets/img/favicon.png">
-<link rel="preload" href="../assets/fonts/SecularOne-Regular.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="preload" href="../assets/fonts/SecularOne-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../assets/style.css">
 {ld(service)}
 {ld(faq)}

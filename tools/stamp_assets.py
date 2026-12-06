@@ -19,7 +19,7 @@ print('stamped', h)
 # ---------- גרסה גם לתמונות, לסרטונים ולשמע ----------
 # כך דפדפן שזכר פעם כתובת ישנה (למשל הפניה לדומיין שעוד לא עבד) טוען תמיד את הקובץ העדכני
 import os
-MEDIA = re.compile(r'(?<![\w/])((?:\.\./)?assets/(?:img|video|audio)/[\w.-]+\.(?:jpe?g|png|webp|svg|gif|mp4|webm|mp3))(\?v=\w+)?')
+MEDIA = re.compile(r'(?<![\w/])((?:\.\./)?assets/(?:img|video|audio)/(?:[\w-]+/)?[\w.-]+\.(?:jpe?g|png|webp|svg|gif|mp4|webm|mp3))(\?v=\w+)?')
 _mh = {}
 def _mv(m):
     path = m.group(1).replace('../', '')
