@@ -18,6 +18,7 @@ MEDIA = {
     'phone-battery-replacement': 'lab-macro-battery', 'samsung-repair': 'lab-over-shoulder',
     'laptop-repair': 'lab-macro-ssd', 'gaming-pc-build': 'lab-gaming-pc',
     'data-recovery': 'lab-data', 'console-repair': 'lab-console', 'web-development': 'web-dev', 'tablet-repair': 'lab-tablet', 'business-marketing-videos': 'lab-marketing',
+    'lines-and-store': 'lab-shop', 'remote-support': 'lab-remote',
 }
 SHORT = {
     'iphone-repair': 'תיקון אייפון', 'phone-screen-replacement': 'החלפת מסך לטלפון',
@@ -26,6 +27,7 @@ SHORT = {
     'data-recovery': 'שחזור מידע', 'console-repair': 'תיקון קונסולות',
     'tablet-repair': 'תיקון אייפד וטאבלטים', 'web-development': 'עיצוב אתרים ואפליקציות',
     'business-marketing-videos': 'שיווק וסרטונים לעסקים',
+    'lines-and-store': 'קווים, מכשירים ואביזרים', 'remote-support': 'תמיכה מרחוק וביקורי בית',
 }
 by_slug = {p['slug']: p for p in pages}
 
