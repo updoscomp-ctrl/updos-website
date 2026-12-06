@@ -79,7 +79,7 @@ function startHero3D(createScene) {
     onLeaveBack: () => { canvas.style.opacity = 1; gl.setRunning(true); }
   });
 }
-if (canvas) import('./scene.js').then(m => startHero3D(m.createScene)).catch(() => { canvas.remove(); document.documentElement.classList.add('no-gl'); });
+// הטלפון התלת־ממדי בראש הדף הוסר לבקשת לירן (2026-12-06); במקומו לוח שירותים.
 
 /* ---------- אנימציות כניסה ---------- */
 if (!reduce) {
