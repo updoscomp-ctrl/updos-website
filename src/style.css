@@ -1131,3 +1131,17 @@ html.lock .brand .bn b.wm span,html.lock .brand .bn small,html.lock .brand .bn s
   .nav-links a:hover,.nav-links a:focus-visible{color:#fff;background:linear-gradient(180deg,rgba(255,45,58,.34),rgba(190,14,26,.26));box-shadow:inset 0 0 0 1px rgba(255,80,90,.6),0 0 18px -2px rgba(255,40,50,.55);text-shadow:0 0 10px rgba(255,90,100,.45)}
   .nav-links a::after{height:2px;background:#ff3b46;box-shadow:0 0 10px #ff2a36,0 0 2px #fff}
 }
+
+/* ===== כרטיסי "במה נוכל לעזור" בפתיחה: תמונה אמיתית מהמעבדה לכל שירות, עם סמל אדום קטן בפינה ===== */
+.hp-ico{position:relative;width:64px;height:64px;border-radius:16px;padding:0;background:#0d0d10;overflow:visible;box-shadow:0 0 0 1px rgba(255,255,255,.14),0 8px 20px -8px rgba(0,0,0,.8)}
+.hp-ico img{width:100%;height:100%;object-fit:cover;border-radius:16px;display:block;filter:saturate(1.05);transition:transform .45s cubic-bezier(.2,.8,.2,1),filter .3s}
+.hp-ico::after{content:"";position:absolute;inset:0;border-radius:16px;background:linear-gradient(180deg,transparent 45%,rgba(10,10,12,.45));pointer-events:none}
+.hp-badge{position:absolute;bottom:-6px;inset-inline-start:-6px;z-index:2;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#ff3b46,#c3121d);color:#fff;box-shadow:0 0 0 2px #15151a,0 0 12px rgba(255,40,50,.55)}
+.hp-ico .hp-badge svg{width:13px;height:13px;stroke-width:2}
+.hp-tile:hover .hp-ico img,.hp-tile:focus-visible .hp-ico img{transform:scale(1.08);filter:saturate(1.2) brightness(1.08)}
+.hp-tile:hover .hp-ico{box-shadow:0 0 0 1px rgba(255,60,70,.7),0 0 18px -4px rgba(255,40,50,.6)}
+.hp-ico img{border-radius:16px}
+.hp-tile:hover .hp-ico{overflow:visible}
+.hp-ico{isolation:isolate}
+.hp-ico img{clip-path:inset(0 round 16px)}
+@media (max-width:520px){.hp-ico{width:56px;height:56px;border-radius:14px}.hp-ico img,.hp-ico::after{border-radius:14px}.hp-ico img{clip-path:inset(0 round 14px)}.hp-badge{width:20px;height:20px;bottom:-5px;inset-inline-start:-5px}.hp-ico .hp-badge svg{width:11px;height:11px}}
