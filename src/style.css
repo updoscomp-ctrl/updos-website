@@ -938,3 +938,41 @@ html.a11y-contrast .sec{background:#000}
 @media (max-width:820px){.cards > #web{grid-template-columns:minmax(0,1fr)}.cards > #web .card-body{width:100%;min-width:0}.cards > #web h3{font-size:24px}}
 /* שורה שלישית: טאבלטים בעמודה אחת, אתרים ואפליקציות על פני שתיים */
 @media (min-width:1001px){.cards > #web{grid-column:span 2}}
+/* תשעה שירותים: שלוש שורות שוות, כרטיס האתרים חוזר לפריסה הרגילה */
+.cards > #web{display:flex;grid-column:auto;padding:0;min-height:340px;background:#15151a;gap:0}
+.cards > #web::before{display:block}
+.cards > #web video{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;object-position:50% 20%;border:0;outline:0;border-radius:0;box-shadow:none;filter:saturate(.9) brightness(.8);order:0}
+.cards > #web .card-body{padding:22px;max-width:none;width:auto}
+.cards > #web h3{font-size:22px}
+@media (min-width:1001px){.cards > #web{grid-column:auto}}
+@media (max-width:820px){.cards > #web{display:flex;grid-template-columns:none;padding:0;text-align:start}.cards > #web video{width:100%}.cards > #web .card-body{padding:22px}}
+/* "במה נוכל לעזור?": תשעה שירותים בשלוש עמודות, אייקון מעל הטקסט */
+.hp-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.hp-tile{grid-template-columns:1fr;grid-template-rows:auto auto auto;justify-items:center;text-align:center;row-gap:6px;padding:12px 8px}
+.hp-tile .hp-ico{grid-row:auto}
+.hp-tile b{font-size:14px}
+.hp-tile small{font-size:11.5px}
+@media (max-width:520px){.hp-grid{gap:6px}.hp-tile{padding:10px 5px;row-gap:5px}.hp-tile b{font-size:12.5px}.hp-tile small{display:none}}
+
+/* בקרת עוצמה ליד כפתור המוזיקה */
+.snd-vol{display:none;place-items:center;width:40px;height:40px;margin-inline-start:-4px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.05);color:#e8e8ec;cursor:pointer;transition:border-color .25s,background .25s,color .25s;flex:none}
+.snd-vol.on{display:grid}
+.snd-vol:hover,.snd-vol:focus-visible,.snd-vol[aria-expanded="true"]{border-color:rgba(255,40,50,.6);background:rgba(255,40,50,.1);color:#fff}
+.snd-vol svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.snd-vol svg path:first-child{fill:currentColor;stroke:none}
+.snd-vol[data-lv="0"] .w1,.snd-vol[data-lv="0"] .w2,.snd-vol[data-lv="1"] .w2{opacity:.25}
+.snd-pop{position:fixed;z-index:200;width:250px;padding:12px 14px 13px;border-radius:16px;background:rgba(14,14,18,.94);border:1px solid rgba(255,255,255,.12);box-shadow:0 18px 50px -12px rgba(0,0,0,.8),0 0 30px -10px rgba(255,31,45,.45);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);opacity:0;transform:translateY(-6px) scale(.98);transition:opacity .22s,transform .22s;direction:rtl}
+.snd-pop.show{opacity:1;transform:none}
+.snd-pop .sp-t{display:block;font:600 12.5px var(--b);color:#bdbdc5;margin-bottom:8px}
+.snd-pop .sp-row{display:flex;align-items:center;gap:9px}
+.snd-pop svg{width:17px;height:17px;flex:none;fill:none;stroke:#9a9ba3;stroke-width:1.8;stroke-linecap:round}
+.snd-pop svg path:first-child{fill:#9a9ba3;stroke:none}
+.snd-pop output{min-width:38px;font:700 13px var(--b);color:#fff;text-align:center}
+.snd-pop input[type=range]{flex:1;min-width:0;height:22px;margin:0;background:transparent;-webkit-appearance:none;appearance:none;direction:ltr;cursor:pointer}
+.snd-pop input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:5px;background:linear-gradient(90deg,var(--red) var(--p,70%),rgba(255,255,255,.14) var(--p,70%))}
+.snd-pop input[type=range]::-moz-range-track{height:5px;border-radius:5px;background:rgba(255,255,255,.14)}
+.snd-pop input[type=range]::-moz-range-progress{height:5px;border-radius:5px;background:var(--red)}
+.snd-pop input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;margin-top:-6.5px;border-radius:50%;background:#fff;border:3px solid var(--red);box-shadow:0 0 12px rgba(255,31,45,.7)}
+.snd-pop input[type=range]::-moz-range-thumb{width:13px;height:13px;border-radius:50%;background:#fff;border:3px solid var(--red)}
+@media (max-width:820px){.snd-vol{width:36px;height:36px;margin-inline-start:6px}.menu-open .snd-vol{opacity:0;pointer-events:none}.snd-vol.on~#menu-btn{margin-inline-start:6px}}
+.snd-pop .sp-row{direction:ltr}

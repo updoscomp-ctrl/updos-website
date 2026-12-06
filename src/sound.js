@@ -6,13 +6,17 @@ const KEY = 'updos-sound';
 let ctx, master, sfxBus, musicBus, padBus, musicOn = false, started = false, duck = 1;
 let pref = localStorage.getItem(KEY); // 'on' | 'off' | null
 const MUSIC_VOL = 0.32, SFX_VOL = 0.42;
+// עוצמה כללית שהמבקר בוחר (0 עד 100, נשמרת בדפדפן). 70 = העוצמה הרגילה
+const VKEY = 'updos-vol';
+let vol = Math.min(100, Math.max(0, +(localStorage.getItem(VKEY) ?? 70) || 0));
+const volGain = () => vol <= 0 ? 0 : 0.9 * Math.pow(vol / 70, 1.6);
 
 function init() {
   if (ctx) return ctx;
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return null;
   ctx = new AC();
-  master = ctx.createGain(); master.gain.value = 0.9;
+  master = ctx.createGain(); master.gain.value = volGain();
   const comp = ctx.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 3; comp.attack.value = 0.01; comp.release.value = 0.2;
   const dc = ctx.createBiquadFilter(); dc.type = 'highpass'; dc.frequency.value = 22; // חוסם היסט DC ורעשי סאב שלא נשמעים
   master.connect(dc).connect(comp).connect(ctx.destination);
@@ -255,7 +259,7 @@ function startMusic() {
   musicBus.gain.cancelScheduledValues(ctx.currentTime);
   musicBus.gain.setValueAtTime(musicBus.gain.value, ctx.currentTime);
   musicBus.gain.setTargetAtTime(MUSIC_VOL * duck, ctx.currentTime, 1.2);
-  if (!musicNode) musicEl.volume = 0.3;
+  if (!musicNode) musicEl.volume = Math.min(1, 0.3 * volGain() / 0.9);
   musicEl.play().catch(() => {});
 }
 function stopMusic() {
@@ -268,6 +272,40 @@ export function setDuck(d) { // מנמיך את המוזיקה כשמתנגן ס
   duck = d; if (ctx && musicOn) musicBus.gain.setTargetAtTime(MUSIC_VOL * duck, ctx.currentTime, 0.4);
 }
 
+export function setVolume(v) {
+  vol = Math.min(100, Math.max(0, Math.round(v))); localStorage.setItem(VKEY, String(vol));
+  if (ctx) master.gain.setTargetAtTime(volGain(), ctx.currentTime, 0.05);
+  if (musicEl && !musicNode) musicEl.volume = Math.min(1, 0.3 * volGain() / 0.9);
+}
+
+// ---------- בקרת עוצמה ליד כפתור המוזיקה ----------
+let vbtn, pop, popT;
+function buildVolume() {
+  if (!btn || vbtn) return;
+  vbtn = document.createElement('button'); vbtn.type = 'button'; vbtn.className = 'snd-vol'; vbtn.setAttribute('aria-label', 'עוצמת הקול'); vbtn.setAttribute('aria-expanded', 'false');
+  vbtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="w1" d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path class="w2" d="M18.3 6.6a7.6 7.6 0 0 1 0 10.8"/></svg>';
+  btn.after(vbtn);
+  pop = document.createElement('div'); pop.className = 'snd-pop'; pop.hidden = true; pop.setAttribute('role', 'group'); pop.setAttribute('aria-label', 'עוצמת המוזיקה והסאונד');
+  pop.innerHTML = '<span class="sp-t">עוצמת הקול</span><div class="sp-row"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/></svg><input type="range" min="0" max="100" step="1" aria-label="עוצמת המוזיקה והסאונד"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6M18.3 6.6a7.6 7.6 0 0 1 0 10.8"/></svg><output></output></div>';
+  document.body.append(pop);
+  const r = pop.querySelector('input'), out = pop.querySelector('output');
+  const show = () => { r.value = vol; out.textContent = vol + '%'; r.style.setProperty('--p', vol + '%'); vbtn.dataset.lv = vol === 0 ? 0 : vol < 45 ? 1 : 2; };
+  show();
+  let tickT = 0;
+  r.addEventListener('input', () => { setVolume(+r.value); show(); keep(); const n = performance.now(); if (n - tickT > 120 && started && pref !== 'off') { tickT = n; sfx.hover(); } });
+  const place = () => { const b = vbtn.getBoundingClientRect(); const w = pop.offsetWidth || 240; let x = b.left + b.width / 2 - w / 2; x = Math.max(10, Math.min(innerWidth - w - 10, x)); pop.style.left = x + 'px'; pop.style.top = (b.bottom + 10) + 'px'; };
+  const keep = () => { clearTimeout(popT); };
+  window.__sndPop = (open, auto) => {
+    if (open) { pop.hidden = false; place(); void pop.offsetWidth; pop.classList.add('show'); vbtn.setAttribute('aria-expanded', 'true'); clearTimeout(popT); if (auto) popT = setTimeout(() => window.__sndPop(false), 3800); }
+    else { pop.classList.remove('show'); vbtn.setAttribute('aria-expanded', 'false'); setTimeout(() => { if (!pop.classList.contains('show')) pop.hidden = true; }, 250); }
+  };
+  vbtn.addEventListener('click', e => { e.stopPropagation(); window.__sndPop(pop.hidden || !pop.classList.contains('show')); });
+  pop.addEventListener('pointerdown', keep); pop.addEventListener('click', e => e.stopPropagation());
+  document.addEventListener('click', () => { if (!pop.hidden) window.__sndPop(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) { window.__sndPop(false); vbtn.focus(); } });
+  addEventListener('resize', () => { if (!pop.hidden) place(); }); addEventListener('scroll', () => { if (!pop.hidden) place(); }, { passive: true });
+}
+
 // ---------- כפתור המוזיקה ----------
 let btn;
 function render() {
@@ -278,6 +316,7 @@ function render() {
   btn.setAttribute('aria-label', live ? 'כיבוי המוזיקה והסאונד' : 'הפעלת המוזיקה והסאונד');
   btn.title = live ? 'לחצו לכיבוי המוזיקה' : 'לחצו להפעלת המוזיקה';
   btn.querySelector('.snd-label').textContent = live ? 'כיבוי מוזיקה' : 'הפעלת מוזיקה';
+  if (vbtn) { vbtn.classList.toggle('on', live); if (!live && pop && !pop.hidden) window.__sndPop(false); }
 }
 async function unlock(music = true) {
   if (!init()) return;
@@ -289,7 +328,7 @@ async function unlock(music = true) {
 export function toggle() {
   if (pref === 'off' || !started) {
     pref = 'on'; localStorage.setItem(KEY, 'on');
-    unlock().then(() => sfx.success());
+    unlock().then(() => { sfx.success(); window.__sndPop?.(true, true); });
   } else {
     sfx.close(); pref = 'off'; localStorage.setItem(KEY, 'off'); stopMusic();
   }
@@ -299,6 +338,7 @@ export function toggle() {
 export function initSound() {
   btn = document.getElementById('snd');
   if (btn) btn.addEventListener('click', e => { e.stopPropagation(); toggle(); });
+  buildVolume();
   render();
   // מגע ראשון בדף מדליק את הסאונד (אם המבקר לא כיבה אותו בעבר)
   const first = e => {
