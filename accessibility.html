@@ -2,7 +2,7 @@
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-e+0wQecSpo6adghAO1olwh9lnmm576+0UfA+iKi/RqA=' 'sha256-kd3FZRfMKN4poj5ripQmQT27Jn4R2DU/NejUB4j4C6o='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; frame-src https://maps.google.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-4fDl/JKUgN0QJrGc1k7LAgYOeXii7f+2oZkhKq0NBcQ=' 'sha256-e+0wQecSpo6adghAO1olwh9lnmm576+0UfA+iKi/RqA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; frame-src https://maps.google.com https://www.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>הצהרת נגישות | אפדוס</title>
@@ -24,7 +24,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/img/favicon.png">
 <link rel="preload" href="assets/fonts/SecularOne-Regular.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="assets/style.css?v=5030be06">
+<link rel="stylesheet" href="assets/style.css?v=563d7a24">
 <script>try{var a=JSON.parse(localStorage.getItem("updos-a11y")||"{}"),c=document.documentElement.classList;if(a.t)c.add("a11y-t"+a.t);["contrast","still","links","font"].forEach(function(k){if(a[k])c.add("a11y-"+k)})}catch(e){}</script>
 </head>
 <body class="svc-page">
@@ -107,6 +107,7 @@ m.addEventListener('click',function(){s(!b.classList.contains('menu-open'))});
 addEventListener('keydown',function(e){if(e.key==='Escape')s(false)});
 document.querySelectorAll('.nav-links a').forEach(function(a){a.addEventListener('click',function(){s(false)})});
 document.getElementById('year').textContent=new Date().getFullYear();
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.documentElement.classList.contains('a11y-still')){document.querySelectorAll('.svc-hero video').forEach(function(v){v.src=v.dataset.src;v.play().catch(function(){})})}
 })();
 </script>
 </body>

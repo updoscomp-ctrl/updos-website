@@ -71,7 +71,7 @@ m.addEventListener('click',function(){s(!b.classList.contains('menu-open'))});
 addEventListener('keydown',function(e){if(e.key==='Escape')s(false)});
 document.querySelectorAll('.nav-links a').forEach(function(a){a.addEventListener('click',function(){s(false)})});
 document.getElementById('year').textContent=new Date().getFullYear();
-var v=document.querySelector('.svc-hero video');if(v&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.documentElement.classList.contains('a11y-still')){v.src=v.dataset.src;v.play().catch(function(){})}
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.documentElement.classList.contains('a11y-still')){document.querySelectorAll('.svc-hero video').forEach(function(v){v.src=v.dataset.src;v.play().catch(function(){})})}
 })();
 </script>"""
 
@@ -134,6 +134,7 @@ def build(p):
 {NAV}
 <main id="main-content" tabindex="-1">
 <section class="svc-hero">
+  <video class="svc-bg" muted loop playsinline preload="none" data-src="../assets/video/{media}.mp4" poster="../assets/img/{media}.jpg" aria-hidden="true"></video>
   <div class="wrap svc-hero-in">
   <div class="svc-hero-text">
     <nav class="crumbs" aria-label="פירורי לחם"><a href="../index.html">דף הבית</a><span>›</span><a href="../index.html#services">שירותים</a><span>›</span><span aria-current="page">{e(short)}</span></nav>
