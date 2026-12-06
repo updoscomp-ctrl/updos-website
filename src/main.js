@@ -84,7 +84,18 @@ function startHero3D(createScene) {
 /* ---------- אנימציות כניסה ---------- */
 if (!reduce) {
   $$('[data-reveal]').forEach(el => gsap.from(el, { y: 50, opacity: 0, duration: 1, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 85%' } }));
-  $$('[data-stagger]').forEach(box => gsap.from(box.children, { y: 60, opacity: 0, duration: 0.9, stagger: 0.08, ease: 'power3.out', scrollTrigger: { trigger: box, start: 'top 82%' } }));
+  // כרטיסי השירותים: כל שורה עולה כשהיא נכנסת למסך, ויורדת בחזרה כשגוללים למעלה, כדי שהאפקט יופיע בכל פעם.
+  // בזמן התנועה מבטלים את מעבר ה-CSS על transform, אחרת שני המנגנונים מושכים זה נגד זה והתנועה נמרחת.
+  const cards = $$('.cards > .card');
+  if (cards.length) {
+    gsap.set(cards, { y: 70, opacity: 0, scale: .97 });
+    ScrollTrigger.batch(cards, {
+      start: 'top 92%',
+      onEnter: b => { b.forEach(c => c.classList.remove('shown')); gsap.to(b, { y: 0, opacity: 1, scale: 1, duration: .95, stagger: .12, ease: 'power3.out', overwrite: true, clearProps: 'transform,scale,translate', onComplete: () => b.forEach(c => c.classList.add('shown')) }); },
+      onLeaveBack: b => { b.forEach(c => { c.classList.remove('shown'); c.style.removeProperty('transform'); }); gsap.to(b, { y: 70, opacity: 0, scale: .97, duration: .45, stagger: .05, ease: 'power2.in', overwrite: true }); },
+    });
+  }
+  $$('[data-stagger]:not(.cards)').forEach(box => gsap.from(box.children, { y: 60, opacity: 0, duration: 0.9, stagger: 0.08, ease: 'power3.out', scrollTrigger: { trigger: box, start: 'top 82%' } }));
   gsap.to('.process-line i', { scaleX: 1, ease: 'none', scrollTrigger: { trigger: '.process', start: 'top 70%', end: 'bottom 60%', scrub: true } });
 }
 
@@ -103,7 +114,7 @@ const io = new IntersectionObserver(es => es.forEach(e => {
 $$('.card video, .why-media video').forEach(v => io.observe(v));
 if (matchMedia('(hover:hover)').matches && !reduce) {
   $$('.tilt').forEach(c => {
-    c.addEventListener('pointermove', e => { const r = c.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    c.addEventListener('pointermove', e => { if (!c.classList.contains('shown')) return; const r = c.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
       c.style.transform = `perspective(900px) rotateY(${x * 10}deg) rotateX(${-y * 10}deg) translateY(-4px)`; c.style.setProperty('--mx', `${(x + .5) * 100}%`); c.style.setProperty('--my', `${(y + .5) * 100}%`); });
     c.addEventListener('pointerleave', () => { c.style.transform = ''; });
   });
