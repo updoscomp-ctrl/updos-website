@@ -218,7 +218,13 @@ if (labRoot) {
   const labIo = new IntersectionObserver(es => {
     if (!es.some(e => e.isIntersecting)) return;
     labIo.disconnect();
-    import('./lab3d.js').then(m => m.createLab(labRoot)).catch(() => labRoot.querySelector('.lab-stage')?.remove());
+    import('./lab3d.js').then(m => m.createLab(labRoot)).catch(err => {
+      // לא מוחקים את הבמה: מציגים הודעה עם כפתור טעינה מחדש (קורה כשהדפדפן שמר גרסה ישנה של האתר)
+      console.warn('lab3d', err);
+      const st = labRoot.querySelector('.lab-stage');
+      if (st) st.insertAdjacentHTML('beforeend', '<div class="lab-fail"><p>ההדמיה לא נטענה בדפדפן הזה.</p><button type="button" class="btn sm">לטעון מחדש</button></div>');
+      st?.querySelector('.lab-fail button')?.addEventListener('click', () => location.reload());
+    });
   }, { rootMargin: '800px 0px' });
   labIo.observe(labRoot);
 }

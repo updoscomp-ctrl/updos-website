@@ -3,278 +3,690 @@ import gsap from 'gsap';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
-/* המעבדה האינטראקטיבית: ארבעה מכשירים בתלת־ממד שאפשר לסובב, לפרק וללחוץ על כל חלק כדי לקבל הסבר. */
+/* המעבדה האינטראקטיבית, גרסה 2:
+   ארבעה מכשירים מפורטים בתלת־ממד. אפשר לסובב, לפרק, לראות ברנטגן, לראות מפת חום,
+   לבחור תקלה ולראות אילו חלקים בודקים, ולעבור פירוק או הרכבה צעד אחר צעד כמו טכנאי.
+   כל הטקסטים הם הסבר כללי בלבד: בלי מחירים, בלי זמנים ובלי הבטחות. */
 
-const RED = 0xff1f2d, GOLD = 0xf2c46b;
+const RED = 0xff1f2d, GOLD = 0xf2c46b, BG = 0x0a0a0d;
+const MOBILE = matchMedia('(max-width:820px)').matches;
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('a11y-still');
 
-// ---------- חומרים ----------
-const M = {
-  alu: () => new THREE.MeshPhysicalMaterial({ color: 0x8a8d96, metalness: 1, roughness: 0.28 }),
-  dark: () => new THREE.MeshPhysicalMaterial({ color: 0x17181d, metalness: 0.6, roughness: 0.35, clearcoat: 0.6 }),
-  black: () => new THREE.MeshStandardMaterial({ color: 0x0b0b0e, metalness: 0.3, roughness: 0.6 }),
-  white: () => new THREE.MeshPhysicalMaterial({ color: 0xeceef2, metalness: 0, roughness: 0.35, clearcoat: 0.8 }),
-  glass: () => new THREE.MeshPhysicalMaterial({ color: 0x0c0d12, metalness: 0, roughness: 0.05, clearcoat: 1, transmission: 0.0, reflectivity: 0.6 }),
-  tint: () => new THREE.MeshPhysicalMaterial({ color: 0x9fb0c8, metalness: 0, roughness: 0.05, transmission: 0.9, thickness: 0.05, transparent: true, opacity: 0.25 }),
-  copper: () => new THREE.MeshStandardMaterial({ color: 0xc87a45, metalness: 1, roughness: 0.3 }),
-  gold: () => new THREE.MeshStandardMaterial({ color: GOLD, metalness: 1, roughness: 0.25 }),
-  red: () => new THREE.MeshStandardMaterial({ color: RED, emissive: RED, emissiveIntensity: 0.8 }),
-  pcb: () => new THREE.MeshStandardMaterial({ map: pcbTex(), metalness: 0.3, roughness: 0.55 }),
-  emis: (c, i = 1.4) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: i })
-};
-
+// ---------- טקסטורות ----------
 let _pcb = null;
 function pcbTex() {
   if (_pcb) return _pcb;
-  const c = document.createElement('canvas'); c.width = c.height = 512; const x = c.getContext('2d');
-  x.fillStyle = '#0f1a14'; x.fillRect(0, 0, 512, 512);
-  x.strokeStyle = 'rgba(242,196,107,.55)'; x.lineWidth = 2;
-  for (let i = 0; i < 70; i++) { x.beginPath(); let px = Math.random() * 512, py = Math.random() * 512; x.moveTo(px, py); for (let k = 0; k < 3; k++) { Math.random() < .5 ? (px += (Math.random() - .5) * 200) : (py += (Math.random() - .5) * 200); x.lineTo(px, py); } x.stroke(); }
-  x.fillStyle = '#1b1c22'; for (let i = 0; i < 26; i++) x.fillRect(Math.random() * 480, Math.random() * 480, 14 + Math.random() * 40, 10 + Math.random() * 30);
-  x.fillStyle = 'rgba(242,196,107,.8)'; for (let i = 0; i < 300; i++) x.fillRect(Math.random() * 512, Math.random() * 512, 3, 3);
-  _pcb = new THREE.CanvasTexture(c); _pcb.colorSpace = THREE.SRGBColorSpace; return _pcb;
+  const S = 1024, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, S, S); g.addColorStop(0, '#0c1812'); g.addColorStop(1, '#08120d'); x.fillStyle = g; x.fillRect(0, 0, S, S);
+  // פסים מוליכים עם כיפופים של 45 מעלות
+  x.lineCap = 'round';
+  for (let i = 0; i < 160; i++) {
+    x.strokeStyle = Math.random() < .25 ? 'rgba(242,196,107,.75)' : 'rgba(90,140,105,.55)'; x.lineWidth = Math.random() < .2 ? 4 : 1.6;
+    let px = Math.random() * S, py = Math.random() * S; x.beginPath(); x.moveTo(px, py);
+    for (let k = 0; k < 4; k++) { const L = 30 + Math.random() * 160, d = Math.floor(Math.random() * 8) * Math.PI / 4; px += Math.cos(d) * L; py += Math.sin(d) * L; x.lineTo(px, py); }
+    x.stroke(); x.fillStyle = '#d9b25e'; x.beginPath(); x.arc(px, py, 3.2, 0, 7); x.fill();
+  }
+  // שבבים עם כיתוב
+  const chips = [['UPD-A17', 150, 150], ['LPDDR5', 120, 80], ['PMIC', 90, 90], ['NAND 512', 140, 90], ['RF', 70, 70], ['AUDIO', 80, 60], ['USB-C', 90, 50], ['WIFI 6E', 110, 80]];
+  chips.forEach(([t, w, h]) => {
+    const px = 40 + Math.random() * (S - w - 80), py = 40 + Math.random() * (S - h - 80);
+    x.fillStyle = 'rgba(200,170,90,.85)'; for (let i = 6; i < w; i += 9) { x.fillRect(px + i, py - 5, 4, 5); x.fillRect(px + i, py + h, 4, 5); }
+    x.fillStyle = '#141519'; x.fillRect(px, py, w, h); x.strokeStyle = '#2b2d35'; x.lineWidth = 2; x.strokeRect(px + 3, py + 3, w - 6, h - 6);
+    x.fillStyle = '#9da1ad'; x.font = `600 ${Math.max(12, Math.min(20, w / 7))}px monospace`; x.textAlign = 'center'; x.fillText(t, px + w / 2, py + h / 2 + 6);
+  });
+  // רכיבים קטנים וקידוחים
+  for (let i = 0; i < 420; i++) { x.fillStyle = Math.random() < .5 ? '#c9a45a' : '#2a2b31'; x.fillRect(Math.random() * S, Math.random() * S, 6, 3); }
+  for (let i = 0; i < 260; i++) { x.fillStyle = 'rgba(230,200,120,.9)'; x.beginPath(); x.arc(Math.random() * S, Math.random() * S, 2.4, 0, 7); x.fill(); }
+  x.fillStyle = 'rgba(240,240,240,.55)'; x.font = '600 18px monospace'; x.textAlign = 'left';
+  ['C214', 'R88', 'U3', 'J1', 'TP12', 'L7', 'Q4', 'FB2'].forEach(t => x.fillText(t, Math.random() * (S - 60), 20 + Math.random() * (S - 20)));
+  _pcb = new THREE.CanvasTexture(c); _pcb.colorSpace = THREE.SRGBColorSpace; _pcb.anisotropy = 4; return _pcb;
 }
 function screenTex() {
   const c = document.createElement('canvas'); c.width = 360; c.height = 760; const x = c.getContext('2d');
-  const g = x.createLinearGradient(0, 0, 0, 760); g.addColorStop(0, '#1a0306'); g.addColorStop(1, '#050507'); x.fillStyle = g; x.fillRect(0, 0, 360, 760);
-  x.strokeStyle = '#ff1f2d'; x.lineWidth = 16; x.lineCap = 'round'; x.shadowColor = '#ff1f2d'; x.shadowBlur = 30;
-  x.beginPath(); x.arc(180, 360, 70, -Math.PI * 0.32, Math.PI * 1.32); x.stroke(); x.beginPath(); x.moveTo(180, 270); x.lineTo(180, 350); x.stroke();
-  x.shadowBlur = 0; x.fillStyle = '#fff'; x.font = '700 40px Heebo, sans-serif'; x.textAlign = 'center'; x.fillText('UPDOS', 180, 520);
+  const g = x.createLinearGradient(0, 0, 0, 760); g.addColorStop(0, '#24050a'); g.addColorStop(.55, '#0b0306'); g.addColorStop(1, '#050507'); x.fillStyle = g; x.fillRect(0, 0, 360, 760);
+  x.strokeStyle = '#ff1f2d'; x.lineWidth = 16; x.lineCap = 'round'; x.shadowColor = '#ff1f2d'; x.shadowBlur = 34;
+  x.beginPath(); x.arc(180, 330, 70, -Math.PI * 0.32, Math.PI * 1.32); x.stroke(); x.beginPath(); x.moveTo(180, 240); x.lineTo(180, 320); x.stroke();
+  x.shadowBlur = 0; x.fillStyle = '#fff'; x.font = '800 42px Heebo, sans-serif'; x.textAlign = 'center'; x.fillText('UPDOS', 180, 490);
+  x.fillStyle = 'rgba(255,255,255,.55)'; x.font = '500 20px Heebo, sans-serif'; x.fillText('מחשבים וסלולר', 180, 525);
+  x.fillStyle = 'rgba(255,255,255,.18)'; x.beginPath(); x.roundRect(110, 724, 140, 7, 4); x.fill();
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
+function screenTexL() {
+  const c = document.createElement('canvas'); c.width = 800; c.height = 500; const x = c.getContext('2d');
+  const g = x.createRadialGradient(400, 230, 20, 400, 250, 520); g.addColorStop(0, '#2a060b'); g.addColorStop(1, '#050507'); x.fillStyle = g; x.fillRect(0, 0, 800, 500);
+  x.strokeStyle = '#ff1f2d'; x.lineWidth = 14; x.lineCap = 'round'; x.shadowColor = '#ff1f2d'; x.shadowBlur = 30;
+  x.beginPath(); x.arc(400, 200, 58, -Math.PI * 0.32, Math.PI * 1.32); x.stroke(); x.beginPath(); x.moveTo(400, 126); x.lineTo(400, 192); x.stroke();
+  x.shadowBlur = 0; x.fillStyle = '#fff'; x.font = '800 46px Heebo, sans-serif'; x.textAlign = 'center'; x.fillText('UPDOS', 400, 335);
+  x.fillStyle = 'rgba(255,255,255,.5)'; x.font = '500 22px Heebo, sans-serif'; x.fillText('מחשבים וסלולר', 400, 372);
+  x.fillStyle = 'rgba(255,255,255,.08)'; x.fillRect(0, 470, 800, 30);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+function grilleTex() {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+  x.fillStyle = '#16171c'; x.fillRect(0, 0, 128, 128); x.fillStyle = '#050506';
+  for (let i = 8; i < 128; i += 12) for (let j = 8; j < 128; j += 12) { x.beginPath(); x.arc(i, j, 3.4, 0, 7); x.fill(); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+
+// ---------- חומרים ----------
+const M = {
+  alu: (c = 0x8f939c) => new THREE.MeshPhysicalMaterial({ color: c, metalness: 1, roughness: 0.26, clearcoat: 0.3 }),
+  dark: () => new THREE.MeshPhysicalMaterial({ color: 0x17181d, metalness: 0.6, roughness: 0.35, clearcoat: 0.6 }),
+  black: () => new THREE.MeshStandardMaterial({ color: 0x0b0b0e, metalness: 0.3, roughness: 0.6 }),
+  rubber: () => new THREE.MeshStandardMaterial({ color: 0x111114, metalness: 0, roughness: 0.9 }),
+  white: () => new THREE.MeshPhysicalMaterial({ color: 0xeceef2, metalness: 0, roughness: 0.32, clearcoat: 0.8 }),
+  glass: () => new THREE.MeshPhysicalMaterial({ color: 0x0c0d12, metalness: 0, roughness: 0.04, clearcoat: 1, reflectivity: 0.7 }),
+  tint: () => new THREE.MeshPhysicalMaterial({ color: 0x9fb0c8, metalness: 0, roughness: 0.04, transparent: true, opacity: 0.16, depthWrite: false }),
+  copper: () => new THREE.MeshStandardMaterial({ color: 0xc87a45, metalness: 1, roughness: 0.28 }),
+  gold: () => new THREE.MeshStandardMaterial({ color: GOLD, metalness: 1, roughness: 0.22 }),
+  steel: () => new THREE.MeshStandardMaterial({ color: 0xb9bcc4, metalness: 1, roughness: 0.18 }),
+  red: () => new THREE.MeshStandardMaterial({ color: RED, emissive: RED, emissiveIntensity: 0.8 }),
+  pcb: () => new THREE.MeshStandardMaterial({ map: pcbTex(), metalness: 0.35, roughness: 0.5 }),
+  flex: () => new THREE.MeshStandardMaterial({ color: 0xd9822b, metalness: 0.2, roughness: 0.45 }),
+  grille: () => new THREE.MeshStandardMaterial({ map: grilleTex(), metalness: 0.5, roughness: 0.5 }),
+  emis: (c, i = 1.4) => new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: i })
+};
+
+// ---------- גיאומטריות עזר ----------
 const rbox = (w, h, d, r = 0.04, mat) => new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 4, Math.min(r, w / 2, h / 2, d / 2)), mat);
 const box = (w, h, d, mat) => new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
 const cyl = (r, h, mat, seg = 32) => new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), mat);
+const at = (o, x, y, z) => { o.position.set(x, y, z); return o; };
 function fan(r, mat = M.black(), blades = 9) {
   const g = new THREE.Group();
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(r, r * 0.07, 10, 48), M.dark()); g.add(ring);
+  g.add(new THREE.Mesh(new THREE.TorusGeometry(r, r * 0.07, 10, 48), M.dark()));
   const hub = cyl(r * 0.28, r * 0.25, M.dark()); hub.rotation.x = Math.PI / 2; g.add(hub);
   const rotor = new THREE.Group();
   for (let i = 0; i < blades; i++) { const b = box(r * 0.75, r * 0.05, r * 0.3, mat); b.position.x = r * 0.48; const piv = new THREE.Group(); b.rotation.x = 0.5; piv.add(b); piv.rotation.z = (i / blades) * Math.PI * 2; rotor.add(piv); }
   g.add(rotor); g.userData.rotor = rotor; return g;
 }
+// ברגים: axis = הכיוון שהבורג "יוצא" ממנו
+function screws(list, r = 0.035, len = 0.06, axis = 'z') {
+  const g = new THREE.Group();
+  list.forEach(([x, y, z]) => {
+    const s = new THREE.Group();
+    const head = cyl(r, len * 0.35, M.steel(), 16); head.position.y = len * 0.5; s.add(head);
+    const shaft = cyl(r * 0.5, len, M.steel(), 10); s.add(shaft);
+    const slot = box(r * 1.5, len * 0.1, r * 0.3, M.black()); slot.position.y = len * 0.68; s.add(slot);
+    if (axis === 'z') s.rotation.x = Math.PI / 2; if (axis === '-y') s.rotation.x = Math.PI; if (axis === 'x') s.rotation.z = -Math.PI / 2;
+    s.position.set(x, y, z); g.add(s);
+  });
+  return g;
+}
+function flexCable(len, w = 0.08, mat = M.flex()) { return box(w, len, 0.006, mat); }
 
 // ---------- המכשירים ----------
-// כל חלק: [מפתח, אובייקט, וקטור פירוק, כותרת, מה זה, תקלות נפוצות, מה אנחנו עושים]
+// add(key, object, explodeVector, info) ; info: t כותרת, what, issues, fix, heat 0..1, outer (מעטפת שנעלמת ברנטגן)
 const DEVICES = {
   phone: {
-    label: 'טלפון', cam: [2.2, 1.2, 4.6],
+    label: 'טלפון', cam: [2.2, 1.2, 4.6], floor: 0.35,
     build(add) {
-      const frame = rbox(1.5, 3.05, 0.2, 0.2, M.alu());
-      const screen = rbox(1.44, 2.98, 0.04, 0.18, new THREE.MeshPhysicalMaterial({ map: screenTex(), emissive: 0xffffff, emissiveMap: screenTex(), emissiveIntensity: 0.9, roughness: 0.08, clearcoat: 1 })); screen.position.z = 0.13;
-      const board = new THREE.Group(); const pb = box(1.25, 1.3, 0.03, M.pcb()); board.add(pb); board.position.set(0, 0.75, 0.02);
-      const chip = box(0.32, 0.32, 0.04, M.dark()); chip.position.set(-0.2, 0.1, 0.03); board.add(chip);
-      const battery = rbox(1.15, 1.45, 0.06, 0.03, new THREE.MeshPhysicalMaterial({ color: 0x1b1d24, metalness: 0.5, roughness: 0.3, clearcoat: 1 })); battery.position.set(0, -0.6, 0.02);
+      const frame = new THREE.Group();
+      const rail = rbox(1.5, 3.05, 0.2, 0.2, M.alu(0xa3a6ae)); frame.add(rail);
+      [[0.77, 0.75], [0.77, 0.45], [-0.77, 0.9]].forEach(([x, y]) => { const b = rbox(0.03, 0.18, 0.06, 0.015, M.alu(0xb5b8c0)); b.position.set(x, y, 0); frame.add(b); });
+      const screenMat = new THREE.MeshPhysicalMaterial({ map: screenTex(), emissive: 0xffffff, emissiveMap: screenTex(), emissiveIntensity: 0.5, roughness: 0.06, clearcoat: 1 });
+      const screen = new THREE.Group(); const glassS = rbox(1.44, 2.98, 0.04, 0.18, screenMat); screen.add(glassS);
+      const island = rbox(0.36, 0.1, 0.01, 0.05, M.black()); island.position.set(0, 1.32, 0.022); screen.add(island);
+      const sflex = flexCable(0.5, 0.18); sflex.position.set(0.3, 0.2, -0.03); sflex.rotation.z = 0.2; screen.add(sflex);
+      screen.position.z = 0.13;
+      const board = new THREE.Group(); board.add(box(1.25, 1.3, 0.03, M.pcb()));
+      const soc = box(0.32, 0.32, 0.05, M.dark()); soc.position.set(-0.2, 0.1, 0.035); board.add(soc);
+      const shield = box(0.5, 0.42, 0.04, M.steel()); shield.position.set(0.3, -0.25, 0.03); board.add(shield);
+      const bflex = flexCable(0.5); bflex.position.set(0.45, -0.75, 0.02); board.add(bflex);
+      board.position.set(0, 0.75, 0.02);
+      const battery = new THREE.Group();
+      const cell = rbox(1.15, 1.45, 0.06, 0.03, new THREE.MeshPhysicalMaterial({ color: 0x1b1d24, metalness: 0.5, roughness: 0.3, clearcoat: 1 })); battery.add(cell);
       const bl = box(0.6, 0.18, 0.005, M.red()); bl.position.z = 0.033; battery.add(bl);
-      const cam = new THREE.Group(); const cb = rbox(0.55, 0.55, 0.08, 0.1, M.glass()); cam.add(cb);
-      [[-0.12, 0.12], [0.12, 0.12], [-0.12, -0.12]].forEach(([x, y]) => { const l = cyl(0.1, 0.05, M.black()); l.rotation.x = Math.PI / 2; l.position.set(x, y, 0.05); cam.add(l); const r = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.012, 8, 32), M.alu()); r.position.set(x, y, 0.075); cam.add(r); });
+      const tab = box(0.25, 0.12, 0.02, M.gold()); tab.position.set(0.35, 0.78, 0.01); battery.add(tab);
+      battery.position.set(0, -0.6, 0.02);
+      const cam = new THREE.Group(); cam.add(rbox(0.55, 0.55, 0.08, 0.1, M.glass()));
+      [[-0.12, 0.12], [0.12, 0.12], [-0.12, -0.12]].forEach(([x, y]) => { const l = cyl(0.1, 0.05, M.black()); l.rotation.x = Math.PI / 2; l.position.set(x, y, 0.05); cam.add(l); const r = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.012, 8, 32), M.alu()); r.position.set(x, y, 0.075); cam.add(r); const lens = new THREE.Mesh(new THREE.SphereGeometry(0.06, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2), M.emis(0x2a3cff, 0.25)); lens.rotation.x = Math.PI / 2; lens.position.set(x, y, 0.07); cam.add(lens); });
+      const flash = cyl(0.035, 0.02, M.emis(0xfff2d0, 0.9)); flash.rotation.x = Math.PI / 2; flash.position.set(0.12, -0.12, 0.05); cam.add(flash);
       cam.position.set(-0.38, 1.12, -0.16);
-      const port = rbox(0.28, 0.1, 0.08, 0.04, M.gold()); port.position.set(0, -1.52, 0);
-      const back = rbox(1.5, 3.05, 0.03, 0.2, new THREE.MeshPhysicalMaterial({ color: 0x2a0d10, metalness: 0.4, roughness: 0.25, clearcoat: 1 })); back.position.z = -0.115;
-      add('screen', screen, [0, 0, 1.4], 'מסך ותצוגה', 'שכבת זכוכית, מגע ותצוגה (OLED או LCD) שמחוברות יחד.', 'סדקים, כתמים שחורים, קווים, מגע שלא מגיב.', 'מחליפים מסך ומוודאים שהמגע, הבהירות והחיישנים עובדים.');
-      add('board', board, [0, 0.2, 0.75], 'לוח אם', 'המוח של הטלפון: מעבד, זיכרון, אחסון ושבבי תקשורת.', 'נזקי מים, קצר אחרי נפילה, מכשיר שלא נדלק.', 'אבחון במיקרוסקופ, ניקוי נזקי מים ושחזור מידע כשאפשר.');
-      add('battery', battery, [0, 0, 0.35], 'סוללה', 'סוללת ליתיום שמאבדת קיבולת עם הזמן והטעינות.', 'מתרוקנת מהר, נכבה באחוזים גבוהים, סוללה נפוחה.', 'מחליפים סוללה ובודקים את מצב הטעינה של המכשיר.');
-      add('camera', cam, [0, 0.2, -0.8], 'מצלמות', 'מודולי מצלמה עם עדשות, מייצב וחיישן.', 'תמונה מטושטשת, עדשה שבורה, מצלמה שלא נפתחת.', 'החלפת זכוכית עדשה או מודול מצלמה.');
-      add('port', port, [0, -0.7, 0], 'שקע טעינה', 'השקע שדרכו נטען המכשיר ועובר מידע.', 'טוען רק בזווית, לא נטען, אבק ולכלוך בשקע.', 'ניקוי מקצועי או החלפת שקע טעינה.');
-      add('back', back, [0, 0, -1.45], 'גב המכשיר', 'גב זכוכית או מתכת שמגן על החלקים הפנימיים.', 'גב סדוק אחרי נפילה.', 'החלפת גב, ומדבקות או כיסויים להגנה.');
-      add(null, frame);
-    }
+      const port = new THREE.Group(); port.add(rbox(0.28, 0.1, 0.08, 0.04, M.gold())); const pf = flexCable(0.3, 0.24); pf.position.set(0, 0.2, 0); port.add(pf); port.position.set(0, -1.52, 0);
+      const audio = new THREE.Group();
+      const spk = rbox(0.42, 0.22, 0.07, 0.03, M.grille()); spk.position.set(0.32, 0, 0); audio.add(spk);
+      const tap = rbox(0.38, 0.2, 0.08, 0.03, M.steel()); tap.position.set(-0.34, 0, 0); audio.add(tap);
+      audio.position.set(0, -1.32, 0.02);
+      const sim = new THREE.Group(); sim.add(rbox(0.03, 0.42, 0.11, 0.015, M.alu(0xc9ccd3))); const simCard = box(0.005, 0.3, 0.08, M.gold()); simCard.position.x = 0.012; sim.add(simCard); sim.position.set(0.76, 0.3, 0);
+      const coil = new THREE.Group(); for (let i = 0; i < 6; i++) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.22 + i * 0.045, 0.008, 6, 64), M.copper()); coil.add(t); } const mag = new THREE.Mesh(new THREE.TorusGeometry(0.58, 0.02, 6, 64), M.dark()); coil.add(mag); coil.position.set(0, -0.15, -0.085);
+      const back = rbox(1.5, 3.05, 0.03, 0.2, new THREE.MeshPhysicalMaterial({ color: 0x2a0d10, metalness: 0.4, roughness: 0.22, clearcoat: 1 })); back.position.z = -0.115;
+      const sc = screws([[-0.2, -1.6, 0], [0.2, -1.6, 0]], 0.03, 0.08, '-y');
+      add('screws', sc, [0, -1.1, 0], { t: 'ברגים תחתונים', what: 'שני ברגים קטנים ליד שקע הטעינה שמחזיקים את המסך סגור. ברוב הדגמים הם בעלי ראש מיוחד.', issues: 'בורג שהוחלף בבורג ארוך מדי עלול לפגוע בלוח.', fix: 'עובדים עם מברגים מתאימים ומחזירים כל בורג בדיוק למקום שלו.', heat: 0.1 });
+      add('screen', screen, [-1.9, 0.25, 0.9], { t: 'מסך ותצוגה', what: 'שכבת זכוכית, מגע ותצוגה (OLED או LCD) שמחוברות יחד, עם כבל שמתחבר ללוח.', issues: 'סדקים, כתמים שחורים, קווים, מגע שלא מגיב.', fix: 'מחליפים מסך ומוודאים שהמגע, הבהירות והחיישנים עובדים.', heat: 0.35, outer: true });
+      add('board', board, [0, 0.25, 0.85], { t: 'לוח אם', what: 'המוח של הטלפון: מעבד, זיכרון, אחסון ושבבי תקשורת, מתחת למגני מתכת.', issues: 'נזקי מים, קצר אחרי נפילה, מכשיר שלא נדלק.', fix: 'אבחון במיקרוסקופ, ניקוי נזקי מים ושחזור מידע כשאפשר.', heat: 1 });
+      add('battery', battery, [0, 0, 0.42], { t: 'סוללה', what: 'סוללת ליתיום שמאבדת קיבולת עם הזמן והטעינות.', issues: 'מתרוקנת מהר, נכבה באחוזים גבוהים, סוללה נפוחה.', fix: 'מחליפים סוללה ובודקים את מצב הטעינה של המכשיר.', heat: 0.55 });
+      add('camera', cam, [0, 0.25, -0.9], { t: 'מצלמות', what: 'מודולי מצלמה עם עדשות, מייצב וחיישן, מתחת לזכוכית מגן.', issues: 'תמונה מטושטשת, עדשה שבורה, מצלמה שלא נפתחת.', fix: 'החלפת זכוכית עדשה או מודול מצלמה.', heat: 0.3 });
+      add('audio', audio, [0, -0.45, 0.6], { t: 'רמקול ומנוע רטט', what: 'הרמקול התחתון ומנוע הרטט שנותן את התחושה במגע ובהתראות.', issues: 'קול חלש או צורם, רטט שלא עובד, אחרי מים.', fix: 'ניקוי רשתות, בדיקה והחלפת רמקול או מנוע רטט.', heat: 0.2 });
+      add('port', port, [0, -0.9, 0], { t: 'שקע טעינה ומיקרופון', what: 'השקע שדרכו נטען המכשיר ועובר מידע, ולצידו המיקרופון הראשי.', issues: 'טוען רק בזווית, לא נטען, לא שומעים אותי בשיחה.', fix: 'ניקוי מקצועי או החלפת שקע טעינה.', heat: 0.35 });
+      add('sim', sim, [0.9, 0, 0], { t: 'מגש SIM', what: 'המגש שמחזיק את כרטיס הסים.', issues: 'אין קליטה, "אין SIM", מגש תקוע.', fix: 'בדיקת המגש והקורא, ניקוי או החלפה.', heat: 0.15 });
+      add('coil', coil, [0, 0, -0.55], { t: 'טעינה אלחוטית', what: 'סליל נחושת ומגנטים שמאפשרים טעינה בלי כבל.', issues: 'לא נטען על משטח אלחוטי אחרי נפילה.', fix: 'בדיקת הסליל והחיבור שלו, החלפה כשצריך.', heat: 0.5 });
+      add('back', back, [1.9, -0.25, -0.9], { t: 'גב המכשיר', what: 'גב זכוכית או מתכת שמגן על החלקים הפנימיים.', issues: 'גב סדוק אחרי נפילה.', fix: 'החלפת גב, ומגנים או כיסויים להגנה.', heat: 0.2, outer: true });
+      add(null, frame, null, { outer: true, heat: 0.25 });
+    },
+    symptoms: [
+      { t: 'לא נטען / רק בזווית', p: ['port', 'battery', 'board'], c: 'מתחילים בניקוי השקע ובבדיקה עם כבל ומטען תקינים. אם זה לא עוזר, בודקים את השקע, את הסוללה ואת מעגל הטעינה בלוח.' },
+      { t: 'הסוללה נגמרת מהר', p: ['battery', 'board'], c: 'בודקים את מצב הסוללה ואילו אפליקציות צורכות הכי הרבה. סוללה שחוקה מחליפים.' },
+      { t: 'מסך שבור או מגע לא עובד', p: ['screen'], c: 'בודקים שהלוח והחיישנים תקינים, ומחליפים מסך ומחברים בזהירות את הכבלים.' },
+      { t: 'נפל למים', p: ['board', 'battery', 'port', 'audio'], c: 'לא מטעינים ולא מדליקים. פותחים, מנקים את הלוח מקורוזיה ובודקים כל רכיב. כמה שמהר יותר, הסיכוי טוב יותר.' },
+      { t: 'לא שומעים אותי / אותם', p: ['port', 'audio', 'board'], c: 'בודקים את המיקרופון שליד השקע ואת הרמקול, מנקים רשתות ובודקים חיבורים.' },
+      { t: 'מצלמה מטושטשת', p: ['camera', 'back'], c: 'בודקים את זכוכית העדשה ואת מודול המצלמה, ומחליפים את מה שפגוע.' },
+      { t: 'מתחמם מאוד', p: ['board', 'battery', 'coil'], c: 'בודקים סוללה, טעינה ותהליכים ברקע. חום חריג יכול להעיד על תקלה בלוח.' },
+      { t: 'לא נדלק', p: ['battery', 'board', 'screen'], c: 'בודקים טעינה, סוללה ומסך (לפעמים המכשיר דולק והמסך לא). אחר כך בודקים את הלוח.' }
+    ],
+    tour: { kind: 'teardown', t: 'פירוק כמו טכנאי', steps: [
+      { p: ['screws'], d: 'מכבים את המכשיר ומוציאים את שני הברגים שליד שקע הטעינה.' },
+      { p: ['screen'], d: 'מחממים את שולי המסך כדי לרכך את הדבק, ומפרידים אותו בעדינות עם פטמת יניקה וכלי פלסטיק.' },
+      { p: ['battery'], d: 'הדבר הראשון בפנים: מנתקים את מחבר הסוללה, כדי לעבוד בלי מתח על הלוח.' },
+      { p: ['audio'], d: 'מוציאים את הרמקול ומנוע הרטט.' },
+      { p: ['camera'], d: 'משחררים את מודול המצלמות.' },
+      { p: ['board', 'sim'], d: 'מוציאים את לוח האם. כאן עושים אבחון במיקרוסקופ, ניקוי נזקי מים ועבודות הלחמה.' },
+      { p: ['port', 'coil', 'back'], d: 'בסוף נשארים שקע הטעינה, סליל הטעינה האלחוטית והגב. מרכיבים חזרה בסדר הפוך ובודקים כל פונקציה.' }
+    ] }
   },
+
   laptop: {
-    label: 'מחשב נייד', cam: [3.2, 2.4, 4.4],
+    label: 'מחשב נייד', cam: [3.2, 2.6, 4.4], floor: 1.5,
     build(add) {
-      const base = rbox(3.2, 0.16, 2.2, 0.05, M.alu()); base.position.y = -0.08;
+      const base = rbox(3.2, 0.12, 2.2, 0.05, M.alu()); base.position.y = -0.06;
+      const bottom = new THREE.Group(); bottom.add(rbox(3.2, 0.04, 2.2, 0.04, M.alu(0x7d8189)));
+      for (let i = 0; i < 18; i++) { const v = box(0.04, 0.01, 0.42, M.black()); v.position.set(-1.0 + i * 0.07, -0.022, -0.5); bottom.add(v); }
+      [[-1.3, 0.85], [1.3, 0.85], [-1.3, -0.85], [1.3, -0.85]].forEach(([x, z]) => { const f = cyl(0.09, 0.03, M.rubber(), 16); f.position.set(x, -0.03, z); bottom.add(f); });
+      bottom.position.y = -0.15;
       const lid = new THREE.Group(); const lidBox = rbox(3.2, 0.08, 2.1, 0.05, M.alu()); lidBox.position.z = -1.05; lid.add(lidBox);
-      const disp = box(2.95, 0.01, 1.85, new THREE.MeshStandardMaterial({ color: 0x0a0b10, emissive: 0x2a0508, emissiveIntensity: 1 })); disp.position.set(0, 0.045, -1.05); lid.add(disp);
+      const lt = screenTexL(); const disp = new THREE.Mesh(new THREE.PlaneGeometry(2.95, 1.85), new THREE.MeshStandardMaterial({ map: lt, emissive: 0xffffff, emissiveMap: lt, emissiveIntensity: 0.6, roughness: 0.15 })); disp.rotation.x = -Math.PI / 2; disp.position.set(0, 0.042, -1.05); lid.add(disp);
+      const hinge = cyl(0.06, 2.4, M.dark(), 16); hinge.rotation.z = Math.PI / 2; lid.add(hinge);
       lid.position.set(0, 0.02, -1.08); lid.rotation.x = 1.3;
-      const kb = new THREE.Group(); const deck = box(2.9, 0.03, 1.0, M.dark()); kb.add(deck);
+      const kb = new THREE.Group(); kb.add(box(2.9, 0.03, 1.0, M.dark()));
       for (let r = 0; r < 5; r++) for (let c = 0; c < 13; c++) { const k = rbox(0.19, 0.03, 0.15, 0.02, M.black()); k.position.set(-1.32 + c * 0.22, 0.03, -0.38 + r * 0.19); kb.add(k); }
+      const pad = rbox(1.0, 0.012, 0.62, 0.04, M.dark()); pad.position.set(0, 0.012, 0.85); kb.add(pad);
       kb.position.set(0, 0.03, -0.45);
-      const board = box(2.6, 0.03, 1.2, M.pcb()); board.position.set(0, -0.03, -0.3);
-      const ssd = box(0.8, 0.03, 0.22, M.pcb()); const ssdl = box(0.5, 0.005, 0.18, M.dark()); ssdl.position.y = 0.018; ssd.add(ssdl); ssd.position.set(0.7, 0.0, 0.0);
-      const ram = new THREE.Group(); [0, 0.2].forEach(z => { const s = box(0.9, 0.03, 0.17, M.pcb()); s.position.z = z; const ch = box(0.7, 0.01, 0.12, M.gold()); ch.position.y = 0.02; s.add(ch); ram.add(s); }); ram.position.set(-0.6, 0.0, -0.05);
-      const cool = new THREE.Group(); const f = fan(0.32); f.rotation.x = -Math.PI / 2; cool.add(f); const pipe = box(1.1, 0.04, 0.08, M.copper()); pipe.position.set(0.55, 0.0, 0.0); cool.add(pipe); cool.position.set(-0.95, 0.02, -0.6);
-      const batt = rbox(2.4, 0.06, 0.55, 0.03, M.dark()); batt.position.set(0, -0.06, 0.62);
-      add('keyboard', kb, [0, 1.6, 0], 'מקלדת ומשטח', 'מקלדת ומשטח מגע שמחוברים ללוח.', 'מקשים שלא עובדים, נוזל שנשפך על המקלדת.', 'ניקוי והחלפת מקלדת.');
-      add('ssd', ssd, [1.0, 0.9, 0.4], 'כונן SSD', 'האחסון שעליו יושבים מערכת ההפעלה והקבצים.', 'מחשב איטי (במיוחד עם דיסק ישן), שגיאות אתחול.', 'שדרוג ל־SSD מהיר והעברת כל המידע.');
-      add('ram', ram, [-0.6, 0.9, 0.5], 'זיכרון RAM', 'זיכרון עבודה שמאפשר להריץ כמה תוכנות יחד.', 'תקיעות כשפותחים הרבה לשוניות או תוכנות.', 'בודקים התאמה ומשדרגים זיכרון כשאפשר.');
-      add('cooling', cool, [-0.8, 1.0, -0.5], 'מאוורר וקירור', 'מאוורר וצינורות נחושת שמוציאים את החום מהמעבד.', 'רעש, התחממות, כיבוי פתאומי.', 'ניקוי אבק והחלפת משחה תרמית.');
-      add('battery', batt, [0, 0.5, 1.1], 'סוללה', 'סוללת ליתיום מובנית.', 'המחשב לא מחזיק בלי מטען, סוללה נפוחה.', 'החלפת סוללה מתאימה לדגם.');
-      add('screen', lid, [0, 0.3, -0.9], 'מסך וציר', 'המסך, הכבל והצירים שמחזיקים אותו.', 'מסך שבור, הבהובים, ציר שבור.', 'החלפת מסך או צירים.');
-      add('board', board, [0, 0.25, 0], 'לוח אם', 'מעבד, בקרים ומעגלי טעינה.', 'לא נדלק, לא נטען, תקלות אחרי נוזלים.', 'אבחון ותיקון ברמת הלוח.');
-      add(null, base);
-    }
+      const board = box(2.6, 0.03, 1.2, M.pcb()); board.position.set(0, -0.04, -0.3);
+      const ssd = box(0.8, 0.03, 0.22, M.pcb()); const ssdl = box(0.5, 0.005, 0.18, M.dark()); ssdl.position.y = 0.018; ssd.add(ssdl); ssd.position.set(0.7, -0.01, 0.0);
+      const ram = new THREE.Group(); [0, 0.2].forEach(z => { const s = box(0.9, 0.03, 0.17, M.pcb()); s.position.z = z; const ch = box(0.7, 0.01, 0.12, M.gold()); ch.position.y = 0.02; s.add(ch); ram.add(s); }); ram.position.set(-0.6, -0.01, -0.05);
+      const wifi = new THREE.Group(); wifi.add(box(0.3, 0.02, 0.22, M.pcb())); [-0.06, 0.06].forEach(x => { const a = cyl(0.02, 0.02, M.gold(), 10); a.position.set(x, 0.02, 0.06); wifi.add(a); }); wifi.position.set(1.25, -0.01, -0.45);
+      const cool = new THREE.Group(); const f = fan(0.32); f.rotation.x = -Math.PI / 2; cool.add(f);
+      [0, 0.12].forEach(z => { const pipe = box(1.5, 0.035, 0.07, M.copper()); pipe.position.set(0.75, 0.0, z - 0.06); cool.add(pipe); });
+      const plate = box(0.4, 0.02, 0.4, M.copper()); plate.position.set(1.1, -0.01, 0); cool.add(plate);
+      cool.position.set(-0.95, 0.03, -0.6);
+      const batt = new THREE.Group(); [-0.9, 0, 0.9].forEach(x => batt.add(at(rbox(0.85, 0.06, 0.55, 0.03, M.dark()), x, 0, 0))); batt.position.set(0, -0.07, 0.62);
+      const spk = new THREE.Group(); [-1.4, 1.4].forEach(x => spk.add(at(rbox(0.25, 0.05, 0.5, 0.02, M.grille()), x, 0, 0))); spk.position.set(0, -0.05, 0.55);
+      const sc = screws([[-1.45, -0.18, 0.95], [1.45, -0.18, 0.95], [-1.45, -0.18, -0.95], [1.45, -0.18, -0.95], [0, -0.18, -0.95], [-0.7, -0.18, 0.95], [0.7, -0.18, 0.95]], 0.04, 0.07, '-y');
+      add('screws', sc, [0, -2.0, 0], { t: 'ברגי המכסה', what: 'ברגים קטנים שמחזיקים את המכסה התחתון, לפעמים באורכים שונים.', issues: 'בורג חסר גורם לרעשים ולמכסה שמתרומם.', fix: 'מסמנים כל בורג במקום שלו ומחזירים בדיוק.', heat: 0.1 });
+      add('bottom', bottom, [0, -1.4, 0], { t: 'מכסה תחתון', what: 'הפאנל שמגן על הרכיבים, עם פתחי אוורור ורגליות גומי.', issues: 'פתחי אוורור סתומים באבק, רגליות שנפלו.', fix: 'פתיחה בטוחה, ניקוי אבק והחלפת רגליות.', heat: 0.25, outer: true });
+      add('keyboard', kb, [0, 1.6, 0], { t: 'מקלדת ומשטח מגע', what: 'מקלדת ומשטח מגע שמחוברים ללוח בכבלים שטוחים.', issues: 'מקשים שלא עובדים, נוזל שנשפך על המקלדת.', fix: 'ניקוי והחלפת מקלדת.', heat: 0.25, outer: true });
+      add('ssd', ssd, [1.0, 0.95, 0.4], { t: 'כונן SSD', what: 'האחסון שעליו יושבים מערכת ההפעלה והקבצים.', issues: 'מחשב איטי (במיוחד עם דיסק ישן), שגיאות אתחול.', fix: 'שדרוג ל־SSD מהיר והעברת כל המידע.', heat: 0.55 });
+      add('ram', ram, [-0.6, 0.95, 0.5], { t: 'זיכרון RAM', what: 'זיכרון עבודה שמאפשר להריץ כמה תוכנות יחד.', issues: 'תקיעות כשפותחים הרבה לשוניות או תוכנות.', fix: 'בודקים התאמה ומשדרגים זיכרון כשאפשר.', heat: 0.5 });
+      add('wifi', wifi, [0.8, 0.9, -0.2], { t: 'כרטיס רשת אלחוטית', what: 'הכרטיס שאחראי על WiFi ו־Bluetooth, עם כבלי אנטנה.', issues: 'WiFi שמתנתק או לא מופיע, קליטה חלשה.', fix: 'בדיקת כבלי אנטנה, דרייברים והחלפת כרטיס.', heat: 0.45 });
+      add('cooling', cool, [-0.8, 1.15, -0.5], { t: 'מאוורר וצינורות חום', what: 'מאוורר וצינורות נחושת שמוציאים את החום מהמעבד ומכרטיס המסך.', issues: 'רעש, התחממות, כיבוי פתאומי.', fix: 'ניקוי אבק והחלפת משחה תרמית.', heat: 1 });
+      add('battery', batt, [0, 0.55, 1.15], { t: 'סוללה', what: 'סוללת ליתיום מובנית, בכמה תאים.', issues: 'המחשב לא מחזיק בלי מטען, סוללה נפוחה שמרימה את המשטח.', fix: 'החלפת סוללה מתאימה לדגם.', heat: 0.4 });
+      add('speakers', spk, [0, 0.45, 0.9], { t: 'רמקולים', what: 'שני רמקולים קטנים בצדדים.', issues: 'קול חלש, צרימות, צד אחד שלא עובד.', fix: 'בדיקת חיבורים והחלפת רמקולים.', heat: 0.2 });
+      add('screen', lid, [0, 0.35, -1.0], { t: 'מסך וצירים', what: 'המסך, הכבל שעובר בציר והצירים שמחזיקים אותו.', issues: 'מסך שבור, הבהובים, ציר שבור או קשה.', fix: 'החלפת מסך, כבל מסך או צירים.', heat: 0.3 });
+      add('board', board, [0, 0.3, 0], { t: 'לוח אם', what: 'מעבד, בקרים ומעגלי טעינה, הכול על לוח אחד.', issues: 'לא נדלק, לא נטען, תקלות אחרי נוזלים.', fix: 'אבחון ותיקון ברמת הלוח.', heat: 0.85 });
+      add(null, base, null, { outer: true, heat: 0.3 });
+    },
+    symptoms: [
+      { t: 'איטי מאוד', p: ['ssd', 'ram', 'cooling'], c: 'בודקים את מצב הכונן ואת הזיכרון. ברוב המחשבים הישנים מעבר ל־SSD ותוספת זיכרון עושים את ההבדל הכי גדול.' },
+      { t: 'מתחמם ונכבה', p: ['cooling', 'board', 'bottom'], c: 'פותחים, מנקים אבק מהמאוורר ומפתחי האוורור ומחליפים משחה תרמית.' },
+      { t: 'לא נדלק', p: ['battery', 'board', 'screen'], c: 'בודקים מטען, סוללה ומסך, ואחר כך את מעגל הטעינה בלוח.' },
+      { t: 'מסך שחור או מהבהב', p: ['screen', 'board'], c: 'בודקים עם מסך חיצוני כדי להבין אם הבעיה במסך, בכבל או בלוח.' },
+      { t: 'נשפך משהו על המקלדת', p: ['keyboard', 'board', 'battery'], c: 'מכבים מיד ומנתקים מטען. פותחים, מנתקים סוללה ומנקים את הלוח לפני שנוצרת קורוזיה.' },
+      { t: 'לא מחזיק סוללה', p: ['battery'], c: 'בודקים את בריאות הסוללה ומחליפים בסוללה מתאימה לדגם.' },
+      { t: 'אין WiFi', p: ['wifi', 'board'], c: 'בודקים דרייברים, כבלי אנטנה ואת כרטיס הרשת.' }
+    ],
+    tour: { kind: 'teardown', t: 'פירוק כמו טכנאי', steps: [
+      { p: ['screws'], d: 'מכבים לגמרי ומוציאים את ברגי המכסה התחתון. מסמנים איפה היה כל בורג.' },
+      { p: ['bottom'], d: 'מרימים את המכסה התחתון בעזרת כלי פלסטיק, בלי לשבור תפסים.' },
+      { p: ['battery'], d: 'מנתקים את הסוללה לפני כל עבודה בפנים.' },
+      { p: ['ssd', 'ram', 'wifi'], d: 'כאן נמצאים רכיבי השדרוג: כונן SSD, זיכרון וכרטיס הרשת.' },
+      { p: ['cooling'], d: 'מוציאים את מערך הקירור, מנקים אבק ומחליפים משחה תרמית על המעבד.' },
+      { p: ['speakers', 'board'], d: 'מוציאים רמקולים ולוח אם כשצריך תיקון ברמת הלוח.' },
+      { p: ['keyboard', 'screen'], d: 'בסוף נשארים המקלדת והמסך. מרכיבים חזרה ובודקים חום, סוללה, מסך ומקלדת.' }
+    ] }
   },
+
   pc: {
-    label: 'מחשב גיימינג', cam: [4.2, 2.2, 4.6],
+    label: 'מחשב גיימינג', cam: [4.2, 2.2, 4.6], floor: 0.6,
     build(add) {
       const caseG = new THREE.Group();
-      const shell = rbox(2.0, 3.6, 3.6, 0.06, M.dark()); shell.position.x = -0.1; shell.scale.x = 0.04; shell.position.x = -1.0; caseG.add(shell);
-      [[0, 1.8, 0, 2.0, 0.05, 3.6], [0, -1.8, 0, 2.0, 0.05, 3.6], [0, 0, -1.8, 2.0, 3.6, 0.05]].forEach(([x, y, z, w, h, d]) => { const p = box(w, h, d, M.dark()); p.position.set(x, y, z); caseG.add(p); });
+      const back = box(0.06, 3.6, 3.6, M.dark()); back.position.x = -1.0; caseG.add(back);
+      [[0, 1.8, 0, 2.0, 0.05, 3.6], [0, -1.8, 0, 2.0, 0.05, 3.6], [0, 0, -1.8, 2.0, 3.6, 0.05]].forEach(([x, y, z, w, h, d]) => caseG.add(at(box(w, h, d, M.dark()), x, y, z)));
+      const shroud = box(1.9, 0.08, 3.5, M.dark()); shroud.position.set(0, -1.0, 0); caseG.add(shroud);
+      const rgb = box(0.02, 3.5, 0.03, M.emis(RED, 2.2)); rgb.position.set(0.98, 0, 1.78); caseG.add(rgb);
       const glass = box(0.02, 3.55, 3.55, M.tint()); glass.position.x = 1.0;
-      const board = box(0.04, 2.8, 2.4, M.pcb()); board.position.set(-0.92, 0.25, -0.35);
-      const gpu = new THREE.Group(); const gb = rbox(0.5, 0.42, 2.3, 0.04, M.dark()); gpu.add(gb);
+      const board = new THREE.Group(); board.add(box(0.04, 2.8, 2.4, M.pcb()));
+      const vrm = box(0.12, 0.25, 1.2, M.alu(0x55585f)); vrm.position.set(0.08, 1.15, -0.1); board.add(vrm);
+      const io = box(0.14, 0.9, 0.3, M.alu(0x3a3c42)); io.position.set(0.09, 0.8, -1.1); board.add(io);
+      board.position.set(-0.92, 0.25, -0.35);
+      const gpu = new THREE.Group(); gpu.add(rbox(0.5, 0.42, 2.3, 0.04, M.dark()));
       [-0.65, 0.05, 0.75].forEach(z => { const f = fan(0.2, M.black(), 7); f.rotation.x = Math.PI / 2; f.position.set(0, -0.22, z); gpu.add(f); });
-      const strip = box(0.51, 0.03, 1.8, M.emis(0x7a5cff, 2)); strip.position.y = 0.2; gpu.add(strip);
+      gpu.add(at(box(0.51, 0.03, 1.8, M.emis(0x7a5cff, 2)), 0, 0.2, 0));
+      gpu.add(at(box(0.45, 0.1, 2.2, M.alu(0x6a6d75)), 0, 0.26, 0));
       gpu.position.set(-0.55, -0.35, -0.2);
       const cpu = new THREE.Group(); const block = cyl(0.36, 0.18, M.alu()); block.rotation.z = Math.PI / 2; cpu.add(block); const ring = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.025, 8, 40), M.emis(RED, 2.4)); ring.rotation.y = Math.PI / 2; ring.position.x = 0.1; cpu.add(ring);
+      [-0.15, 0.15].forEach(z => { const tube = cyl(0.04, 1.6, M.rubber(), 12); tube.position.set(0.05, 0.75, z); cpu.add(tube); });
       cpu.position.set(-0.78, 0.85, -0.3);
-      const ram = new THREE.Group(); [0, 0.14, 0.28, 0.42].forEach(z => { const s = box(0.3, 1.0, 0.04, M.dark()); s.position.z = z; const l = box(0.31, 0.06, 0.045, M.emis(z % 0.28 === 0 ? GOLD : RED, 2.2)); l.position.y = 0.5; s.add(l); ram.add(s); });
+      const rad = new THREE.Group(); rad.add(box(1.7, 0.12, 0.5, M.dark())); [-0.45, 0.45].forEach(x => { const f = fan(0.2, M.black(), 7); f.rotation.x = Math.PI / 2; f.position.set(x, -0.1, 0); rad.add(f); }); rad.position.set(0, 1.65, -0.3);
+      const ram = new THREE.Group(); [0, 0.14, 0.28, 0.42].forEach(z => { const s = box(0.3, 1.0, 0.04, M.dark()); s.position.z = z; s.add(at(box(0.31, 0.06, 0.045, M.emis(z % 0.28 === 0 ? GOLD : RED, 2.2)), 0, 0.5, 0)); ram.add(s); });
       ram.position.set(-0.75, 0.85, 0.35);
-      const psu = rbox(1.6, 0.7, 1.4, 0.05, M.black()); psu.position.set(-0.1, -1.4, -0.95);
-      const nvme = box(0.03, 0.18, 0.7, M.gold()); nvme.position.set(-0.88, 0.0, 0.5);
+      const psu = new THREE.Group(); psu.add(rbox(1.6, 0.7, 1.4, 0.05, M.black())); const pf = fan(0.25, M.black(), 9); pf.rotation.x = Math.PI / 2; pf.position.set(0, 0.36, 0); psu.add(pf); psu.position.set(-0.1, -1.4, -0.95);
+      const nvme = new THREE.Group(); nvme.add(box(0.03, 0.18, 0.7, M.pcb())); nvme.add(at(box(0.04, 0.16, 0.6, M.alu(0x4a4d55)), 0.03, 0, 0)); nvme.position.set(-0.86, 0.0, 0.5);
       const fans = new THREE.Group(); [0.9, -0.1].forEach(y => { const f = fan(0.42, M.emis(0x3a2a66, 0.8), 9); f.rotation.y = Math.PI / 2; f.position.set(0, y, 0); fans.add(f); }); fans.position.set(-0.1, 0.2, 1.74); fans.rotation.y = Math.PI / 2;
-      add('gpu', gpu, [1.6, -0.3, 0.2], 'כרטיס מסך', 'מעבד גרפי שמריץ משחקים, עריכת וידאו ובינה מלאכותית.', 'קריסות במשחקים, ארטיפקטים, מאווררים רועשים.', 'התקנה, החלפת משחה תרמית ושדרוג לכרטיס מתאים.');
-      add('cpu', cpu, [1.4, 0.7, 0], 'מעבד וקירור', 'המעבד והקירור שלו (מאוורר או קירור נוזלי).', 'התחממות, נפילות ביצועים, כיבויים.', 'בחירת קירור נכון, משחה תרמית והגדרות BIOS.');
-      add('ram', ram, [1.3, 0.5, 0.6], 'זיכרון RAM', 'זיכרון מהיר עם תאורה, בערוץ כפול.', 'מסך כחול, מחשב שלא עולה אחרי שדרוג.', 'התאמה ללוח, הפעלת פרופיל מהירות ובדיקות יציבות.');
-      add('nvme', nvme, [1.6, 0, 0.6], 'כונן NVMe', 'כונן SSD מהיר שמותקן ישירות על הלוח.', 'זמני טעינה ארוכים, מקום שנגמר.', 'שדרוג אחסון, התקנת Windows והעברת מידע.');
-      add('psu', psu, [0.9, -0.8, 0], 'ספק כוח', 'מספק חשמל יציב לכל הרכיבים.', 'כיבויים בעומס, ריח שרוף, מחשב שלא נדלק.', 'חישוב הספק נכון והחלפה לספק איכותי.');
-      add('fans', fans, [0, 0, 1.2], 'מאווררים וזרימת אוויר', 'מכניסים אוויר קר ומוציאים אוויר חם.', 'רעש, אבק, טמפרטורות גבוהות.', 'תכנון זרימת אוויר, ניקוי והגדרת עקומות מאווררים.');
-      add('board', board, [-0.6, 0, 0], 'לוח אם', 'מחבר את כל הרכיבים יחד.', 'יציאות שלא עובדות, בעיות אתחול.', 'הרכבה מסודרת, עדכוני BIOS וסידור כבלים.');
-      add(null, caseG); add(null, glass);
-    }
+      add('glass', glass, [1.8, 0, 0], { t: 'דופן זכוכית', what: 'דופן זכוכית מחוסמת שמראה את הרכיבים.', issues: 'שריטות, סדקים, ברגים חסרים.', fix: 'פירוק והחלפת דופן.', heat: 0.1, outer: true });
+      add('board', board, [-0.6, 0, 0], { t: 'לוח אם', what: 'מחבר את כל הרכיבים יחד, עם מייצבי מתח למעבד ופאנל חיבורים.', issues: 'יציאות שלא עובדות, בעיות אתחול.', fix: 'הרכבה מסודרת, עדכוני BIOS וסידור כבלים.', heat: 0.5 });
+      add('cpu', cpu, [1.4, 0.7, 0], { t: 'מעבד וקירור', what: 'המעבד והקירור שלו: כאן קירור נוזלי עם משאבה וצינורות לרדיאטור.', issues: 'התחממות, נפילות ביצועים, כיבויים.', fix: 'בחירת קירור נכון, משחה תרמית והגדרות BIOS.', heat: 0.95 });
+      add('rad', rad, [0.4, 1.1, 0], { t: 'רדיאטור', what: 'הרדיאטור והמאווררים שמוציאים את החום של הקירור הנוזלי.', issues: 'רעש, אבק בין הצלעות, משאבה חלשה.', fix: 'ניקוי, בדיקת זרימה והגדרת עקומת מאווררים.', heat: 0.7 });
+      add('ram', ram, [1.3, 0.5, 0.6], { t: 'זיכרון RAM', what: 'זיכרון מהיר עם תאורה, בערוץ כפול.', issues: 'מסך כחול, מחשב שלא עולה אחרי שדרוג.', fix: 'התאמה ללוח, הפעלת פרופיל מהירות ובדיקות יציבות.', heat: 0.45 });
+      add('nvme', nvme, [1.6, 0, 0.6], { t: 'כונן NVMe', what: 'כונן SSD מהיר שמותקן ישירות על הלוח, מתחת לצלעון קירור.', issues: 'זמני טעינה ארוכים, מקום שנגמר.', fix: 'שדרוג אחסון, התקנת Windows והעברת מידע.', heat: 0.6 });
+      add('gpu', gpu, [1.6, -0.3, 0.2], { t: 'כרטיס מסך', what: 'מעבד גרפי שמריץ משחקים, עריכת וידאו ובינה מלאכותית.', issues: 'קריסות במשחקים, ארטיפקטים, מאווררים רועשים.', fix: 'התקנה, החלפת משחה תרמית ושדרוג לכרטיס מתאים.', heat: 1 });
+      add('psu', psu, [0.9, -0.8, 0], { t: 'ספק כוח', what: 'מספק חשמל יציב לכל הרכיבים.', issues: 'כיבויים בעומס, ריח שרוף, מחשב שלא נדלק.', fix: 'חישוב הספק נכון והחלפה לספק איכותי.', heat: 0.6 });
+      add('fans', fans, [0, 0, 1.2], { t: 'מאווררים וזרימת אוויר', what: 'מכניסים אוויר קר מקדימה ומוציאים אוויר חם.', issues: 'רעש, אבק, טמפרטורות גבוהות.', fix: 'תכנון זרימת אוויר, ניקוי והגדרת עקומות מאווררים.', heat: 0.15 });
+      add(null, caseG, null, { outer: true, heat: 0.15 });
+    },
+    symptoms: [
+      { t: 'FPS נמוך / תקיעות', p: ['gpu', 'cpu', 'ram'], c: 'בודקים טמפרטורות, דרייברים ושהזיכרון רץ במהירות הנכונה. אחר כך מתאימים שדרוג למשחקים שלכם.' },
+      { t: 'רעש ומאווררים חזקים', p: ['fans', 'rad', 'gpu', 'psu'], c: 'מנקים אבק, בודקים מאווררים ומגדירים עקומות שקטות.' },
+      { t: 'נכבה בעומס', p: ['psu', 'cpu', 'gpu'], c: 'בודקים טמפרטורות והספק. ספק חלש או קירור לא מספיק הם החשודים הראשונים.' },
+      { t: 'מסך כחול', p: ['ram', 'nvme', 'board'], c: 'מריצים בדיקת זיכרון וכונן ובודקים דרייברים ועדכוני BIOS.' },
+      { t: 'לא עולה / אין תמונה', p: ['psu', 'board', 'ram', 'gpu'], c: 'בודקים חיבורי חשמל, זיכרון וכרטיס מסך אחד אחד עד שמוצאים את התקלה.' },
+      { t: 'טעינות ארוכות', p: ['nvme'], c: 'שדרוג לכונן NVMe מהיר והעברת המערכת.' }
+    ],
+    tour: { kind: 'build', t: 'הרכבה צעד אחר צעד', steps: [
+      { p: ['board'], d: 'מתקינים את לוח האם במארז על הספייסרים, אחרי שבחרנו רכיבים שמתאימים זה לזה.' },
+      { p: ['cpu'], d: 'מתקינים מעבד בזהירות, שמים משחה תרמית ומחברים את הקירור.' },
+      { p: ['ram'], d: 'זיכרון בערוץ כפול, בחריצים שהיצרן ממליץ עליהם.' },
+      { p: ['nvme'], d: 'כונן NVMe ישירות על הלוח, מתחת לצלעון הקירור.' },
+      { p: ['gpu'], d: 'כרטיס המסך בחריץ הראשי, עם כבלי חשמל מלאים.' },
+      { p: ['psu'], d: 'ספק כוח עם הספק נכון, וסידור כבלים מאחורי הלוח.' },
+      { p: ['rad', 'fans'], d: 'רדיאטור ומאווררים: אוויר נכנס מקדימה ויוצא מלמעלה ומאחור.' },
+      { p: ['glass'], d: 'סוגרים, מתקינים Windows ודרייברים, ומריצים בדיקות עומס וטמפרטורות.' }
+    ] }
   },
+
   console: {
-    label: 'קונסולה', cam: [3.4, 1.8, 4.0],
+    label: 'קונסולה', cam: [3.4, 1.8, 4.0], floor: 0.45,
     build(add) {
       const body = new THREE.Group();
       const core = rbox(0.5, 3.0, 2.2, 0.08, M.black()); core.position.x = -0.2; body.add(core);
+      const mb = box(0.03, 2.6, 2.0, M.pcb()); mb.position.set(0.07, 0, 0); body.add(mb);
       const shell = (s) => { const p = rbox(0.12, 3.3, 2.4, 0.1, M.white()); p.position.x = s * 0.52; return p; };
       const left = shell(-1), right = shell(1);
+      const light = box(0.02, 3.1, 0.04, M.emis(0x3d7bff, 2.2)); light.position.set(0.36, 0, 1.12);
       const fanG = fan(0.6, M.dark(), 11); fanG.rotation.y = Math.PI / 2; fanG.position.set(0.12, 0.6, 0);
-      const apu = new THREE.Group(); const hs = box(0.5, 0.9, 1.3, M.copper()); apu.add(hs); for (let i = 0; i < 10; i++) { const fin = box(0.52, 0.02, 1.3, M.alu()); fin.position.y = -0.4 + i * 0.09; apu.add(fin); } apu.position.set(0.15, -0.5, 0.1);
-      const ssd = box(0.04, 0.2, 0.8, M.gold()); ssd.position.set(0.3, -1.2, -0.5);
-      const hdmi = rbox(0.12, 0.08, 0.3, 0.02, M.alu()); hdmi.position.set(0, -1.1, -1.12);
-      const pad = new THREE.Group(); const pb = rbox(1.1, 0.25, 0.6, 0.12, M.white()); pad.add(pb);
+      const apu = new THREE.Group(); apu.add(box(0.5, 0.9, 1.3, M.copper())); for (let i = 0; i < 10; i++) apu.add(at(box(0.52, 0.02, 1.3, M.alu()), 0, -0.4 + i * 0.09, 0)); apu.position.set(0.15, -0.5, 0.1);
+      const psu = rbox(0.3, 0.8, 0.9, 0.04, M.dark()); psu.position.set(0.12, 1.05, -0.55);
+      const ssd = new THREE.Group(); ssd.add(box(0.04, 0.2, 0.8, M.pcb())); ssd.add(at(box(0.05, 0.16, 0.5, M.dark()), 0.02, 0, 0)); ssd.position.set(0.3, -1.2, -0.5);
+      const hdmi = new THREE.Group(); hdmi.add(rbox(0.12, 0.08, 0.3, 0.02, M.alu())); [-0.06, 0.06].forEach(z => hdmi.add(at(box(0.03, 0.02, 0.02, M.gold()), 0.05, -0.05, z))); hdmi.position.set(0, -1.1, -1.12);
+      const pad = new THREE.Group(); pad.add(rbox(1.1, 0.25, 0.6, 0.12, M.white()));
       [-0.3, 0.3].forEach(x => { const s = cyl(0.09, 0.12, M.black()); s.position.set(x, 0.17, 0.08); pad.add(s); });
+      const tp = rbox(0.4, 0.02, 0.25, 0.04, M.dark()); tp.position.set(0, 0.13, -0.12); pad.add(tp);
       pad.position.set(1.8, -1.5, 0.8); pad.rotation.y = -0.4;
-      add('fan', fanG, [1.4, 0.5, 0], 'מאוורר', 'מאוורר גדול שמקרר את כל הקונסולה.', 'רעש של מטוס, הקונסולה נכבית באמצע משחק.', 'פירוק, ניקוי אבק ובדיקת המאוורר.');
-      add('apu', apu, [1.3, -0.3, 0.6], 'מעבד וגוף קירור', 'שבב שמשלב מעבד וכרטיס מסך, עם גוף קירור מנחושת.', 'התחממות יתר, תקיעות.', 'החלפת חומר תרמי וניקוי יסודי.');
-      add('ssd', ssd, [1.2, -0.4, -0.6], 'אחסון', 'כונן פנימי שעליו יושבים המשחקים.', 'מקום שנגמר, שגיאות התקנה.', 'הרחבת אחסון בכונן מתאים.');
-      add('hdmi', hdmi, [0.2, -0.2, -1.0], 'יציאת HDMI', 'היציאה שמעבירה תמונה וקול לטלוויזיה.', 'אין תמונה, יציאה עקומה או שבורה.', 'החלפת יציאת HDMI.');
-      add('pad', pad, [0.6, 0.3, 0.4], 'בקר', 'הבקר האלחוטי עם סטיקים וכפתורים.', 'סטיק שזז לבד (דריפט), כפתורים תקועים, סוללה.', 'ניקוי, החלפת סטיק או סוללה.');
-      add('shell', right, [2.6, 0.7, -0.6], 'מעטפת', 'הפנלים החיצוניים שנפתחים לגישה פנימה.', 'שריטות וסדקים.', 'פתיחה בטוחה והחלפת פנלים.');
-      add(null, left); add(null, body);
-    }
+      const sc = screws([[0.6, 1.4, -1.0], [0.6, -1.4, -1.0], [0.6, 0, 1.15]], 0.04, 0.08, 'x');
+      add('shell', right, [2.6, 0.7, -0.6], { t: 'מעטפת', what: 'הפנלים החיצוניים שנפתחים לגישה פנימה.', issues: 'שריטות וסדקים.', fix: 'פתיחה בטוחה והחלפת פנלים.', heat: 0.1, outer: true });
+      add('screws', sc, [1.9, 0, 0], { t: 'ברגים ומגנים', what: 'ברגים שמחזיקים את המגנים הפנימיים ואת המאוורר.', issues: 'ברגים חסרים אחרי פתיחה לא מקצועית.', fix: 'פירוק מסודר והחזרה של כל בורג למקומו.', heat: 0.1 });
+      add('fan', fanG, [1.4, 0.5, 0], { t: 'מאוורר', what: 'מאוורר גדול שמקרר את כל הקונסולה.', issues: 'רעש של מטוס, הקונסולה נכבית באמצע משחק.', fix: 'פירוק, ניקוי אבק ובדיקת המאוורר.', heat: 0.2 });
+      add('psu', psu, [1.2, 0.6, -0.4], { t: 'ספק כוח פנימי', what: 'ספק הכוח שמובנה בקונסולה.', issues: 'לא נדלקת, נכבית לבד, ריח שרוף.', fix: 'בדיקת ספק והחלפה כשצריך.', heat: 0.6 });
+      add('apu', apu, [1.3, -0.3, 0.6], { t: 'מעבד וגוף קירור', what: 'שבב שמשלב מעבד וכרטיס מסך, עם גוף קירור מנחושת.', issues: 'התחממות יתר, תקיעות.', fix: 'החלפת חומר תרמי וניקוי יסודי.', heat: 1 });
+      add('ssd', ssd, [1.2, -0.4, -0.6], { t: 'אחסון', what: 'כונן פנימי שעליו יושבים המשחקים, ולפעמים חריץ להרחבה.', issues: 'מקום שנגמר, שגיאות התקנה.', fix: 'הרחבת אחסון בכונן מתאים.', heat: 0.5 });
+      add('hdmi', hdmi, [0.2, -0.25, -1.1], { t: 'יציאת HDMI', what: 'היציאה שמעבירה תמונה וקול לטלוויזיה, מולחמת ללוח.', issues: 'אין תמונה, יציאה עקומה או שבורה.', fix: 'החלפת יציאת HDMI בהלחמה מדויקת.', heat: 0.3 });
+      add('pad', pad, [0.6, 0.3, 0.4], { t: 'בקר', what: 'הבקר האלחוטי עם סטיקים, כפתורים וסוללה.', issues: 'סטיק שזז לבד (דריפט), כפתורים תקועים, סוללה.', fix: 'ניקוי, החלפת סטיק או סוללה.', heat: 0.1 });
+      add(null, left, null, { outer: true, heat: 0.1 }); add(null, body, null, { heat: 0.4 }); add(null, light, null, { heat: 0.1 });
+    },
+    symptoms: [
+      { t: 'אין תמונה בטלוויזיה', p: ['hdmi', 'apu'], c: 'בודקים כבל, טלוויזיה ומצב בטוח. אחר כך בודקים את יציאת ה־HDMI ואת השבב שמאחוריה במיקרוסקופ.' },
+      { t: 'רעש ומתחממת', p: ['fan', 'apu'], c: 'פותחים, מנקים את המאוורר ואת גוף הקירור ומחליפים חומר תרמי.' },
+      { t: 'נכבית באמצע משחק', p: ['apu', 'fan', 'psu'], c: 'בודקים חום ואוורור, ואז את ספק הכוח.' },
+      { t: 'בקר זז לבד', p: ['pad'], c: 'ניקוי או החלפת מודול הסטיק.' },
+      { t: 'לא נדלקת', p: ['psu', 'apu'], c: 'בודקים כבל חשמל וספק כוח, ואז את הלוח.' },
+      { t: 'אין מקום למשחקים', p: ['ssd'], c: 'מוסיפים כונן מתאים בחריץ ההרחבה.' }
+    ],
+    tour: { kind: 'teardown', t: 'פירוק כמו טכנאי', steps: [
+      { p: ['shell'], d: 'מורידים את הפנלים החיצוניים בזהירות.' },
+      { p: ['screws'], d: 'מוציאים את הברגים שמחזיקים את המגנים והמאוורר.' },
+      { p: ['fan'], d: 'מוציאים את המאוורר ומנקים אבק מהמאוורר ומהתעלות.' },
+      { p: ['psu'], d: 'מנתקים ומוציאים את ספק הכוח.' },
+      { p: ['apu'], d: 'מגיעים לגוף הקירור של המעבד ומחליפים חומר תרמי.' },
+      { p: ['hdmi', 'ssd'], d: 'יציאת HDMI מוחלפת בהלחמה מדויקת, ואת האחסון אפשר להרחיב. מרכיבים ובודקים עם משחק.' }
+    ] }
   }
 };
 
+// צבע מפת חום: כחול, טורקיז, צהוב, אדום
+function heatColor(h) {
+  const stops = [[0, 0x1d3cff], [0.35, 0x00c8ff], [0.65, 0xffd23a], [1, 0xff2a1a]];
+  for (let i = 1; i < stops.length; i++) if (h <= stops[i][0]) {
+    const [a, ca] = stops[i - 1], [b, cb] = stops[i]; return new THREE.Color(ca).lerp(new THREE.Color(cb), (h - a) / (b - a));
+  }
+  return new THREE.Color(0xff2a1a);
+}
+
 export function createLab(root) {
+  const stage = root.querySelector('.lab-stage');
   const canvas = root.querySelector('canvas');
   const pinsBox = root.querySelector('.lab-pins');
   const info = root.querySelector('.lab-info');
   const list = root.querySelector('.lab-parts');
   const slider = root.querySelector('.lab-explode');
+  const side = root.querySelector('.lab-side');
+  const sec = root.closest('section') || root;
 
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+  // ---------- ממשק נוסף ----------
+  stage.insertAdjacentHTML('beforeend', `
+    <div class="lab-tools" role="toolbar" aria-label="מצבי תצוגה">
+      <button type="button" data-mode="xray" aria-pressed="false"><i></i>רנטגן</button>
+      <button type="button" data-mode="heat" aria-pressed="false"><i></i>מפת חום</button>
+      <button type="button" data-act="tour" class="lt-tour"><i></i><span>פירוק כמו טכנאי</span></button>
+      <button type="button" data-act="reset" aria-label="איפוס תצוגה" title="איפוס">↺</button>
+    </div>
+    <div class="lab-legend" hidden><span>קר</span><i></i><span>חם</span><small>איפה נוצר החום בזמן עבודה (הערכה כללית)</small></div>
+    <div class="lab-tip" aria-hidden="true"></div>
+    <div class="lab-tour" hidden role="region" aria-label="צעד אחר צעד">
+      <div class="lt-head"><b></b><span class="lt-count"></span><button type="button" class="lt-x" aria-label="סגירה">✕</button></div>
+      <p class="lt-text" aria-live="polite"></p>
+      <div class="lt-bar"><i></i></div>
+      <div class="lt-nav"><button type="button" class="lt-prev" aria-label="הצעד הקודם">→</button><button type="button" class="lt-play">▶ הפעלה</button><button type="button" class="lt-next" aria-label="הצעד הבא">←</button></div>
+    </div>`);
+  side.insertAdjacentHTML('afterbegin', `<div class="lab-diag"><p class="lab-diag-t">מה התקלה אצלכם?</p><div class="lab-sym" role="group" aria-label="בחירת תקלה"></div></div>`);
+  const tools = stage.querySelector('.lab-tools'), legend = stage.querySelector('.lab-legend'), tip = stage.querySelector('.lab-tip');
+  const tourBox = stage.querySelector('.lab-tour'), symBox = side.querySelector('.lab-sym');
+  const sliderWrap = stage.querySelector('.lab-slider');
+
+  // ---------- רינדור ----------
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: !MOBILE, alpha: false, powerPreference: 'high-performance' }); }
+  catch (e) { stage.insertAdjacentHTML('beforeend', '<div class="lab-fail"><p>הדפדפן הזה לא תומך בתלת־ממד. אפשר עדיין לבחור חלק מהרשימה ולקרוא עליו.</p></div>'); throw e; }
+  renderer.setPixelRatio(Math.min(devicePixelRatio, MOBILE ? 1.4 : 1.75));
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  const scene = new THREE.Scene();
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(BG); scene.fog = new THREE.Fog(BG, 14, 32);
   const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
   const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
-  const key = new THREE.DirectionalLight(0xffffff, 1.4); key.position.set(4, 6, 5); scene.add(key);
-  const rim = new THREE.PointLight(RED, 30, 12); rim.position.set(-3, 1, -3); scene.add(rim);
-  const gl2 = new THREE.PointLight(GOLD, 14, 10); gl2.position.set(3, -2, 3); scene.add(gl2);
-  // משטח ורשת
-  const grid = new THREE.GridHelper(14, 28, 0x3a1a1d, 0x1a1a20); grid.position.y = -2.1; grid.material.transparent = true; grid.material.opacity = 0.6; scene.add(grid);
+  const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(4, 7, 5); key.castShadow = true;
+  key.shadow.mapSize.set(MOBILE ? 1024 : 2048, MOBILE ? 1024 : 2048); Object.assign(key.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 25 }); key.shadow.bias = -0.0004; key.shadow.radius = 6;
+  scene.add(key);
+  const rim = new THREE.PointLight(RED, 34, 12); rim.position.set(-3, 1.5, -3); scene.add(rim);
+  const gl2 = new THREE.PointLight(GOLD, 14, 10); gl2.position.set(3, -1.5, 3); scene.add(gl2);
+  scene.add(new THREE.HemisphereLight(0x8899bb, 0x120608, 0.35));
+
+  // במה: משטח מסתובב עם טבעת אדומה, צל ורשת
+  const stageG = new THREE.Group(); scene.add(stageG);
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(4.2, 72), new THREE.MeshStandardMaterial({ color: 0x101014, metalness: 0.8, roughness: 0.42 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; stageG.add(floor);
+  const ringM = new THREE.Mesh(new THREE.TorusGeometry(4.2, 0.03, 8, 160), M.emis(RED, 3)); ringM.rotation.x = Math.PI / 2; stageG.add(ringM);
+  const ring2 = new THREE.Mesh(new THREE.TorusGeometry(3.3, 0.008, 6, 160), M.emis(GOLD, 1.6)); ring2.rotation.x = Math.PI / 2; ring2.position.y = 0.005; stageG.add(ring2);
+  const ticks = new THREE.Group(); for (let i = 0; i < 60; i++) { const t = box(0.02, 0.005, i % 5 ? 0.12 : 0.28, M.emis(i % 5 ? 0x3a1a1d : RED, i % 5 ? 0.6 : 2)); const a = i / 60 * Math.PI * 2; t.position.set(Math.cos(a) * 3.85, 0.004, Math.sin(a) * 3.85); t.rotation.y = -a + Math.PI / 2; ticks.add(t); } stageG.add(ticks);
+  const grid = new THREE.GridHelper(30, 60, 0x2a1215, 0x16161b); grid.position.y = -0.01; grid.material.transparent = true; grid.material.opacity = 0.5; stageG.add(grid);
+
+  // אבק באוויר
+  const dustN = MOBILE ? 140 : 320, dg = new THREE.BufferGeometry(), dp = new Float32Array(dustN * 3);
+  for (let i = 0; i < dustN; i++) { dp[i * 3] = (Math.random() - .5) * 12; dp[i * 3 + 1] = Math.random() * 7 - 2; dp[i * 3 + 2] = (Math.random() - .5) * 12; }
+  dg.setAttribute('position', new THREE.BufferAttribute(dp, 3));
+  const dust = new THREE.Points(dg, new THREE.PointsMaterial({ color: GOLD, size: 0.03, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending })); scene.add(dust);
+
+  // סורק רנטגן
+  const scan = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.MeshBasicMaterial({ color: 0x38d8ff, transparent: true, opacity: 0.0, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }));
+  scan.rotation.x = -Math.PI / 2; scene.add(scan);
+  const scanLine = new THREE.Mesh(new THREE.TorusGeometry(3.6, 0.012, 6, 120), new THREE.MeshBasicMaterial({ color: 0x7fe9ff, transparent: true, opacity: 0 })); scanLine.rotation.x = Math.PI / 2; scene.add(scanLine);
+
+  // אפקט זוהר
+  const composer = new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene, camera));
+  const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.42, 0.4, 0.9); composer.addPass(bloom);
+  composer.addPass(new OutputPass());
 
   const controls = new OrbitControls(camera, canvas);
   controls.enableDamping = true; controls.dampingFactor = 0.08; controls.enablePan = false;
-  controls.minDistance = 3; controls.maxDistance = 13; controls.autoRotate = true; controls.autoRotateSpeed = 0.8;
+  controls.minDistance = 2.5; controls.maxDistance = 14; controls.maxPolarAngle = Math.PI * 0.52;
+  controls.autoRotate = !REDUCE; controls.autoRotateSpeed = 0.7;
   controls.addEventListener('start', () => { controls.autoRotate = false; });
 
-  let group = null, parts = [], current = null, explode = 0, selected = -1;
+  // ---------- מצב ----------
+  let group = null, parts = [], meshes = [], current = null, selected = -1, hover = -1, baseDist = 8;
+  let xray = false, heat = false, hl = new Set(), ghost = null, tour = null;
+  const byKey = k => parts.findIndex(p => p.k === k);
 
   function load(id) {
+    stopTour(true);
     if (group) { scene.remove(group); group.traverse(o => { o.geometry?.dispose(); }); }
-    group = new THREE.Group(); parts = []; selected = -1;
+    group = new THREE.Group(); parts = []; meshes = []; selected = -1; hl = new Set(); ghost = null;
     const d = DEVICES[id];
-    d.build((k, obj, ex, title, what, issues, fix) => {
+    d.build((k, obj, ex, o = {}) => {
       group.add(obj);
-      if (!k) return;
-      obj.userData.home = obj.position.clone();
-      obj.userData.ex = new THREE.Vector3(...ex);
-      parts.push({ k, obj, title, what, issues, fix });
-      obj.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); m.userData.part = parts.length - 1; m.userData.e0 = m.material.emissive ? m.material.emissive.clone() : null; m.userData.ei0 = m.material.emissiveIntensity ?? 0; } });
+      const idx = k ? parts.length : -1;
+      if (k) { obj.userData.home = obj.position.clone(); obj.userData.ex = new THREE.Vector3(...ex); parts.push({ k, obj, e: 0, ...o }); }
+      obj.traverse(m => {
+        if (!m.isMesh) return;
+        m.castShadow = true; m.receiveShadow = true;
+        const mat = m.material.clone();
+        m.material = mat;
+        m.userData.part = idx >= 0 ? idx : undefined;
+        meshes.push({ m, idx, outer: !!o.outer, heat: o.heat ?? 0.2, normal: mat, heatMat: null, e0: mat.emissive ? mat.emissive.clone() : null, ei0: mat.emissiveIntensity ?? 0, t0: mat.transparent, o0: mat.opacity, dw0: mat.depthWrite });
+      });
     });
     scene.add(group);
     current = id;
     const bb = new THREE.Box3().setFromObject(group), ctr = bb.getCenter(new THREE.Vector3()), size = bb.getSize(new THREE.Vector3());
     group.position.sub(ctr);
-    camera.position.set(...d.cam).normalize().multiplyScalar(size.length() * 1.55 + 1.2); controls.target.set(0, 0, 0); controls.autoRotate = true;
-    pinsBox.innerHTML = parts.map((p, i) => `<button type="button" class="pin" data-i="${i}" aria-label="${p.title}"><span>${i + 1}</span></button>`).join('');
-    list.innerHTML = parts.map((p, i) => `<li><button type="button" data-i="${i}"><b>${i + 1}</b>${p.title}</button></li>`).join('');
-    info.innerHTML = `<p class="lab-hint">סובבו את ה${d.label} עם האצבע או העכבר, גררו את המחוון כדי לפרק אותו, ולחצו על מספר כדי להבין מה כל חלק עושה.</p>`;
+    stageG.position.y = -size.y / 2 - d.floor; scan.userData.y0 = stageG.position.y; scan.userData.h = size.y + d.floor + 0.6;
+    const dist = (size.length() * 1.5 + 1.4) * (camera.aspect < 0.9 ? 1.45 : camera.aspect < 1.25 ? 1.15 : 1); baseDist = dist;
+    camera.position.set(...d.cam).normalize().multiplyScalar(dist); controls.target.set(0, 0, 0); controls.autoRotate = !REDUCE;
+    pinsBox.innerHTML = parts.map((p, i) => `<button type="button" class="pin" data-i="${i}" aria-label="${p.t}"><span>${i + 1}</span></button>`).join('');
+    list.innerHTML = parts.map((p, i) => `<li><button type="button" data-i="${i}"><b>${i + 1}</b>${p.t}</button></li>`).join('');
+    symBox.innerHTML = d.symptoms.map((s, i) => `<button type="button" data-s="${i}">${s.t}</button>`).join('');
+    tools.querySelector('.lt-tour span').textContent = d.tour.t;
+    hint();
     gsap.fromTo(group.scale, { x: 0.6, y: 0.6, z: 0.6 }, { x: 1, y: 1, z: 1, duration: 0.9, ease: 'expo.out' });
     setExplode(+slider.value / 100, true);
+    paint();
   }
 
-  function setExplode(v, instant) {
-    gsap.to({ v: explode }, { v, duration: instant ? 0 : 0.6, ease: 'power2.out', onUpdate() { explode = this.targets()[0].v; } });
+  function hint() {
+    const d = DEVICES[current];
+    info.innerHTML = `<p class="lab-hint">סובבו את ה${d.label}, גררו את המחוון כדי לפרק אותו ולחצו על חלק כדי להבין מה הוא עושה. נסו גם <b>רנטגן</b>, <b>מפת חום</b> ו<b>${d.tour.t}</b>, או בחרו למעלה מה התקלה אצלכם.</p>`;
+  }
+
+  function setExplode(v, instant) { gsap.to(parts, { e: v, duration: instant ? 0 : 0.7, ease: 'power3.out', overwrite: true }); }
+
+  // צובע מחדש את כל החלקים לפי המצב: רגיל / רנטגן / חום, הדגשה והחלשה
+  function paint() {
+    meshes.forEach(r => {
+      const { m } = r;
+      if (heat) {
+        if (!r.heatMat) { const c = heatColor(r.heat); r.heatMat = new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.12 + r.heat * 0.62, roughness: 0.55, metalness: 0.1 }); r.he0 = r.heatMat.emissive.clone(); r.hei0 = r.heatMat.emissiveIntensity; }
+        m.material = r.heatMat; m.material.emissive.copy(r.he0); m.material.emissiveIntensity = r.hei0;
+      } else {
+        m.material = r.normal; if (r.e0) { m.material.emissive.copy(r.e0); m.material.emissiveIntensity = r.ei0; }
+      }
+      const mat = m.material;
+      let op = r.t0 && !heat ? r.o0 : 1, tr = !heat && r.t0, dw = heat ? true : r.dw0;
+      if ((xray || heat) && r.outer) { op = heat && !xray ? 0.13 : 0.07; tr = true; dw = false; }
+      if (ghost && r.idx >= 0 && !ghost.has(r.idx)) { op = Math.min(op, 0.16); tr = true; dw = false; }
+      if (ghost && r.idx < 0) { op = Math.min(op, 0.1); tr = true; dw = false; }
+      mat.transparent = tr; mat.opacity = op; mat.depthWrite = dw; m.castShadow = op > 0.5;
+      if (xray && !r.outer && !heat && mat.emissive && r.idx >= 0) { mat.emissive.set(0x0b4a66); mat.emissiveIntensity = 0.6; }
+      const on = r.idx >= 0 && (hl.has(r.idx) || r.idx === selected || r.idx === hover);
+      if (on && mat.emissive) { mat.emissive.set(r.idx === selected || hl.has(r.idx) ? GOLD : 0xffffff); mat.emissiveIntensity = r.idx === hover && r.idx !== selected && !hl.has(r.idx) ? 0.12 : 0.26; }
+      mat.needsUpdate = true;
+    });
+    [...pinsBox.children].forEach((b, j) => { b.classList.toggle('on', j === selected || hl.has(j)); b.classList.toggle('dim', !!ghost && !ghost.has(j)); });
+    [...list.querySelectorAll('button')].forEach((b, j) => b.classList.toggle('on', j === selected || hl.has(j)));
+  }
+
+  function focusParts(idxs, zoom = true) {
+    if (!idxs.length) return;
+    controls.autoRotate = false;
+    const c = new THREE.Vector3(), w = new THREE.Vector3();
+    idxs.forEach(i => { parts[i].obj.getWorldPosition(w); c.add(w); }); c.divideScalar(idxs.length);
+    gsap.to(controls.target, { x: c.x * 0.45, y: c.y * 0.45, z: c.z * 0.45, duration: 1, ease: 'power3.inOut' });
+    if (zoom) { const dir = camera.position.clone().sub(controls.target).normalize(); const dist = Math.max(controls.minDistance + 1.5, camera.position.distanceTo(controls.target) * 0.82); const to = c.clone().multiplyScalar(0.45).add(dir.multiplyScalar(dist)); gsap.to(camera.position, { x: to.x, y: to.y, z: to.z, duration: 1.1, ease: 'power3.inOut' }); }
+  }
+
+  function partCard(i) {
+    const p = parts[i];
+    return `<h3><span>${i + 1}</span>${p.t}</h3><p>${p.what}</p><dl><dt>תקלות נפוצות</dt><dd>${p.issues}</dd><dt>מה אנחנו עושים</dt><dd>${p.fix}</dd></dl>
+      ${heat ? `<p class="lab-heat-note"><i style="background:#${heatColor(p.heat ?? 0.2).getHexString()}"></i>${(p.heat ?? 0) > 0.75 ? 'אחד המקומות החמים במכשיר' : (p.heat ?? 0) > 0.45 ? 'מתחמם בעבודה רגילה' : 'נשאר יחסית קר'}</p>` : ''}
+      <a class="btn btn-wa sm" target="_blank" rel="noopener" href="https://wa.me/972504228878?text=${encodeURIComponent(`היי אפדוס, יש לי בעיה ב${DEVICES[current].label}: ${p.t}`)}">שאלו אותנו על זה בוואטסאפ</a>`;
   }
 
   function select(i) {
     root.dispatchEvent(new CustomEvent('lab:select', { bubbles: true }));
-    selected = i; const p = parts[i];
-    parts.forEach((q, j) => q.obj.traverse(m => {
-      if (!m.isMesh || !m.material.emissive) return;
-      const on = j === i;
-      m.material.emissive.set(on ? GOLD : (m.userData.e0 || new THREE.Color(0)));
-      m.material.emissiveIntensity = on ? 0.35 : m.userData.ei0;
-    }));
-    [...pinsBox.children].forEach((b, j) => b.classList.toggle('on', j === i));
-    [...list.querySelectorAll('button')].forEach((b, j) => b.classList.toggle('on', j === i));
-    info.innerHTML = `<h3><span>${i + 1}</span>${p.title}</h3><p>${p.what}</p><dl><dt>תקלות נפוצות</dt><dd>${p.issues}</dd><dt>מה אנחנו עושים</dt><dd>${p.fix}</dd></dl>
-      <a class="btn btn-wa sm" target="_blank" rel="noopener" href="https://wa.me/972504228878?text=${encodeURIComponent(`היי אפדוס, יש לי בעיה ב${DEVICES[current].label}: ${p.title}`)}">שאלו אותנו על זה בוואטסאפ</a>`;
-    if (explode < 0.5) { slider.value = 70; setExplode(0.7); }
-    controls.autoRotate = false;
-    const wp = new THREE.Vector3(); p.obj.getWorldPosition(wp);
-    gsap.to(controls.target, { x: wp.x * 0.35, y: wp.y * 0.35, z: wp.z * 0.35, duration: 0.9, ease: 'power3.inOut' });
+    stopTour(); clearDiag();
+    selected = i; paint();
+    info.innerHTML = partCard(i);
+    if (parts[i].e < 0.5) { slider.value = 70; setExplode(0.7); }
+    focusParts([i]);
   }
 
+  // ---------- אבחון לפי תקלה ----------
+  function clearDiag() { if (!ghost && !hl.size) return; ghost = null; hl = new Set(); symBox.querySelectorAll('button').forEach(b => b.classList.remove('on')); }
+  function diagnose(si) {
+    stopTour(); selected = -1;
+    const s = DEVICES[current].symptoms[si];
+    const idxs = s.p.map(byKey).filter(i => i >= 0);
+    hl = new Set(idxs); ghost = new Set(idxs);
+    symBox.querySelectorAll('button').forEach((b, j) => b.classList.toggle('on', j === si));
+    parts.forEach((p, i) => gsap.to(p, { e: hl.has(i) ? 1 : 0.25, duration: 0.8, ease: 'power3.out', overwrite: true }));
+    slider.value = 60;
+    paint(); focusParts(idxs);
+    info.innerHTML = `<h3 class="lab-diag-h"><span>!</span>${s.t}</h3><p>${s.c}</p>
+      <p class="lab-chips-t">החלקים שבודקים, לפי הסדר:</p><div class="lab-chips">${idxs.map((i, n) => `<button type="button" data-i="${i}"><b>${n + 1}</b>${parts[i].t}</button>`).join('')}</div>
+      <p class="lab-note">זה כיוון כללי. את האבחון המדויק עושים במעבדה, עם המכשיר ביד.</p>
+      <a class="btn btn-wa sm" target="_blank" rel="noopener" href="https://wa.me/972504228878?text=${encodeURIComponent(`היי אפדוס, יש לי ${DEVICES[current].label} עם בעיה: ${s.t}`)}">לשלוח תמונה ולקבל הערכה</a>`;
+  }
+
+  // ---------- צעד אחר צעד ----------
+  let tourTimer = null;
+  function startTour() {
+    clearDiag(); selected = -1;
+    const d = DEVICES[current];
+    tour = { i: -1, kind: d.tour.kind, steps: d.tour.steps.map(s => ({ ...s, idx: s.p.map(byKey).filter(i => i >= 0) })) };
+    tourBox.hidden = false; sliderWrap.hidden = true; tools.querySelector('.lt-tour').classList.add('on');
+    tourBox.querySelector('.lt-head b').textContent = d.tour.t;
+    if (tour.kind === 'build') parts.forEach(p => gsap.to(p, { e: 1.25, duration: 0.8, ease: 'power3.out', overwrite: true }));
+    else parts.forEach(p => gsap.to(p, { e: 0, duration: 0.6, ease: 'power3.out', overwrite: true }));
+    gsap.to(controls.target, { x: 0, y: 0, z: 0, duration: 0.9 });
+    const to = camera.position.clone().normalize().multiplyScalar(baseDist * 1.25); gsap.to(camera.position, { x: to.x, y: to.y, z: to.z, duration: 1.1, ease: 'power3.inOut' });
+    gotoStep(0); play(true);
+  }
+  function gotoStep(n) {
+    if (!tour) return;
+    n = Math.max(0, Math.min(tour.steps.length - 1, n)); tour.i = n;
+    const done = new Set(); tour.steps.slice(0, n + 1).forEach(s => s.idx.forEach(i => done.add(i)));
+    const cur = tour.steps[n].idx;
+    parts.forEach((p, i) => {
+      const goal = tour.kind === 'build' ? (done.has(i) ? 0 : 1.25) : (done.has(i) ? 1.15 : 0);
+      gsap.to(p, { e: goal, duration: cur.includes(i) ? 1.2 : 0.6, ease: cur.includes(i) ? 'back.out(1.4)' : 'power3.out', overwrite: true });
+    });
+    hl = new Set(cur); paint(); focusParts(cur, false);
+    tourBox.querySelector('.lt-count').textContent = `שלב ${n + 1} מתוך ${tour.steps.length}`;
+    tourBox.querySelector('.lt-text').textContent = tour.steps[n].d;
+    tourBox.querySelector('.lt-bar i').style.width = `${((n + 1) / tour.steps.length) * 100}%`;
+    info.innerHTML = `<h3><span>${n + 1}</span>${cur.map(i => parts[i].t).join(' · ')}</h3><p>${tour.steps[n].d}</p>`;
+  }
+  function play(on) {
+    clearInterval(tourTimer); tourTimer = null;
+    const b = tourBox.querySelector('.lt-play');
+    if (on && !REDUCE) {
+      b.textContent = '❚❚ השהיה';
+      tourTimer = setInterval(() => { if (!tour) return; if (tour.i >= tour.steps.length - 1) { play(false); return; } gotoStep(tour.i + 1); }, 3600);
+    } else b.textContent = '▶ הפעלה';
+  }
+  function stopTour(silent) {
+    if (!tour) return;
+    play(false); tour = null; hl = new Set(); tourBox.hidden = true; sliderWrap.hidden = false; tools.querySelector('.lt-tour').classList.remove('on');
+    if (!silent) { setExplode(+slider.value / 100); paint(); hint(); }
+  }
+
+  // ---------- כפתורים ----------
+  tools.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.mode === 'xray') { xray = !xray; b.setAttribute('aria-pressed', xray); b.classList.toggle('on', xray); paint(); if (xray && !REDUCE) controls.autoRotate = false; }
+    if (b.dataset.mode === 'heat') { heat = !heat; b.setAttribute('aria-pressed', heat); b.classList.toggle('on', heat); legend.hidden = !heat; paint(); if (selected >= 0) info.innerHTML = partCard(selected); }
+    if (b.dataset.act === 'tour') tour ? stopTour() : startTour();
+    if (b.dataset.act === 'reset') { stopTour(); clearDiag(); selected = -1; xray = heat = false; legend.hidden = true; tools.querySelectorAll('[data-mode]').forEach(x => { x.classList.remove('on'); x.setAttribute('aria-pressed', 'false'); }); slider.value = 0; setExplode(0); paint(); hint(); load(current); }
+  });
+  tourBox.querySelector('.lt-next').addEventListener('click', () => { play(false); gotoStep(tour.i + 1); });
+  tourBox.querySelector('.lt-prev').addEventListener('click', () => { play(false); gotoStep(tour.i - 1); });
+  tourBox.querySelector('.lt-play').addEventListener('click', () => { if (tourTimer) play(false); else { if (tour.i >= tour.steps.length - 1) gotoStep(0); play(true); } });
+  tourBox.querySelector('.lt-x').addEventListener('click', () => stopTour());
+  symBox.addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) diagnose(+b.dataset.s); });
+  info.addEventListener('click', e => { const b = e.target.closest('.lab-chips [data-i]'); if (b) select(+b.dataset.i); });
   pinsBox.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) select(+b.dataset.i); });
   list.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) select(+b.dataset.i); });
-  slider.addEventListener('input', () => setExplode(+slider.value / 100));
-  const sec = root.closest('section') || root;
+  slider.addEventListener('input', () => { clearDiag(); paint(); setExplode(+slider.value / 100); });
   sec.querySelectorAll('[data-device]').forEach(b => b.addEventListener('click', () => {
     sec.querySelectorAll('[data-device]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); }); load(b.dataset.device);
   }));
 
-  // לחיצה ישירה על חלק בתלת־ממד
-  const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let down = null;
+  // ---------- עכבר: מעבר ולחיצה על חלק ----------
+  const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let down = null, lastMove = 0;
+  const pick = e => {
+    const r = canvas.getBoundingClientRect(); ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ptr, camera);
+    const hit = ray.intersectObject(group, true).find(h => h.object.userData.part !== undefined && h.object.material.opacity > 0.3);
+    return hit ? hit.object.userData.part : -1;
+  };
   canvas.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; });
   canvas.addEventListener('pointerup', e => {
     if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 6) return;
-    const r = canvas.getBoundingClientRect(); ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-    ray.setFromCamera(ptr, camera); const hit = ray.intersectObject(group, true).find(h => h.object.userData.part !== undefined);
-    if (hit) select(hit.object.userData.part);
+    const i = pick(e); if (i >= 0) select(i);
   });
+  canvas.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse' || e.buttons) return;
+    const now = performance.now(); if (now - lastMove < 50) return; lastMove = now;
+    const i = pick(e);
+    if (i !== hover) { hover = i; paint(); canvas.style.cursor = i >= 0 ? 'pointer' : ''; }
+    if (i >= 0) { const r = stage.getBoundingClientRect(); tip.textContent = parts[i].t; tip.style.transform = `translate(${e.clientX - r.left + 14}px, ${e.clientY - r.top + 14}px)`; tip.classList.add('on'); }
+    else tip.classList.remove('on');
+  });
+  canvas.addEventListener('pointerleave', () => { tip.classList.remove('on'); if (hover >= 0) { hover = -1; paint(); } });
 
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
-    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false); composer.setSize(w, h); bloom.resolution.set(w / 2, h / 2);
+    camera.aspect = w / h; camera.updateProjectionMatrix();
   }
   addEventListener('resize', resize);
 
   let running = false, last = 0; const v3 = new THREE.Vector3();
   function frame(t) {
     if (!running) return; requestAnimationFrame(frame);
-    const dt = Math.min(0.05, (t - last) / 1000 || 0.016); last = t;
+    const dt = Math.min(0.05, (t - last) / 1000 || 0.016); last = t; const s = t / 1000;
     controls.update();
-    parts.forEach(p => { p.obj.position.copy(p.obj.userData.home).addScaledVector(p.obj.userData.ex, explode); });
-    group?.traverse(o => { if (o.userData.rotor) o.userData.rotor.rotation.z += dt * 6; });
-    renderer.render(scene, camera);
+    parts.forEach(p => { p.obj.position.copy(p.obj.userData.home).addScaledVector(p.obj.userData.ex, p.e); });
+    group?.traverse(o => { if (o.userData.rotor) o.userData.rotor.rotation.z += dt * (heat ? 14 : 6); });
+    if (!REDUCE) {
+      ticks.rotation.y += dt * 0.05;
+      const pos = dg.attributes.position; for (let i = 0; i < dustN; i++) { let y = pos.getY(i) + dt * 0.12; if (y > 5) y = -2; pos.setY(i, y); } pos.needsUpdate = true;
+    }
+    // סורק רנטגן שעובר למעלה ולמטה
+    const sOn = xray ? 1 : 0;
+    scan.material.opacity += ((sOn ? 0.05 : 0) - scan.material.opacity) * 0.12;
+    scanLine.material.opacity += ((sOn ? 0.9 : 0) - scanLine.material.opacity) * 0.12;
+    if (scan.material.opacity > 0.002) { const y = (scan.userData.y0 ?? -2) + (Math.sin(s * 1.4) * 0.5 + 0.5) * (scan.userData.h ?? 4); scan.position.y = y; scanLine.position.y = y; }
+    // הבהוב עדין לחלקים מודגשים ולחום
+    if (hl.size || heat) meshes.forEach(r => {
+      const mat = r.m.material; if (!mat.emissive) return;
+      if (hl.has(r.idx)) mat.emissiveIntensity = 0.2 + Math.sin(s * 5) * 0.1;
+      else if (heat && r.heatMat === mat) mat.emissiveIntensity = r.hei0 * (0.85 + Math.sin(s * 3 + r.heat * 6) * 0.15);
+    });
+    ringM.material.emissiveIntensity = 2.4 + Math.sin(s * 2) * 0.6;
+    composer.render();
     const r = canvas.getBoundingClientRect();
     parts.forEach((p, i) => {
       const b = pinsBox.children[i]; if (!b) return;
       p.obj.getWorldPosition(v3); v3.project(camera);
       b.style.transform = `translate(${(v3.x * 0.5 + 0.5) * r.width}px, ${(-v3.y * 0.5 + 0.5) * r.height}px)`;
-      b.style.opacity = v3.z < 1 ? 1 : 0;
+      b.style.visibility = v3.z < 1 ? 'visible' : 'hidden';
     });
   }
   new IntersectionObserver(es => es.forEach(e => {
-    running = e.isIntersecting; if (running) { resize(); last = performance.now(); requestAnimationFrame(frame); }
+    running = e.isIntersecting; if (running) { resize(); last = performance.now(); requestAnimationFrame(frame); } else play(false);
   }), { rootMargin: '100px' }).observe(canvas);
 
   resize(); load('phone');
