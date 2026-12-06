@@ -143,7 +143,7 @@ def build(p):
     <p class="lead">{e(p['intro'][0])}</p>
     <div class="cta"><a class="btn btn-wa" href="{wa}" target="_blank" rel="noopener">הצעת מחיר בוואטסאפ</a><a class="btn btn-ghost" href="tel:+97249971888">חנות 04-9971888</a><a class="btn btn-ghost" href="tel:+972504228878">נייד 050-422-8878</a></div>
   </div>
-  <figure class="svc-demo"><video muted loop playsinline preload="none" data-src="../assets/video/{media}.mp4" poster="../assets/img/{media}.jpg" aria-hidden="true"></video><figcaption><i></i>המחשה · {e(short)}</figcaption></figure>
+  <figure class="svc-demo"><video muted loop playsinline preload="none" data-src="../assets/video/{media}.mp4" poster="../assets/img/{media}.jpg" aria-hidden="true"></video><figcaption><i></i>{e(short)}</figcaption></figure>
   </div>
 </section>
 
