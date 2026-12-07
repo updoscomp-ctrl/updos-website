@@ -14,11 +14,11 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
    לבחור תקלה ולראות אילו חלקים בודקים, ולעבור פירוק או הרכבה צעד אחר צעד כמו טכנאי.
    כל הטקסטים הם הסבר כללי בלבד: בלי מחירים, בלי זמנים ובלי הבטחות. */
 
-// במצב בהיר כל האדום במעבדה הופך לזהב (בקשת לירן)
+// במצב בהיר כל האדום במעבדה הופך לזהב (בקשת לירן, גרסה 2)
 const LIGHT0 = document.documentElement.dataset.theme === 'light';
-const RED_D = 0xff1f2d, RED_L = 0xd4a442;
+const RED_D = 0xff1f2d, RED_L = 0xd5a443;
 const RED = LIGHT0 ? RED_L : RED_D, GOLD = 0xf2c46b, BG = 0x0a0a0d;
-const RS = LIGHT0 ? '#d4a442' : '#ff1f2d';
+const RS = LIGHT0 ? '#d5a443' : '#ff1f2d';
 const RGLOW = LIGHT0 ? 'rgba(212,164,66,.55)' : 'rgba(255,31,45,.55)';
 const RD1 = LIGHT0 ? '#241a06' : '#24050a', RD2 = LIGHT0 ? '#2a1f08' : '#2a060b', RD3 = LIGHT0 ? '#2b1f06' : '#2b0308', RD4 = LIGHT0 ? '#120d04' : '#120306';
 const MOBILE = matchMedia('(max-width:820px)').matches;

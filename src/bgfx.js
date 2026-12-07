@@ -14,7 +14,7 @@ export function initBgFx() {
   const DPR = Math.min(devicePixelRatio || 1, 2);
   const COLS = [[255, 255, 255], [255, 255, 255], [255, 255, 255], [242, 196, 107], [255, 120, 125]];
   // מצב בהיר: כוכבי זהב, גרפיט ומעט אדום, בולטים יותר כדי שייראו על רקע פלטינה
-  const COLS_L = [[184, 134, 40], [201, 153, 58], [160, 112, 24], [52, 66, 92], [214, 36, 48]];
+  const COLS_L = [[184, 134, 40], [201, 153, 58], [160, 112, 24], [52, 66, 92], [226, 182, 90]];
   const light = () => document.documentElement.dataset.theme === 'light';
   let W = 0, H = 0, stars = [], last = 0, raf = 0, shoot = null, nextShoot = 0;
 

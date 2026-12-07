@@ -150,3 +150,4 @@ html[data-theme=light] .lab-stage.rot-on .lab-touch{background:linear-gradient(1
 html[data-theme=light] .hp-tile:hover .hp-ico{box-shadow:0 0 0 1.5px #b08022,0 0 18px -4px rgba(201,153,58,.7)}
 html[data-theme=light] .hero-owner:hover .ho-ring::before{box-shadow:0 0 22px rgba(201,153,58,.6)}
 html[data-theme=light] .card::after{background:radial-gradient(400px circle at var(--mx,50%) var(--my,50%),rgba(226,182,90,.22),transparent 45%)}
+html[data-theme=light] .brand .bn small{color:#3a3f4a}

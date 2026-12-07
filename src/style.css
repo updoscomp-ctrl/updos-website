@@ -1361,3 +1361,8 @@ section.ux-hit h2{animation:uxtxt 2.4s ease-out}
 
 /* mobile: a11y tab sits cleanly below the search/theme dock (no overlap) */
 @media (max-width:760px){.a11y-btn{transform:none}.ux-dock{bottom:calc(226px + env(safe-area-inset-bottom))}}
+
+/* header tagline "מחשבים וסלולר": a little bigger and bolder so it reads clearly */
+.brand .bn small{font-size:13.2px;font-weight:700;color:#cfd0d8}
+@media (max-width:1240px) and (min-width:821px){.brand .bn small{font-size:12px}}
+@media (max-width:820px){.brand .bn small{font-size:11.2px}}
