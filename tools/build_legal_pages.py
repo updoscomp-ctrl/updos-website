@@ -9,7 +9,7 @@ shell = io.open('services/data-recovery.html', encoding='utf-8').read()
 head, rest = shell.split('<main id="main-content" tabindex="-1">', 1)
 foot = rest.split('</main>', 1)[1]
 
-def page(slug, title, desc, crumb, body):
+def page(slug, title, desc, crumb, body, main=None):
     h = head
     h = re.sub(r'<title>.*?</title>', f'<title>{title} | אפדוס</title>', h)
     h = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{desc}">', h)
@@ -25,10 +25,10 @@ def page(slug, title, desc, crumb, body):
     f = f.replace('../', '')
     h = h.replace('href="#contact"', 'href="/#contact"')
     f = f.replace(' aria-current="page"', '')
-    f = re.sub(r'href="([a-z0-9-]+\.html)"', lambda m: m.group(0) if m.group(1) in ('index.html', 'accessibility.html', 'privacy.html') else f'href="services/{m.group(1)}"', f)
+    f = re.sub(r'href="([a-z0-9-]+\.html)"', lambda m: m.group(0) if m.group(1) in ('index.html', 'accessibility.html', 'privacy.html', 'team.html') else f'href="services/{m.group(1)}"', f)
     f = re.sub(r'<a class="fab-wa" href="[^"]*"', '<a class="fab-wa" href="https://wa.me/972504228878"', f)
     f = re.sub(r"var v=document.querySelector\('.svc-hero video'\).*?\n", '', f)
-    main = f'''<main id="main-content" tabindex="-1">
+    main = main or f'''<main id="main-content" tabindex="-1">
 <section class="sec legal">
   <div class="wrap narrow">
     <nav class="crumbs" aria-label="פירורי לחם"><a href="/">דף הבית</a><span>›</span><span aria-current="page">{crumb}</span></nav>
@@ -110,6 +110,34 @@ page('privacy', 'מדיניות פרטיות ותנאי שימוש', 'מדיני
 
     <h2>יצירת קשר</h2>
     {CONTACT}''')
+
+def card(img, letter, name, role, txt):
+    ph = f'<img src="{img}" alt="{name}" width="132" height="132" loading="lazy" decoding="async">' if img else f'<span aria-hidden="true">{letter}</span>'
+    return f'''      <article class="team-card">
+        <div class="team-ph">{ph}</div>
+        <h2>{name}</h2>
+        <p class="team-role">{role}</p>
+        <p class="team-txt">{txt}</p>
+      </article>'''
+
+TEAM_MAIN = f'''<main id="main-content" tabindex="-1">
+<section class="sec team-page">
+  <div class="wrap team">
+    <nav class="crumbs" aria-label="פירורי לחם"><a href="/">דף הבית</a><span>›</span><span aria-current="page">הצוות שלנו</span></nav>
+    <p class="eyebrow">הצוות שלנו</p>
+    <h1 class="team-title">מי שמחכה לכם בחנות ובמעבדה</h1>
+    <p class="team-lead">שלושה טכנאי מחשבים וסלולר, חנות ומעבדה אחת במעלות-תרשיחא, ויחס אישי לכל מי שנכנס אלינו.</p>
+    <div class="team-grid team-3">
+{card('assets/img/avatar-hi.jpg', 'ל', 'לירן מזרחי', 'הבעלים של אפדוס<br>טכנאי מחשבים וסלולר ראשי', 'עומד מאחורי כל תיקון. אחראי על החנות ועל המעבדה, ודואג שכל לקוח יקבל תשובה ברורה ושירות אמיתי.')}
+{card('', 'א', 'אביאל מזרחי', 'מנהל סניף מעלות<br>טכנאי מחשבים וסלולר ראשי, דרג ד׳', 'אחיו של לירן ויד ימינו. מנהל את הסניף במעלות ועובד במעבדה על מחשבים וטלפונים, עם יחס אישי לכל לקוח.')}
+{card('', 'י', 'יובל אליזרוב', 'טכנאי מחשבים וסלולר דרג ב׳', 'טכנאי במעבדה שלנו במעלות. עובד בדיוק ובסבלנות, עד שהמחשב או הטלפון חוזרים לעבוד כמו שצריך.')}
+    </div>
+    <div class="cta team-cta"><a class="btn btn-wa magnet" href="https://wa.me/972504228878" target="_blank" rel="noopener">כתבו לנו בוואטסאפ</a></div>
+  </div>
+</section>
+</main>'''
+
+page('team', 'הצוות שלנו', 'הצוות של אפדוס מחשבים וסלולר במעלות-תרשיחא: לירן, אביאל ויובל, טכנאי מחשבים וסלולר בחנות ובמעבדה.', 'הצוות שלנו', '', TEAM_MAIN)
 print('ok')
 
 import subprocess, sys as _s
