@@ -124,7 +124,7 @@ COLOR_PROPS = TEXT_P | {'background', 'background-color', 'background-image', 'b
     'box-shadow', 'text-shadow', 'filter'}
 
 # אזורים שנשארים כהים גם במצב בהיר (מדיה, פתיח, ניגודיות גבוהה) — לא נוגעים בהם כאן
-SKIP_SEL = re.compile(r'#intro|\.ix-|a11y-contrast|html\.light|data-theme|\.uxs|\.ux-b|\.ux-dock|#gl\b|\.hero-vid|\.vid-cap|\.reel|\.lab3d|\.lab-|\.mb-wa|\.btn-wa|\.fab-wa|\.btn-red|\.btn-primary|\.a11y-btn|\.soc|\.in-|\.intro-gate|\.gate-|::selection')
+SKIP_SEL = re.compile(r'#intro|\.ix-|a11y-contrast|html\.light|data-theme|\.uxs|\.ux-b|\.ux-dock|#gl\b|\.hero-vid|\.vid-cap|\.reel|\.lab3d|\.lab-|\.ipad-home|\.mb-wa|\.btn-wa|\.fab-wa|\.btn-red|\.btn-primary|\.a11y-btn|\.soc|\.in-|\.intro-gate|\.gate-|::selection')
 KEEP_WHITE = re.compile(r'btn|badge|tag\b|chip|play|(?<!fig)caption|(?<!h)over|reel|vid|fab|a11y-btn|mb-wa|\bwa\b|-wa\b|red\b|live|dot\b|pill|ab-msg|sticker|ribbon|count|num\b|step-n|bubble|svc-demo|social|soc-')
 
 def pref(sel):

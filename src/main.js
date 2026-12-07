@@ -236,6 +236,8 @@ $('#year').textContent = new Date().getFullYear();
 
 /* ---------- מעבדה בתלת־ממד ---------- */
 const labRoot = $('#lab3d .lab-box');
+// כפתור הבית של האייפד: מחזיר את המעבדה לתצוגה הראשית
+document.querySelector('.ipad-home')?.addEventListener('click', () => { document.querySelector('#lab3d [data-act=reset]')?.click(); });
 if (labRoot) {
   // המעבדה נטענת רק כשמתקרבים אליה
   const labIo = new IntersectionObserver(es => {

@@ -1391,3 +1391,27 @@ section.ux-hit h2{animation:uxtxt 2.4s ease-out}
 .hero-owner{gap:14px}
 @media (max-width:760px){.hero-owner .ho-ring{width:76px;height:76px}.hero-owner .ho-ring img{width:72px;height:72px}}
 .hk-place{color:#ddd;font:500 14px var(--b);padding:7px 15px;background:rgba(255,255,255,.06)}
+
+/* classic tablet home button: landscape on desktop (camera left, home right), portrait on phones (camera top, home bottom) */
+.lab-ipad{position:relative}
+#lab3d .lab-box{border-width:14px 46px;
+  background:radial-gradient(circle at 22px calc(50% - 1px),rgba(170,200,255,.55) 0 .8px,transparent 1.3px) border-box,radial-gradient(circle at 23px 50%,#243553 0 2.4px,#0b0f18 3.4px,#05060a 4.4px,rgba(90,98,115,.75) 5.2px,#0a0b0e 6.2px,transparent 6.8px) border-box,
+    radial-gradient(ellipse at 40% 40%,rgba(201,153,58,.09),transparent 60%) padding-box,
+    linear-gradient(180deg,#0e0e13,#08080a) padding-box,
+    linear-gradient(160deg,#0b0b0e,#030304 55%,#0a0a0d) border-box}
+.ipad-home{position:absolute;right:7px;top:50%;width:32px;height:32px;margin-top:-16px;border-radius:50%;padding:0;cursor:pointer;z-index:2;
+  border:1.5px solid rgba(201,153,58,.8);background:radial-gradient(circle at 50% 35%,#1a1c22,#060709 70%);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.12),inset 0 -2px 3px rgba(0,0,0,.6),0 0 0 1px rgba(0,0,0,.6);transition:transform .12s,box-shadow .12s}
+.ipad-home::before{content:"";position:absolute;inset:0;margin:auto;width:10px;height:10px;border:1.3px solid rgba(255,255,255,.38);border-radius:3px}
+.ipad-home:hover{border-color:#e2b65a}
+.ipad-home:active{transform:scale(.9);box-shadow:inset 0 2px 5px rgba(0,0,0,.85),0 0 0 1px rgba(0,0,0,.6)}
+.ipad-home:focus-visible{outline:2px solid #e2b65a;outline-offset:3px}
+@media (max-width:760px){
+  #lab3d .lab-box{border-width:30px 9px;
+    background:radial-gradient(circle at calc(50% - .7px) 14.3px,rgba(170,200,255,.55) 0 .6px,transparent 1px) border-box,radial-gradient(circle at 50% 15px,#243553 0 2px,#0b0f18 2.8px,#05060a 3.6px,rgba(90,98,115,.75) 4.3px,#0a0b0e 5px,transparent 5.6px) border-box,
+      radial-gradient(ellipse at 40% 40%,rgba(201,153,58,.09),transparent 60%) padding-box,
+      linear-gradient(180deg,#0e0e13,#08080a) padding-box,
+      linear-gradient(160deg,#0b0b0e,#030304 55%,#0a0a0d) border-box}
+  .ipad-home{right:auto;left:50%;top:auto;bottom:3px;margin:0 0 0 -12px;width:24px;height:24px}
+  .ipad-home::before{width:8px;height:8px;border-radius:2.5px}
+}

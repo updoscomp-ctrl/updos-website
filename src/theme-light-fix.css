@@ -248,3 +248,53 @@ html[data-theme=light] .lt-bar{background:rgba(20,22,28,.08)}
 html[data-theme=light] .lt-nav button{background:#fff;border-color:rgba(176,128,34,.4);color:#1d2029}
 html[data-theme=light] .lt-nav .lt-play{background:linear-gradient(135deg,#9a6c14,#6b480b);border-color:transparent;color:#fff}
 html[data-theme=light] .lt-x{color:#4a505c}
+html[data-theme=light] #lab3d .lab-box{
+  background:radial-gradient(circle at 22px calc(50% - 1px),rgba(170,200,255,.55) 0 .8px,transparent 1.3px) border-box,radial-gradient(circle at 23px 50%,#243553 0 2.4px,#0b0f18 3.4px,#05060a 4.4px,rgba(90,98,115,.75) 5.2px,#0a0b0e 6.2px,transparent 6.8px) border-box,
+    radial-gradient(ellipse at 40% 40%,rgba(226,182,90,.12),transparent 60%) padding-box,
+    linear-gradient(180deg,#f4f5f8,#eef0f4) padding-box,
+    linear-gradient(160deg,#0b0b0e,#030304 55%,#0a0a0d) border-box}
+@media (max-width:760px){html[data-theme=light] #lab3d .lab-box{
+  background:radial-gradient(circle at calc(50% - .7px) 14.3px,rgba(170,200,255,.55) 0 .6px,transparent 1px) border-box,radial-gradient(circle at 50% 15px,#243553 0 2px,#0b0f18 2.8px,#05060a 3.6px,rgba(90,98,115,.75) 4.3px,#0a0b0e 5px,transparent 5.6px) border-box,
+    radial-gradient(ellipse at 40% 40%,rgba(226,182,90,.12),transparent 60%) padding-box,
+    linear-gradient(180deg,#f4f5f8,#eef0f4) padding-box,
+    linear-gradient(160deg,#0b0b0e,#030304 55%,#0a0a0d) border-box}}
+
+/* lab device tabs (phone / laptop / gaming PC / console): light with gold, lift on hover, press, and a gold shine when chosen */
+html[data-theme=light] .lab-tabs button{position:relative;overflow:hidden;background:linear-gradient(180deg,#fff,#f6f2e8);color:#1d2029;border:1px solid rgba(176,128,34,.45);
+  box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 6px 16px -10px rgba(60,40,8,.35);
+  transition:transform .25s cubic-bezier(.2,.8,.3,1.4),box-shadow .3s,border-color .3s,background .3s,color .3s}
+html[data-theme=light] .lab-tabs button::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:45%;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,240,200,.85),transparent);transform:skewX(-18deg);opacity:0}
+html[data-theme=light] .lab-tabs button:hover{transform:translateY(-2px);border-color:#b08022;box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 12px 24px -12px rgba(138,95,16,.55)}
+html[data-theme=light] .lab-tabs button:hover::after{animation:labTabShine .8s ease-out}
+html[data-theme=light] .lab-tabs button:active{transform:translateY(0) scale(.96);box-shadow:0 2px 6px -2px rgba(60,40,8,.4) inset}
+html[data-theme=light] .lab-tabs button:focus-visible{outline:2px solid #b08022;outline-offset:3px}
+html[data-theme=light] .lab-tabs button.on{background:linear-gradient(135deg,#c79a3c,#9a6c14 55%,#6b480b);color:#fff;border-color:transparent;
+  box-shadow:0 1px 0 rgba(255,236,190,.6) inset,0 12px 26px -12px rgba(138,95,16,.8);animation:labTabPop .45s cubic-bezier(.2,.8,.3,1.4)}
+html[data-theme=light] .lab-tabs button.on::after{opacity:1;animation:labTabShine 1.1s ease-out .1s}
+@keyframes labTabShine{from{left:-60%;opacity:1}to{left:120%;opacity:1}}
+@keyframes labTabPop{0%{transform:scale(.94)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){html[data-theme=light] .lab-tabs button,html[data-theme=light] .lab-tabs button::after{animation:none!important;transition:none}}
+
+/* light mode = a real white-front gold iPad: white bezel, white home button, dark camera lens, gold edge */
+html[data-theme=light] #lab3d .lab-box{
+  background:radial-gradient(circle at 22px calc(50% - 1px),rgba(170,200,255,.6) 0 .8px,transparent 1.3px) border-box,
+    radial-gradient(circle at 23px 50%,#243553 0 2.4px,#0b0f18 3.4px,#1a1d24 4.4px,rgba(160,165,175,.8) 5.2px,#e9ebef 6.2px,transparent 6.8px) border-box,
+    radial-gradient(ellipse at 40% 40%,rgba(226,182,90,.12),transparent 60%) padding-box,
+    linear-gradient(180deg,#f4f5f8,#eef0f4) padding-box,
+    linear-gradient(160deg,#ffffff,#f3f4f7 55%,#e8eaee) border-box;
+  box-shadow:0 0 0 1px rgba(255,244,214,.9),0 0 0 2.5px #e7c67c,0 0 0 4.5px #c4973c,0 0 0 6px #9c7021,0 0 0 7px rgba(255,232,170,.55),
+    inset 0 0 0 1px rgba(20,22,28,.12),0 34px 70px -28px rgba(60,40,8,.45),0 12px 26px -14px rgba(0,0,0,.3)}
+html[data-theme=light] .ipad-home{border:1.5px solid rgba(160,165,175,.75);background:radial-gradient(circle at 50% 30%,#ffffff,#eef0f3 70%,#e3e6ea);
+  box-shadow:inset 0 1px 1px #fff,inset 0 -2px 3px rgba(20,22,28,.12),0 1px 2px rgba(20,22,28,.12)}
+html[data-theme=light] .ipad-home::before{border-color:rgba(110,116,128,.55)}
+html[data-theme=light] .ipad-home:hover{border-color:#b08022}
+html[data-theme=light] .ipad-home:active{box-shadow:inset 0 2px 5px rgba(20,22,28,.3)}
+@media (max-width:760px){html[data-theme=light] #lab3d .lab-box{
+  background:radial-gradient(circle at calc(50% - .7px) 14.3px,rgba(170,200,255,.6) 0 .6px,transparent 1px) border-box,
+    radial-gradient(circle at 50% 15px,#243553 0 2px,#0b0f18 2.8px,#1a1d24 3.6px,rgba(160,165,175,.8) 4.3px,#e9ebef 5px,transparent 5.6px) border-box,
+    radial-gradient(ellipse at 40% 40%,rgba(226,182,90,.12),transparent 60%) padding-box,
+    linear-gradient(180deg,#f4f5f8,#eef0f4) padding-box,
+    linear-gradient(160deg,#ffffff,#f3f4f7 55%,#e8eaee) border-box;
+  box-shadow:0 0 0 1px rgba(255,244,214,.9),0 0 0 2px #e7c67c,0 0 0 3.5px #c4973c,0 0 0 4.5px #9c7021,0 0 0 5px rgba(255,232,170,.5),
+    inset 0 0 0 1px rgba(20,22,28,.12),0 22px 44px -20px rgba(60,40,8,.4)}}
