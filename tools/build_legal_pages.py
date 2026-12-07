@@ -112,7 +112,7 @@ page('privacy', 'מדיניות פרטיות ותנאי שימוש', 'מדיני
     {CONTACT}''')
 
 def card(img, letter, name, role, txt):
-    ph = f'<img src="{img}" alt="{name}" width="132" height="132" loading="lazy" decoding="async">' if img else f'<span aria-hidden="true">{letter}</span>'
+    ph = f'<img src="{img}" alt="{name}" width="400" height="500" loading="lazy" decoding="async">' if img else f'<span aria-hidden="true">{letter}</span>'
     return f'''      <article class="team-card">
         <div class="team-ph">{ph}</div>
         <h2>{name}</h2>
@@ -129,7 +129,7 @@ TEAM_MAIN = f'''<main id="main-content" tabindex="-1">
     <p class="team-lead">שלושה טכנאי מחשבים וסלולר, חנות ומעבדה אחת במעלות-תרשיחא, ויחס אישי לכל מי שנכנס אלינו.</p>
     <div class="team-grid team-3">
 {card('assets/img/avatar-hi.jpg', 'ל', 'לירן מזרחי', 'הבעלים של אפדוס<br>טכנאי מחשבים וסלולר ראשי', 'עומד מאחורי כל תיקון. אחראי על החנות ועל המעבדה, ודואג שכל לקוח יקבל תשובה ברורה ושירות אמיתי.')}
-{card('', 'א', 'אביאל מזרחי', 'מנהל סניף מעלות<br>טכנאי מחשבים וסלולר ראשי, דרג ד׳', 'אחיו של לירן ויד ימינו. מנהל את הסניף במעלות ועובד במעבדה על מחשבים וטלפונים, עם יחס אישי לכל לקוח.')}
+{card('', 'א', 'אביאל מזרחי', 'מנהל סניף אפדוס מעלות<br>טכנאי מחשבים וסלולר ראשי, דרג ד׳', 'אחיו של לירן ויד ימינו. מנהל את הסניף במעלות ועובד במעבדה על מחשבים וטלפונים, עם יחס אישי לכל לקוח.')}
 {card('', 'י', 'יובל אליזרוב', 'טכנאי מחשבים וסלולר דרג ב׳', 'טכנאי במעבדה שלנו במעלות. עובד בדיוק ובסבלנות, עד שהמחשב או הטלפון חוזרים לעבוד כמו שצריך.')}
     </div>
     <div class="cta team-cta"><a class="btn btn-wa magnet" href="https://wa.me/972504228878" target="_blank" rel="noopener">כתבו לנו בוואטסאפ</a></div>
