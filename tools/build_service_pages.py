@@ -48,9 +48,9 @@ if SITE:
 
 WA = 'https://wa.me/972504228878'
 NAV = """<header class="nav solid">
-  <a class="brand" href="../index.html" aria-label="אפדוס מחשבים וסלולר – לדף הבית"><img src="../assets/img/logo-mark.svg" alt="לוגו אפדוס מחשבים וסלולר" width="54" height="48"><span class="bn"><b class="wm" aria-hidden="true"><span style="--i:0">א</span><span style="--i:1">פ</span><span style="--i:2">ד</span><span style="--i:3">ו</span><span style="--i:4">ס</span></b><small aria-hidden="true"><i>מחשבים</i><i>וסלולר</i></small></span></a>
+  <a class="brand" href="/" aria-label="אפדוס מחשבים וסלולר – לדף הבית"><img src="../assets/img/logo-mark.svg" alt="לוגו אפדוס מחשבים וסלולר" width="54" height="48"><span class="bn"><b class="wm" aria-hidden="true"><span style="--i:0">א</span><span style="--i:1">פ</span><span style="--i:2">ד</span><span style="--i:3">ו</span><span style="--i:4">ס</span></b><small aria-hidden="true"><i>מחשבים</i><i>וסלולר</i></small></span></a>
   <nav class="nav-links" aria-label="ניווט ראשי">
-    <a href="../index.html">ראשי</a><a href="../index.html#services">שירותים</a><a href="../index.html#lab3d">המעבדה</a><a href="../index.html#reels">סרטונים</a><a href="../index.html#faq">שאלות</a><a href="../index.html#areas">אזורי שירות</a><a href="#contact">צור קשר</a>
+    <a href="/">ראשי</a><a href="/#services">שירותים</a><a href="/#lab3d">המעבדה</a><a href="/#reels">סרטונים</a><a href="/#faq">שאלות</a><a href="/#areas">אזורי שירות</a><a href="#contact">צור קשר</a>
     <div class="menu-cta"><a class="btn btn-wa" href="https://wa.me/972504228878" target="_blank" rel="noopener">וואטסאפ</a><a class="btn btn-ghost" href="tel:+97249971888">חנות / וואטסאפ 04-9971888</a><a class="btn btn-waze" href="https://waze.com/ul?ll=33.0147509,35.2821421&navigate=yes" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C7 3 3.6 6.4 3.6 10.6c0 1.6.5 3 1.3 4.1-.3 1.2-1 2-2 2.4.9.6 2.4.8 3.7.3A9.4 9.4 0 0 0 12 19c5 0 8.4-3.5 8.4-8.4S17 3 12 3zm-3 9.2a1.1 1.1 0 1 1 0-2.2 1.1 1.1 0 0 1 0 2.2zm6 0a1.1 1.1 0 1 1 0-2.2 1.1 1.1 0 0 1 0 2.2zm-3 3.6c-1.6 0-2.9-.9-3.3-2.1h1.3c.4.6 1.1 1 2 1s1.6-.4 2-1h1.3c-.4 1.2-1.7 2.1-3.3 2.1z"/></svg>ניווט בווייז</a></div>
   </nav>
   <button id="snd" class="snd" type="button" aria-pressed="false" aria-label="הפעלת המוזיקה והסאונד"><svg class="snd-ico" viewBox="0 0 24 24" aria-hidden="true"><path class="stem" d="M9 17.5V5.5l11-2.5v12"/><circle class="nh" cx="6.5" cy="17.5" r="2.6"/><circle class="nh" cx="17.5" cy="15" r="2.6"/><path class="x" d="M3.5 3.5l17 17"/></svg><span class="snd-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="snd-label">הפעלת מוזיקה</span></button>
@@ -146,7 +146,7 @@ def build(p):
   <video class="svc-bg" muted loop playsinline preload="none" data-src="../assets/video/{BG.get(slug, media)}.mp4" poster="../assets/img/{BG.get(slug, media)}.jpg" aria-hidden="true"></video>
   <div class="wrap svc-hero-in">
   <div class="svc-hero-text">
-    <nav class="crumbs" aria-label="פירורי לחם"><a href="../index.html">דף הבית</a><span aria-hidden="true">‹</span><a href="../index.html#services">שירותים</a><span aria-hidden="true">‹</span><span aria-current="page">{e(short)}</span></nav>
+    <nav class="crumbs" aria-label="פירורי לחם"><a href="/">דף הבית</a><span aria-hidden="true">‹</span><a href="/#services">שירותים</a><span aria-hidden="true">‹</span><span aria-current="page">{e(short)}</span></nav>
     <p class="eyebrow">אפדוס · הרב קוק 18, מעלות-תרשיחא</p>
     <h1>{e(p['h1'].replace(' אצלנו באפדוס', ''))}<span class="h1-brand">אצלנו באפדוס</span></h1>
     <p class="lead">{e(p['intro'][0])}</p>
@@ -237,7 +237,7 @@ lines = ["# אפדוס מחשבים וסלולר (UPDOS)", "",
          "> מעבדת תיקון סלולר ומחשבים וחנות במעלות-תרשיחא: הרב קוק 18. נייד/וואטסאפ 050-422-8878, טלפון / וואטסאפ בחנות 04-9971888, מייל Updos@walla.com. שעות: א׳–ה׳ 08:00–19:00, ו׳ 09:00–14:00, שבת סגור.", "",
          "## שירותים", ""]
 lines += [f"- [{SHORT[p['slug']]}]({base}services/{p['slug']}.html): {p['description']}" for p in pages]
-lines += ["", "## עוד", "", f"- [דף הבית]({base}index.html): כל השירותים, מעבדת תלת־ממד, סרטונים, שאלות נפוצות ויצירת קשר"]
+lines += ["", "## עוד", "", f"- [דף הבית]({base}): כל השירותים, מעבדת תלת־ממד, סרטונים, שאלות נפוצות ויצירת קשר"]
 io.open(os.path.join(ROOT, 'llms.txt'), 'w', encoding='utf-8', newline='\n').write('\n'.join(lines) + '\n')
 
 robots = "User-agent: *\nAllow: /\n"
@@ -245,7 +245,7 @@ if SITE:
     robots += f"\nSitemap: {SITE}/sitemap.xml\n"
     urls = [SITE + '/'] + [f"{SITE}/services/{p['slug']}.html" for p in pages]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + \
-         ''.join(f'  <url><loc>{u}</loc></url>\n' for u in urls) + '</urlset>\n'
+         ''.join(f'  <url><loc>{u}</loc><lastmod>{__import__("datetime").date.today().isoformat()}</lastmod></url>\n' for u in urls) + '</urlset>\n'
     io.open(os.path.join(ROOT, 'sitemap.xml'), 'w', encoding='utf-8', newline='\n').write(sm)
 io.open(os.path.join(ROOT, 'robots.txt'), 'w', encoding='utf-8', newline='\n').write(robots)
 print('built', len(pages), 'pages; site =', SITE or '(none)')

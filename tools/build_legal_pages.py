@@ -23,7 +23,7 @@ def page(slug, title, desc, crumb, body):
     # הדף יושב בתיקייה הראשית: מורידים את ../ ומתקנים קישורים לדפי שירות
     h = h.replace('href="../"', 'href="./"').replace('../', '')
     f = f.replace('../', '')
-    h = h.replace('href="#contact"', 'href="index.html#contact"')
+    h = h.replace('href="#contact"', 'href="/#contact"')
     f = f.replace(' aria-current="page"', '')
     f = re.sub(r'href="([a-z0-9-]+\.html)"', lambda m: m.group(0) if m.group(1) in ('index.html', 'accessibility.html', 'privacy.html') else f'href="services/{m.group(1)}"', f)
     f = re.sub(r'<a class="fab-wa" href="[^"]*"', '<a class="fab-wa" href="https://wa.me/972504228878"', f)
@@ -31,7 +31,7 @@ def page(slug, title, desc, crumb, body):
     main = f'''<main id="main-content" tabindex="-1">
 <section class="sec legal">
   <div class="wrap narrow">
-    <nav class="crumbs" aria-label="פירורי לחם"><a href="index.html">דף הבית</a><span>›</span><span aria-current="page">{crumb}</span></nav>
+    <nav class="crumbs" aria-label="פירורי לחם"><a href="/">דף הבית</a><span>›</span><span aria-current="page">{crumb}</span></nav>
 {body}
     <p class="legal-date">עודכן לאחרונה: {UPDATED}</p>
   </div>
