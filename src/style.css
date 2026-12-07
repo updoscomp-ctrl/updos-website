@@ -1390,3 +1390,4 @@ section.ux-hit h2{animation:uxtxt 2.4s ease-out}
 .hero-owner .ho-ring img{width:84px;height:84px;border-width:1.5px}
 .hero-owner{gap:14px}
 @media (max-width:760px){.hero-owner .ho-ring{width:76px;height:76px}.hero-owner .ho-ring img{width:72px;height:72px}}
+.hk-place{color:#ddd;font:500 14px var(--b);padding:7px 15px;background:rgba(255,255,255,.06)}
