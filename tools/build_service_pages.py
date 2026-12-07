@@ -18,7 +18,7 @@ MEDIA = {
     'phone-battery-replacement': 'lab-macro-battery', 'samsung-repair': 'lab-over-shoulder',
     'laptop-repair': 'lab-macro-ssd', 'gaming-pc-build': 'lab-gaming-pc',
     'data-recovery': 'lab-data', 'console-repair': 'lab-console', 'web-development': 'web-dev', 'tablet-repair': 'lab-tablet', 'business-marketing-videos': 'lab-marketing',
-    'lines-and-store': 'lab-shop', 'remote-support': 'lab-remote',
+    'lines-and-store': 'lab-shop', 'remote-support': 'lab-remote', 'nahariya': 'lab-over-shoulder',
 }
 # רקע עליון רגוע לעמודים שהסרטון הראשי שלהם הוא הדגמה מפורטת
 BG = {'web-development': 'lab-web'}
@@ -30,7 +30,9 @@ SHORT = {
     'tablet-repair': 'תיקון אייפד וטאבלטים', 'web-development': 'עיצוב אתרים ואפליקציות',
     'business-marketing-videos': 'שיווק וסרטונים לעסקים',
     'lines-and-store': 'קווים, מכשירים ואביזרים', 'remote-support': 'תמיכה מרחוק וביקורי בית',
+    'nahariya': 'שירות לתושבי נהריה',
 }
+AREA_PAGES = {'nahariya'}
 by_slug = {p['slug']: p for p in pages}
 
 STORE = {
@@ -57,7 +59,7 @@ NAV = """<header class="nav solid">
 </header>"""
 
 def svc_links(cur=None):
-    return ''.join(f'<li><a href="{s}.html"{" aria-current=\"page\"" if s == cur else ""}>{SHORT[s]}</a></li>' for s in SHORT)
+    return ''.join(f'<li><a href="{s}.html"{" aria-current=\"page\"" if s == cur else ""}>{SHORT[s]}</a></li>' for s in SHORT if s not in AREA_PAGES)
 
 FOOT = """<footer class="foot">
   <div class="wrap foot-in">
@@ -104,6 +106,7 @@ def build(p):
     if url:
         head_extra = f'<link rel="canonical" href="{url}">\n<meta property="og:url" content="{url}">\n'
     img = (SITE + '/assets/img/og-share.jpg') if SITE else '../assets/img/og-share.jpg'
+    see_html = ('<p class="svc-text svc-see">קשור לזה: ' + ' · '.join(f'<a href="{s2}.html">{e(t)}</a>' for t, s2 in p['see']) + '</p>') if p.get('see') else ''
     rel = ''.join(
         f'<a class="svc-rel glass" href="{r}.html"><img src="../assets/img/{MEDIA[r]}.jpg" alt="{e(SHORT[r])} באפדוס מעלות" loading="lazy" width="480" height="270"><b>{e(SHORT[r])}</b><span>{e(by_slug[r]["h1"])}</span></a>'
         for r in p['related'] if r in by_slug)
@@ -155,7 +158,7 @@ def build(p):
 
 <section class="sec svc-sec">
   <div class="wrap narrow">
-    <p class="svc-text">{e(p['intro'][1])}</p>
+    <p class="svc-text">{e(p['intro'][1])}</p>{see_html}
   </div>
   <div class="wrap">
     <div class="sec-head"><p class="eyebrow">{e(p.get("sym_eyebrow", "מתי להגיע אלינו"))}</p><h2>{e(p.get("sym_h2", "סימנים שהגיע הזמן לבדיקה"))}</h2></div>
@@ -165,7 +168,7 @@ def build(p):
 
 <section class="sec svc-sec">
   <div class="wrap">
-    <div class="sec-head"><p class="eyebrow">איך זה עובד</p><h2>ארבעה צעדים, בלי הפתעות</h2></div>
+    <div class="sec-head"><p class="eyebrow">איך זה עובד</p><h2>{e(p.get("proc_h2", "ארבעה צעדים, בלי הפתעות"))}</h2></div>
     <ol class="svc-steps">{''.join(f'<li class="glass"><span>{i+1:02d}</span><p>{e(s)}</p></li>' for i, s in enumerate(p['process']))}</ol>
   </div>
 </section>

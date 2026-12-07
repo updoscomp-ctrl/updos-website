@@ -1269,3 +1269,7 @@ a,button,.hp-tile{-webkit-tap-highlight-color:transparent}
   .lab-stage .lab-drag{display:none}
 }
 @media (pointer:coarse){.lab-touch{top:auto;bottom:78px}}
+
+/* ===== קישורים פנימיים בעמודי שירות ===== */
+.svc-see{margin-top:.9em;font-size:.95em}
+.svc-see a{color:var(--gold,#f2c46b);text-decoration:underline;text-underline-offset:3px}
