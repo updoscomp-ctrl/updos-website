@@ -142,3 +142,4 @@ print('ok')
 
 import subprocess, sys as _s
 subprocess.run([_s.executable, "tools/stamp_assets.py"])
+subprocess.run([_s.executable, "tools/build_search_index.py"])

@@ -3,9 +3,11 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { playIntro } from './intro.js';
 import { initSound, enable, silence, introSfx, startMusicLater } from './sound.js';
 import { initA11y, isStill } from './a11y.js';
+import { initUx } from './ux.js';
 gsap.registerPlugin(ScrollTrigger);
 try { initSound(); } catch (e) {}
 try { initA11y(); } catch (e) {}
+try { initUx(); } catch (e) {}
 gsap.ticker.lagSmoothing(0); // במכשיר איטי האנימציה קופצת לזמן הנכון ולא נתקעת
 
 const $ = (s, r = document) => r.querySelector(s);

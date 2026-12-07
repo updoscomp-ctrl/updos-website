@@ -118,6 +118,7 @@ def build(p):
 <title>{e(p['title'])}</title>
 <meta name="description" content="{e(p['description'])}">
 <meta name="theme-color" content="#0a0a0c">
+<script>try{{if(localStorage.getItem("updos-theme")==="light"){{document.documentElement.dataset.theme="light";document.querySelector('meta[name="theme-color"]').content="#eef0f4"}}}}catch(e){{}}</script>
 <meta name="geo.region" content="IL-Z">
 <meta name="geo.placename" content="מעלות-תרשיחא">
 <meta name="geo.position" content="33.0147509;35.2821421">

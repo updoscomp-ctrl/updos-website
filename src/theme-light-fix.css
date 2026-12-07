@@ -1,0 +1,25 @@
+/* ===== מצב בהיר: משתנים ותיקונים ידניים (נוסף אחרי הכללים שנוצרו אוטומטית) ===== */
+html[data-theme=light]{
+  --bg:#eef0f4;--bg2:#fbfcfd;--ink:#11141b;--mute:#545a66;--red:#e0101e;--red2:#b8000d;--gold:#946410;
+  --line:rgba(22,30,44,.12);--glass:rgba(251,252,253,.72);
+  color-scheme:light;
+}
+html[data-theme=light] body{background:var(--bg);color:var(--ink)}
+html[data-theme=light] .btn-ghost{color:var(--ink);border-color:rgba(22,30,44,.18);background:rgba(255,255,255,.85)}
+html[data-theme=light] .btn-ghost:hover{border-color:var(--gold);color:var(--ink)}
+/* כרטיסי רשתות חברתיות יושבים על תמונה: נשארים כהים */
+html[data-theme=light] .soc{color:#fff}
+html[data-theme=light] .badge-live{color:#ff6b6b}
+/* חלון החיפוש במצב בהיר */
+html[data-theme=light] .uxs-back{background:rgba(20,28,42,.32)}
+html[data-theme=light] .uxs-panel{background:linear-gradient(180deg,#fdfdfe,#f2f4f7);border-color:rgba(148,100,16,.28);box-shadow:0 30px 80px rgba(20,30,48,.22),0 0 0 1px rgba(255,255,255,.6) inset}
+html[data-theme=light] .uxs-x,html[data-theme=light] .uxs-foot kbd{background:rgba(22,30,44,.05)}
+html[data-theme=light] .uxs-list [role=option][aria-selected=true]{background:rgba(148,100,16,.08);border-color:rgba(148,100,16,.3)}
+html[data-theme=light] .uxs-ic{background:rgba(224,16,30,.07);border-color:rgba(224,16,30,.18)}
+html[data-theme=light] .uxs-list mark{color:#b8000d}
+html[data-theme=light] .uxs-pop button{background:rgba(148,100,16,.06);border-color:rgba(148,100,16,.3)}
+html[data-theme=light] .uxs-pop button:hover{background:rgba(148,100,16,.14)}
+html[data-theme=light] .ux-dock{box-shadow:0 10px 26px rgba(20,30,48,.25)}
+
+/* רקע פלטינה-טכנולוגי: רשת עדינה וזוהר זהב/פלדה במקום ורוד */
+html[data-theme=light] body{background:radial-gradient(1200px 600px at 85% -10%,rgba(148,100,16,.07),transparent 60%),radial-gradient(900px 500px at 0% 30%,rgba(60,80,110,.08),transparent 60%),var(--bg)}
