@@ -17,7 +17,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 // במצב בהיר כל האדום במעבדה הופך לזהב (בקשת לירן, גרסה 2)
 const LIGHT0 = document.documentElement.dataset.theme === 'light';
 const RED_D = 0xff1f2d, RED_L = 0xd5a443;
-const RED = LIGHT0 ? RED_L : RED_D, GOLD = 0xf2c46b, BG = 0x0a0a0d;
+const RED = LIGHT0 ? RED_L : RED_D, GOLD = 0xf2c46b, BG = 0x0a0a0d, BG_L = 0xeef0f4;
 const RS = LIGHT0 ? '#d5a443' : '#ff1f2d';
 const RGLOW = LIGHT0 ? 'rgba(212,164,66,.55)' : 'rgba(255,31,45,.55)';
 const RD1 = LIGHT0 ? '#241a06' : '#24050a', RD2 = LIGHT0 ? '#2a1f08' : '#2a060b', RD3 = LIGHT0 ? '#2b1f06' : '#2b0308', RD4 = LIGHT0 ? '#120d04' : '#120306';
@@ -789,7 +789,7 @@ export function createLab(root) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.95;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = MOBILE ? THREE.BasicShadowMap : THREE.PCFShadowMap;
-  const scene = new THREE.Scene(); scene.background = new THREE.Color(BG); scene.fog = new THREE.Fog(BG, 14, 32);
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(LIGHT0 ? BG_L : BG); scene.fog = new THREE.Fog(LIGHT0 ? BG_L : BG, 14, 32);
   const pm = new THREE.PMREMGenerator(renderer); scene.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.85;
   const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
   const key = new THREE.DirectionalLight(0xffffff, 1.6); key.position.set(4, 7, 5); key.castShadow = true;
@@ -797,7 +797,7 @@ export function createLab(root) {
   scene.add(key);
   const rim = new THREE.PointLight(RED, 34, 12); rim.position.set(-3, 1.5, -3); scene.add(rim);
   const gl2 = new THREE.PointLight(GOLD, 14, 10); gl2.position.set(3, -1.5, 3); scene.add(gl2);
-  scene.add(new THREE.HemisphereLight(0x8899bb, 0x120608, 0.35));
+  const hemi = new THREE.HemisphereLight(0x8899bb, 0x120608, 0.35); scene.add(hemi);
 
   // במה: משטח מסתובב עם טבעת אדומה, צל ורשת
   const stageG = new THREE.Group(); scene.add(stageG);
@@ -816,13 +816,24 @@ export function createLab(root) {
   });
   const ring2 = new THREE.Mesh(new THREE.TorusGeometry(3.3, 0.008, 6, 160), M.emis(GOLD, 1.6)); ring2.rotation.x = Math.PI / 2; ring2.position.y = 0.005; stageG.add(ring2);
   const ticks = new THREE.Group(); for (let i = 0; i < 60; i++) { const t = box(0.02, 0.005, i % 5 ? 0.12 : 0.28, M.emis(i % 5 ? 0x3a1a1d : RED, i % 5 ? 0.6 : 2)); const a = i / 60 * Math.PI * 2; t.position.set(Math.cos(a) * 3.85, 0.004, Math.sin(a) * 3.85); t.rotation.y = -a + Math.PI / 2; ticks.add(t); } stageG.add(ticks);
-  const grid = new THREE.GridHelper(30, 60, 0x2a1215, 0x16161b); grid.position.y = -0.01; grid.material.transparent = true; grid.material.opacity = 0.5; stageG.add(grid);
+  const grid = new THREE.GridHelper(30, 60, 0x2a1215, 0x16161b); grid.material.vertexColors = true; grid.position.y = -0.01; grid.material.transparent = true; grid.material.opacity = 0.5; stageG.add(grid);
 
   // אבק באוויר
   const dustN = MOBILE ? 140 : 320, dg = new THREE.BufferGeometry(), dp = new Float32Array(dustN * 3);
   for (let i = 0; i < dustN; i++) { dp[i * 3] = (Math.random() - .5) * 12; dp[i * 3 + 1] = Math.random() * 7 - 2; dp[i * 3 + 2] = (Math.random() - .5) * 12; }
   dg.setAttribute('position', new THREE.BufferAttribute(dp, 3));
   const dust = new THREE.Points(dg, new THREE.PointsMaterial({ color: GOLD, size: 0.03, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending })); scene.add(dust);
+
+  // מסך בהיר במצב בהיר: רקע, ערפל, רצפה, רשת ואבק בגווני האתר
+  const paintBg = light => {
+    scene.background.setHex(light ? BG_L : BG); scene.fog.color.setHex(light ? BG_L : BG);
+    floor.material.color.setHex(light ? 0xd9dce3 : 0x0c0c0f); floor.material.metalness = light ? 0.15 : 0.45; floor.material.roughness = light ? 0.75 : 0.62;
+    hemi.color.setHex(light ? 0xffffff : 0x8899bb); hemi.groundColor.setHex(light ? 0xd8cdb4 : 0x120608); hemi.intensity = light ? 0.6 : 0.35;
+    grid.material.opacity = light ? 0.35 : 0.5; grid.material.color = new THREE.Color(light ? 0xb9bdc7 : 0xffffff); grid.material.vertexColors = !light; grid.material.needsUpdate = true;
+    dust.material.color.setHex(light ? 0xb08022 : GOLD); dust.material.blending = light ? THREE.NormalBlending : THREE.AdditiveBlending; dust.material.needsUpdate = true;
+  };
+  paintBg(LIGHT0);
+  window.addEventListener('updos-theme', e => paintBg(e.detail === 'light'));
 
   // סורק רנטגן
   const scan = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.MeshBasicMaterial({ color: 0x38d8ff, transparent: true, opacity: 0.0, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }));
@@ -833,6 +844,8 @@ export function createLab(root) {
   const composer = new EffectComposer(renderer);
   composer.addPass(new RenderPass(scene, camera));
   const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.3, 0.35, 0.95); composer.addPass(bloom);
+  const bloomFor = l => { bloom.threshold = l ? 1.25 : 0.95; bloom.strength = l ? 0.16 : 0.3; renderer.toneMappingExposure = l ? 0.9 : 0.95; };
+  bloomFor(LIGHT0); window.addEventListener('updos-theme', e => bloomFor(e.detail === 'light'));
   composer.addPass(new OutputPass());
 
   const controls = new OrbitControls(camera, canvas);
