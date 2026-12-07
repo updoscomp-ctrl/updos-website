@@ -1384,3 +1384,9 @@ section.ux-hit h2{animation:uxtxt 2.4s ease-out}
     box-shadow:0 0 0 1px rgba(255,244,214,.85),0 0 0 2px #e7c67c,0 0 0 3.5px #c4973c,0 0 0 4.5px #9c7021,0 0 0 5px rgba(255,232,170,.5),
       0 22px 44px -20px rgba(60,40,8,.5)}
 }
+
+/* the owner circle is bigger and shows more of the shop (Liran's request); it stays centred on the line with the rating */
+.hero-owner .ho-ring{width:88px;height:88px}
+.hero-owner .ho-ring img{width:84px;height:84px;border-width:1.5px}
+.hero-owner{gap:14px}
+@media (max-width:760px){.hero-owner .ho-ring{width:76px;height:76px}.hero-owner .ho-ring img{width:72px;height:72px}}
