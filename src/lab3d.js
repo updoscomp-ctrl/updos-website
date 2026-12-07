@@ -17,10 +17,15 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 // במצב בהיר כל האדום במעבדה הופך לזהב (בקשת לירן, גרסה 2)
 const LIGHT0 = document.documentElement.dataset.theme === 'light';
 const RED_D = 0xff1f2d, RED_L = 0xd5a443;
-const RED = LIGHT0 ? RED_L : RED_D, GOLD = 0xf2c46b, BG = 0x0a0a0d, BG_L = 0xeef0f4;
-const RS = LIGHT0 ? '#d5a443' : '#ff1f2d';
-const RGLOW = LIGHT0 ? 'rgba(212,164,66,.55)' : 'rgba(255,31,45,.55)';
-const RD1 = LIGHT0 ? '#241a06' : '#24050a', RD2 = LIGHT0 ? '#2a1f08' : '#2a060b', RD3 = LIGHT0 ? '#2b1f06' : '#2b0308', RD4 = LIGHT0 ? '#120d04' : '#120306';
+const GOLD = 0xf2c46b, BG = 0x0a0a0d, BG_L = 0xeef0f4;
+let RED, RS, RGLOW, RD1, RD2, RD3, RD4;
+// הצבעים תלויים במצב הנוכחי, ומתעדכנים כשמחליפים בהיר/כהה
+function setPalette(light) {
+  RED = light ? RED_L : RED_D; RS = light ? '#d5a443' : '#ff1f2d';
+  RGLOW = light ? 'rgba(212,164,66,.55)' : 'rgba(255,31,45,.55)';
+  RD1 = light ? '#241a06' : '#24050a'; RD2 = light ? '#2a1f08' : '#2a060b'; RD3 = light ? '#2b1f06' : '#2b0308'; RD4 = light ? '#120d04' : '#120306';
+}
+setPalette(LIGHT0);
 const MOBILE = matchMedia('(max-width:820px)').matches;
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('a11y-still');
 
@@ -806,6 +811,9 @@ export function createLab(root) {
   // החלפת מצב בהיר/כהה בזמן שהמעבדה פתוחה: צובעים מחדש חומרים ואורות אדומים/זהובים
   window.addEventListener('updos-theme', e => {
     const to = e.detail === 'light' ? RED_L : RED_D, from = to === RED_L ? RED_D : RED_L;
+    setPalette(e.detail === 'light');
+    // the open device is rebuilt so its parts and screen textures take the new colours
+    if (typeof current === 'string' && current) { const id = current; current = null; try { load(id); } catch (err) {} }
     scene.traverse(o => {
       if (o.isLight && o.color.getHex() === from) o.color.setHex(to);
       [].concat(o.material || []).forEach(m => {

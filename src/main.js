@@ -243,7 +243,7 @@ if (labRoot) {
   const labIo = new IntersectionObserver(es => {
     if (!es.some(e => e.isIntersecting)) return;
     labIo.disconnect();
-    import('./lab3d.js').then(m => m.createLab(labRoot)).catch(err => {
+    import('./lab3d.js').then(m => m.createLab(labRoot)).then(() => { if (labRoot.querySelector('[data-act=reset]')) document.querySelector('.ipad-home')?.removeAttribute('hidden'); }).catch(err => {
       // לא מוחקים את הבמה: מציגים הודעה עם כפתור טעינה מחדש (קורה כשהדפדפן שמר גרסה ישנה של האתר)
       console.warn('lab3d', err);
       const st = labRoot.querySelector('.lab-stage');
