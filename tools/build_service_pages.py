@@ -36,7 +36,7 @@ by_slug = {p['slug']: p for p in pages}
 STORE = {
     "@type": "ElectronicsStore", "name": "אפדוס מחשבים וסלולר", "alternateName": "UPDOS",
     "telephone": "+972-50-422-8878", "email": "Updos@walla.com",
-    "address": {"@type": "PostalAddress", "streetAddress": "הרב קוק 22", "addressLocality": "מעלות-תרשיחא",
+    "address": {"@type": "PostalAddress", "streetAddress": "הרב קוק 18", "addressLocality": "מעלות-תרשיחא",
                 "addressCountry": "IL"},
     "geo": {"@type": "GeoCoordinates", "latitude": 33.0147509, "longitude": 35.2821421},
     "hasMap": "https://www.google.com/maps?cid=3831168483009161411",
@@ -62,7 +62,7 @@ def svc_links(cur=None):
 FOOT = """<footer class="foot">
   <div class="wrap foot-in">
     <img src="../assets/img/logo-on-dark.png" alt="אפדוס מחشבים וסלולר" width="90" height="80" loading="lazy">
-    <p><b>אפדוס מחשבים וסלולר</b> · <span class="nw">הרב קוק 22, מעלות-תרשיחא</span> · <a href="tel:+972504228878">050-422-8878</a> · <a href="tel:+97249971888">04-9971888</a> · <a href="mailto:Updos@walla.com" dir="ltr">Updos@walla.com</a></p>
+    <p><b>אפדוס מחשבים וסלולר</b> · <span class="nw">הרב קוק 18, מעלות-תרשיחא</span> · <a href="tel:+972504228878">050-422-8878</a> · <a href="tel:+97249971888">04-9971888</a> · <a href="mailto:Updos@walla.com" dir="ltr">Updos@walla.com</a></p>
     <ul class="foot-svc">{links}</ul>
     <p class="social"><a href="https://www.tiktok.com/@updos.phone" target="_blank" rel="noopener">טיקטוק</a> · <a href="https://www.instagram.com/updos.comp/" target="_blank" rel="noopener">אינסטגרם</a> · <a href="https://www.facebook.com/profile.php?id=100063583360114" target="_blank" rel="noopener">פייסבוק</a> · <a href="https://www.google.com/maps?cid=3831168483009161411" target="_blank" rel="noopener">גוגל מפות</a></p>
     <p class="foot-legal"><a href="../accessibility.html">הצהרת נגישות</a> · <a href="../privacy.html">מדיניות פרטיות ותנאי שימוש</a></p>
@@ -144,7 +144,7 @@ def build(p):
   <div class="wrap svc-hero-in">
   <div class="svc-hero-text">
     <nav class="crumbs" aria-label="פירורי לחם"><a href="../index.html">דף הבית</a><span aria-hidden="true">‹</span><a href="../index.html#services">שירותים</a><span aria-hidden="true">‹</span><span aria-current="page">{e(short)}</span></nav>
-    <p class="eyebrow">אפדוס · הרב קוק 22, מעלות-תרשיחא</p>
+    <p class="eyebrow">אפדוס · הרב קוק 18, מעלות-תרשיחא</p>
     <h1>{e(p['h1'].replace(' אצלנו באפדוס', ''))}<span class="h1-brand">אצלנו באפדוס</span></h1>
     <p class="lead">{e(p['intro'][0])}</p>
     <div class="cta"><a class="btn btn-wa" href="{wa}" target="_blank" rel="noopener">הצעת מחיר בוואטסאפ</a><a class="btn btn-ghost" href="tel:+97249971888">חנות / וואטסאפ 04-9971888</a><a class="btn btn-ghost" href="tel:+972504228878">נייד 050-422-8878</a></div>
@@ -194,7 +194,7 @@ def build(p):
 <section class="sec svc-sec" id="contact">
   <div class="wrap svc-contact glass">
     <div>
-      <h2>מביאים את המכשיר להרב קוק 22</h2>
+      <h2>מביאים את המכשיר להרב קוק 18</h2>
       <p>המרכז המסחרי הישן במעלות-תרשיחא, בבניין בנק הפועלים לשעבר.</p>
       <ul class="hours"><li><span>א׳–ה׳</span>08:00–19:00</li><li><span>שישי</span>09:00–14:00</li><li><span>שבת</span>סגור</li></ul>
     </div>
@@ -207,8 +207,8 @@ def build(p):
   </div>
   <div class="wrap">
       <div class="map-box">
-        <iframe class="map" src="https://maps.google.com/maps?q=33.0147509,35.2821421&z=16&hl=iw&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="מפה – אפדוס מחשבים וסלולר, הרב קוק 22 מעלות"></iframe>
-        <div class="map-pin"><b>אפדוס</b><span>הרב קוק 22, מעלות</span></div>
+        <iframe class="map" src="https://maps.google.com/maps?q=33.0147509,35.2821421&z=16&hl=iw&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="מפה – אפדוס מחשבים וסלולר, הרב קוק 18 מעלות"></iframe>
+        <div class="map-pin"><b>אפדוס</b><span>הרב קוק 18, מעלות</span></div>
         <div class="map-go"><a class="btn btn-waze" href="https://waze.com/ul?ll=33.0147509,35.2821421&navigate=yes" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C7 3 3.6 6.4 3.6 10.6c0 1.6.5 3 1.3 4.1-.3 1.2-1 2-2 2.4.9.6 2.4.8 3.7.3A9.4 9.4 0 0 0 12 19c5 0 8.4-3.5 8.4-8.4S17 3 12 3zm-3 9.2a1.1 1.1 0 1 1 0-2.2 1.1 1.1 0 0 1 0 2.2zm6 0a1.1 1.1 0 1 1 0-2.2 1.1 1.1 0 0 1 0 2.2zm-3 3.6c-1.6 0-2.9-.9-3.3-2.1h1.3c.4.6 1.1 1 2 1s1.6-.4 2-1h1.3c-.4 1.2-1.7 2.1-3.3 2.1z"/></svg><span class="mg-v">נווטו עם </span>Waze</a><a class="btn btn-ghost" href="https://www.google.com/maps/dir/?api=1&destination=33.0147509,35.2821421" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5a7 7 0 0 0-7 7c0 5.2 7 12 7 12s7-6.8 7-12a7 7 0 0 0-7-7zm0 9.6a2.6 2.6 0 1 1 0-5.2 2.6 2.6 0 0 1 0 5.2z"/></svg><span class="mg-v">נווטו עם </span>Google Maps</a></div>
       </div>
   </div>
@@ -231,7 +231,7 @@ for p in pages:
 # llms.txt — תקציר לקוראי בינה מלאכותית
 base = SITE + '/' if SITE else ''
 lines = ["# אפדוס מחשבים וסלולר (UPDOS)", "",
-         "> מעבדת תיקון סלולר ומחשבים וחנות במעלות-תרשיחא: הרב קוק 22. נייד/וואטסאפ 050-422-8878, טלפון / וואטסאפ בחנות 04-9971888, מייל Updos@walla.com. שעות: א׳–ה׳ 08:00–19:00, ו׳ 09:00–14:00, שבת סגור.", "",
+         "> מעבדת תיקון סלולר ומחשבים וחנות במעלות-תרשיחא: הרב קוק 18. נייד/וואטסאפ 050-422-8878, טלפון / וואטסאפ בחנות 04-9971888, מייל Updos@walla.com. שעות: א׳–ה׳ 08:00–19:00, ו׳ 09:00–14:00, שבת סגור.", "",
          "## שירותים", ""]
 lines += [f"- [{SHORT[p['slug']]}]({base}services/{p['slug']}.html): {p['description']}" for p in pages]
 lines += ["", "## עוד", "", f"- [דף הבית]({base}index.html): כל השירותים, מעבדת תלת־ממד, סרטונים, שאלות נפוצות ויצירת קשר"]
