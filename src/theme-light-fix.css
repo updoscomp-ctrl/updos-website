@@ -154,3 +154,32 @@ html[data-theme=light] .brand .bn small{color:#3a3f4a}
 
 /* ===== light: the 3D lab box stays dark inside, so its text keeps the dark-mode (light) colors; accents stay gold ===== */
 html[data-theme=light] .lab-box{--bg:#0a0a0c;--bg2:#111116;--ink:#f3f3f5;--mute:#b4b5be;--line:rgba(255,255,255,.1);--glass:rgba(22,22,28,.55);--red:#d4a442;--red2:#9a6c14;--gold:#f2c46b;color:#f3f3f5}
+
+/* ===== light: WhatsApp form fields — white fields, dark text, gold focus ===== */
+html[data-theme=light] #wa-form input,html[data-theme=light] #wa-form select,html[data-theme=light] #wa-form textarea{color:#11141b;background:#fff;border:1px solid rgba(176,128,34,.45);box-shadow:inset 0 1px 2px rgba(20,30,48,.06)}
+html[data-theme=light] #wa-form input::placeholder,html[data-theme=light] #wa-form textarea::placeholder{color:#7a808c}
+html[data-theme=light] #wa-form input:focus,html[data-theme=light] #wa-form select:focus,html[data-theme=light] #wa-form textarea:focus{border-color:#b08022;box-shadow:0 0 0 3px rgba(201,153,58,.18)}
+html[data-theme=light] #wa-form option{color:#11141b;background:#fff}
+html[data-theme=light] #wa-form small{color:#5c6270}
+
+/* ===== light: entry gate and logo intro in gold instead of red ===== */
+html[data-theme=light] .gate-btn{border-color:rgba(184,134,40,.9);background:radial-gradient(circle,rgba(226,182,90,.22),rgba(10,10,12,.9) 70%);box-shadow:0 0 40px rgba(201,153,58,.45)}
+html[data-theme=light] .gate-btn:hover{box-shadow:0 0 70px rgba(201,153,58,.65),inset 0 0 40px rgba(201,153,58,.3)}
+html[data-theme=light] .gate-btn svg{stroke:#a8781c;filter:drop-shadow(0 0 8px rgba(201,153,58,.8))}
+html[data-theme=light] .gate-ring{border-color:rgba(201,153,58,.55)}
+html[data-theme=light] .ix-glow{background:radial-gradient(closest-side,rgba(201,153,58,calc(.22*var(--ig))),rgba(201,153,58,0) 70%),radial-gradient(closest-side,rgba(242,196,107,.08),transparent 60%)}
+html[data-theme=light] .ix-glyph.red{fill:rgba(201,153,58,.85)}
+html[data-theme=light] .ix-svg .lg-power,html[data-theme=light] .ix-svg .lg-tag{fill:#d4a442}
+html[data-theme=light] .intro-gate{background:radial-gradient(ellipse at 50% 45%,rgba(201,153,58,.16),transparent 55%),#050507}
+
+/* ===== light (now the default): contrast fixes from the accessibility audit — WCAG AA ===== */
+html[data-theme=light] .skip-link{color:#fff}
+html[data-theme=light] .h1-where{color:#7a5410}
+html[data-theme=light] #liran-sound{background:#e2b65a;color:#111;border-color:#b08022}
+html[data-theme=light] .live-tag{color:#f3d27a}
+html[data-theme=light] .btn-red,html[data-theme=light] .lab-tabs button.on{background:linear-gradient(135deg,#9a6c14,#6b480b)}
+html[data-theme=light] .card .num{background:linear-gradient(180deg,#9a6c14,#6b480b)}
+html[data-theme=light] .eyebrow{background:linear-gradient(90deg,#6b480b,#8a5f10 50%,#6b480b);-webkit-background-clip:text;background-clip:text;color:transparent}
+html[data-theme=light] .big-rating b,html[data-theme=light] .big-rating strong{background:linear-gradient(180deg,#a8781c,#6b480b);-webkit-background-clip:text;background-clip:text;color:transparent}
+html[data-theme=light] .hero h1 em,html[data-theme=light] h1 em{background:linear-gradient(90deg,#8a5f10,#a8781c 50%,#8a5f10);-webkit-background-clip:text;background-clip:text;color:transparent}
+html[data-theme=light] .card-more,html[data-theme=light] .hp-all{color:#7a5410}

@@ -111,7 +111,8 @@ $$('[data-count]').forEach(el => {
 
 /* ---------- כרטיסי שירות: סרטון + הטיה ---------- */
 const io = new IntersectionObserver(es => es.forEach(e => {
-  const v = e.target; if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; v.play().catch(() => {}); } else v.pause();
+  // "עצירת אנימציות" בווידג'ט הנגישות או העדפת תנועה מופחתת: מציגים רק את תמונת הפתיחה, בלי ניגון אוטומטי
+  const v = e.target; if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; if (reduce || isStill()) v.pause(); else v.play().catch(() => {}); } else v.pause();
 }), { rootMargin: '100px' });
 $$('.card video, .why-media video').forEach(v => io.observe(v));
 if (matchMedia('(hover:hover)').matches && !reduce) {

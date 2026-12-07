@@ -118,7 +118,7 @@ def build(p):
 <title>{e(p['title'])}</title>
 <meta name="description" content="{e(p['description'])}">
 <meta name="theme-color" content="#0a0a0c">
-<script>try{{if(localStorage.getItem("updos-theme")==="light"){{document.documentElement.dataset.theme="light";document.querySelector('meta[name="theme-color"]').content="#eef0f4"}}}}catch(e){{}}</script>
+<script>try{{if(localStorage.getItem("updos-theme2")!=="dark"){{document.documentElement.dataset.theme="light";document.querySelector('meta[name="theme-color"]').content="#eef0f4"}}}}catch(e){{}}</script>
 <meta name="geo.region" content="IL-Z">
 <meta name="geo.placename" content="מעלות-תרשיחא">
 <meta name="geo.position" content="33.0147509;35.2821421">
@@ -198,7 +198,7 @@ def build(p):
 <section class="sec svc-sec" id="contact">
   <div class="wrap svc-contact glass">
     <div>
-      <h2>מביאים את המכשיר להרב קוק 18</h2>
+      <h2>{'בואו לדבר איתנו בהרב קוק 18' if slug in ('web-development', 'business-marketing-videos') else 'מביאים את המכשיר להרב קוק 18'}</h2>
       <p>המרכז המסחרי הישן במעלות-תרשיחא, בבניין בנק הפועלים לשעבר.</p>
       <ul class="hours"><li><span>א׳–ה׳</span>08:00–19:00</li><li><span>שישי</span>09:00–14:00</li><li><span>שבת</span>סגור</li></ul>
     </div>
@@ -244,7 +244,7 @@ io.open(os.path.join(ROOT, 'llms.txt'), 'w', encoding='utf-8', newline='\n').wri
 robots = "User-agent: *\nAllow: /\n"
 if SITE:
     robots += f"\nSitemap: {SITE}/sitemap.xml\n"
-    urls = [SITE + '/'] + [f"{SITE}/services/{p['slug']}.html" for p in pages]
+    urls = [SITE + '/'] + [f"{SITE}/services/{p['slug']}.html" for p in pages] + [f"{SITE}/{x}.html" for x in ('team', 'accessibility', 'privacy')]
     sm = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + \
          ''.join(f'  <url><loc>{u}</loc><lastmod>{__import__("datetime").date.today().isoformat()}</lastmod></url>\n' for u in urls) + '</urlset>\n'
     io.open(os.path.join(ROOT, 'sitemap.xml'), 'w', encoding='utf-8', newline='\n').write(sm)

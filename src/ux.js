@@ -2,14 +2,14 @@
    שני כפתורים בפס צדדי (ליד כפתור הנגישות). הבחירה נשמרת בדפדפן.
    אינדקס החיפוש נבנה בזמן הבנייה (tools/build_search_index.py) ונטען רק בפתיחה הראשונה. */
 const root = document.documentElement;
-const TKEY = 'updos-theme';
+const TKEY = 'updos-theme2'; // v2: ברירת המחדל עכשיו בהיר; המפתח הישן נשמר אוטומטית גם בלי בחירה
 const JKEY = 'updosJump';
 
 // ---------- מצב תצוגה ----------
 function theme() { return root.dataset.theme === 'light' ? 'light' : 'dark'; }
-function setTheme(t) {
+function setTheme(t, save = true) {
   if (t === 'light') root.dataset.theme = 'light'; else delete root.dataset.theme;
-  try { localStorage.setItem(TKEY, t); } catch (e) {}
+  if (save) try { localStorage.setItem(TKEY, t); } catch (e) {}
   const m = document.querySelector('meta[name="theme-color"]');
   if (m) m.content = t === 'light' ? '#eef0f4' : '#0a0a0c';
   const b = document.getElementById('ux-theme');
@@ -245,7 +245,7 @@ function build() {
       <button type="button" class="uxs-x" data-x aria-label="סגירת החיפוש">Esc</button>
     </div>
     <p class="uxs-status" role="status" aria-live="polite"></p>
-    <div class="uxs-body"><ul id="uxs-list" class="uxs-list" role="listbox" aria-label="תוצאות חיפוש"></ul></div>
+    <div class="uxs-body" tabindex="-1"><ul id="uxs-list" class="uxs-list" role="listbox" aria-label="תוצאות חיפוש"></ul></div>
     <div class="uxs-foot"><span><kbd>↑</kbd><kbd>↓</kbd> מעבר</span><span><kbd>Enter</kbd> פתיחה</span><span><kbd>Esc</kbd> סגירה</span></div>
   </div>`;
   document.body.append(ov);
@@ -263,10 +263,11 @@ function build() {
   ov.addEventListener('keydown', e => {
     if (e.key === 'Escape') { e.preventDefault(); close(); }
     if (e.key === 'Tab') { // לכידת מיקוד בתוך החלון
-      const f = [...ov.querySelectorAll('input,button,[role=option]')].filter(x => x.offsetParent);
+      // רק רכיבים שאפשר להגיע אליהם ב-Tab (תוצאות עם tabindex=-1 לא נחשבות), כדי שהמיקוד לא יברח לדף שמאחור
+      const f = [...ov.querySelectorAll('input,button,a[href],[tabindex]')].filter(x => x.offsetParent && x.tabIndex >= 0);
       const i = f.indexOf(document.activeElement);
       if (e.shiftKey && i <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
-      else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+      else if (!e.shiftKey && (i === f.length - 1 || i === -1)) { e.preventDefault(); f[0].focus(); }
     }
   });
 }
@@ -331,7 +332,7 @@ export function initUx() {
     setTheme(theme() === 'light' ? 'dark' : 'light');
     setTimeout(() => root.classList.remove('theme-swap'), 450);
   });
-  setTheme(theme());
+  setTheme(theme(), false); // בטעינה לא שומרים: נשמר רק כשהמבקר בוחר
   document.addEventListener('keydown', e => {
     const k = e.key.toLowerCase();
     const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
