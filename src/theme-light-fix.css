@@ -206,3 +206,7 @@ html[data-theme=light] #intro .ix-svg .lg-U,html[data-theme=light] #intro .ix-sv
 html[data-theme=light] #intro .ix-svg .lg-phone-top,html[data-theme=light] #intro .ix-svg .lg-phone-bot{fill:#14161c;stroke:#b08022}
 html[data-theme=light] #intro .ix-svg .lg-power,html[data-theme=light] #intro .ix-svg .lg-tag{fill:#b08022}
 html[data-theme=light] #intro .ix-flare{mix-blend-mode:normal;background:linear-gradient(90deg,transparent,rgba(226,182,90,.7) 45%,#fff3d1 50%,rgba(226,182,90,.7) 55%,transparent);box-shadow:0 0 24px 4px rgba(226,182,90,.35)}
+/* entry screen uses the same background as the site itself */
+html[data-theme=light] #intro{background:radial-gradient(1200px 600px at 85% -10%,rgba(148,100,16,.07),transparent 60%),radial-gradient(900px 500px at 0% 30%,rgba(60,80,110,.08),transparent 60%),#eef0f4}
+html[data-theme=light] #intro .intro-gate{background:radial-gradient(ellipse at 50% 45%,rgba(226,182,90,.18),transparent 50%)}
+html[data-theme=light] #intro .intro-gate{background:radial-gradient(ellipse at 50% 45%,rgba(226,182,90,.18),transparent 50%),radial-gradient(1200px 600px at 85% -10%,rgba(148,100,16,.07),transparent 60%),radial-gradient(900px 500px at 0% 30%,rgba(60,80,110,.08),transparent 60%),#eef0f4}
