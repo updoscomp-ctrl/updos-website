@@ -151,3 +151,6 @@ html[data-theme=light] .hp-tile:hover .hp-ico{box-shadow:0 0 0 1.5px #b08022,0 0
 html[data-theme=light] .hero-owner:hover .ho-ring::before{box-shadow:0 0 22px rgba(201,153,58,.6)}
 html[data-theme=light] .card::after{background:radial-gradient(400px circle at var(--mx,50%) var(--my,50%),rgba(226,182,90,.22),transparent 45%)}
 html[data-theme=light] .brand .bn small{color:#3a3f4a}
+
+/* ===== light: the 3D lab box stays dark inside, so its text keeps the dark-mode (light) colors; accents stay gold ===== */
+html[data-theme=light] .lab-box{--bg:#0a0a0c;--bg2:#111116;--ink:#f3f3f5;--mute:#b4b5be;--line:rgba(255,255,255,.1);--glass:rgba(22,22,28,.55);--red:#d4a442;--red2:#9a6c14;--gold:#f2c46b;color:#f3f3f5}
