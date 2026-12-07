@@ -30,7 +30,7 @@ SHORT = {
     'tablet-repair': 'תיקון אייפד וטאבלטים', 'web-development': 'עיצוב אתרים ואפליקציות',
     'business-marketing-videos': 'שיווק וסרטונים לעסקים',
     'lines-and-store': 'קווים, מכשירים ואביזרים', 'remote-support': 'תמיכה מרחוק וביקורי בית',
-    'nahariya': 'שירות לתושבי נהריה',
+    'nahariya': 'שירות לנהריה והסביבה',
 }
 AREA_PAGES = {'nahariya'}
 by_slug = {p['slug']: p for p in pages}
