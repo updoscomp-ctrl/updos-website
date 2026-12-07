@@ -94,3 +94,11 @@ html[data-theme=light] .snd:hover,html[data-theme=light] .snd-vol:hover{box-shad
 @media (prefers-reduced-motion:reduce){html[data-theme=light] .glass::after,html[data-theme=light] .rv-card::after,html[data-theme=light] .team-card::after,html[data-theme=light] .faq details::after{display:none}}
 html.a11y-still[data-theme=light] .glass::after,html.a11y-still[data-theme=light] .rv-card::after,html.a11y-still[data-theme=light] .team-card::after,html.a11y-still[data-theme=light] .faq details::after{display:none}
 @media (max-width:760px){html[data-theme=light] .mbar{border-top:1px solid rgba(176,128,34,.45);background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(244,238,224,.92))}html[data-theme=light] .mbar>a:not(.mb-wa),html[data-theme=light] .mb-call>summary{border-color:rgba(176,128,34,.45)}}
+
+/* gold frames: hero "במה נוכל לעזור" panel, tiles, service cards */
+html[data-theme=light] .hero-panel{border:1px solid rgba(176,128,34,.5);box-shadow:0 0 0 1px rgba(255,255,255,.7) inset,0 30px 80px -40px rgba(120,86,20,.35),0 0 0 4px rgba(201,153,58,.08)}
+html[data-theme=light] .hp-tile{border-color:rgba(176,128,34,.42);background:linear-gradient(180deg,#fff,rgba(248,243,230,.85))}
+html[data-theme=light] .hp-tile:hover,html[data-theme=light] .hp-tile:focus-visible{border-color:#b08022;background:linear-gradient(180deg,#fffaf0,#f3e7c8);box-shadow:0 12px 26px -14px rgba(150,103,20,.55)}
+html[data-theme=light] .hp-ico{box-shadow:0 0 0 1.5px rgba(176,128,34,.6),0 8px 20px -8px rgba(120,86,20,.3)}
+html[data-theme=light] .in-screen{border:1px solid rgba(176,128,34,.55);box-shadow:0 30px 80px -34px rgba(20,30,48,.45),0 0 0 4px rgba(201,153,58,.1)}
+html[data-theme=light] .svc-card,html[data-theme=light] .svc-rel{border-color:rgba(176,128,34,.45)}

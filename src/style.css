@@ -1358,3 +1358,6 @@ html.uxs-open{overflow:hidden}
 section.ux-hit{animation:none}
 section.ux-hit h2{animation:uxtxt 2.4s ease-out}
 @keyframes uxtxt{0%,35%{text-shadow:0 0 24px rgba(242,196,107,.9)}100%{text-shadow:none}}
+
+/* mobile: a11y tab sits cleanly below the search/theme dock (no overlap) */
+@media (max-width:760px){.a11y-btn{transform:none}.ux-dock{bottom:calc(226px + env(safe-area-inset-bottom))}}
