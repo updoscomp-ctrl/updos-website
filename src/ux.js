@@ -18,12 +18,12 @@ function setTheme(t) {
     b.setAttribute('aria-label', t === 'light' ? 'מעבר למצב כהה' : 'מעבר למצב בהיר');
     b.title = t === 'light' ? 'מצב כהה' : 'מצב בהיר';
   }
-  // הלוגו: החלקים הלבנים הופכים כהים על רקע בהיר
+  // הלוגו: החלקים הלבנים הופכים כהים והאדום הופך לזהב על רקע בהיר
   document.querySelectorAll('img[src*="logo-mark"],img[src*="logo-on-"]').forEach(im => {
     const s = im.getAttribute('src');
     const n = t === 'light'
-      ? s.replace(/logo-mark\.svg(\?v=\w+)?/, 'logo-mark-light.svg').replace(/logo-on-dark\.png(\?v=\w+)?/, 'logo-on-light.png')
-      : s.replace(/logo-mark-light\.svg/, 'logo-mark.svg').replace(/logo-on-light\.png/, 'logo-on-dark.png');
+      ? s.replace(/logo-mark\.svg(\?v=\w+)?/, 'logo-mark-gold.svg').replace(/logo-on-dark\.png(\?v=\w+)?/, 'logo-on-gold.png')
+      : s.replace(/logo-mark-gold\.svg/, 'logo-mark.svg').replace(/logo-on-gold\.png/, 'logo-on-dark.png');
     if (n !== s) im.setAttribute('src', n);
   });
   window.dispatchEvent(new CustomEvent('updos-theme', { detail: t }));

@@ -14,7 +14,13 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
    לבחור תקלה ולראות אילו חלקים בודקים, ולעבור פירוק או הרכבה צעד אחר צעד כמו טכנאי.
    כל הטקסטים הם הסבר כללי בלבד: בלי מחירים, בלי זמנים ובלי הבטחות. */
 
-const RED = 0xff1f2d, GOLD = 0xf2c46b, BG = 0x0a0a0d;
+// במצב בהיר כל האדום במעבדה הופך לזהב (בקשת לירן)
+const LIGHT0 = document.documentElement.dataset.theme === 'light';
+const RED_D = 0xff1f2d, RED_L = 0xd4a442;
+const RED = LIGHT0 ? RED_L : RED_D, GOLD = 0xf2c46b, BG = 0x0a0a0d;
+const RS = LIGHT0 ? '#d4a442' : '#ff1f2d';
+const RGLOW = LIGHT0 ? 'rgba(212,164,66,.55)' : 'rgba(255,31,45,.55)';
+const RD1 = LIGHT0 ? '#241a06' : '#24050a', RD2 = LIGHT0 ? '#2a1f08' : '#2a060b', RD3 = LIGHT0 ? '#2b1f06' : '#2b0308', RD4 = LIGHT0 ? '#120d04' : '#120306';
 const MOBILE = matchMedia('(max-width:820px)').matches;
 const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.classList.contains('a11y-still');
 
@@ -49,8 +55,8 @@ function pcbTex() {
 }
 function screenTex() {
   const c = document.createElement('canvas'); c.width = 360; c.height = 760; const x = c.getContext('2d');
-  const g = x.createLinearGradient(0, 0, 0, 760); g.addColorStop(0, '#24050a'); g.addColorStop(.55, '#0b0306'); g.addColorStop(1, '#050507'); x.fillStyle = g; x.fillRect(0, 0, 360, 760);
-  x.strokeStyle = '#ff1f2d'; x.lineWidth = 16; x.lineCap = 'round'; x.shadowColor = '#ff1f2d'; x.shadowBlur = 34;
+  const g = x.createLinearGradient(0, 0, 0, 760); g.addColorStop(0, RD1); g.addColorStop(.55, '#0b0306'); g.addColorStop(1, '#050507'); x.fillStyle = g; x.fillRect(0, 0, 360, 760);
+  x.strokeStyle = RS; x.lineWidth = 16; x.lineCap = 'round'; x.shadowColor = RS; x.shadowBlur = 34;
   x.beginPath(); x.arc(180, 330, 70, -Math.PI * 0.32, Math.PI * 1.32); x.stroke(); x.beginPath(); x.moveTo(180, 240); x.lineTo(180, 320); x.stroke();
   x.shadowBlur = 0; x.fillStyle = '#fff'; x.font = '800 42px Heebo, sans-serif'; x.textAlign = 'center'; x.fillText('UPDOS', 180, 490);
   x.fillStyle = 'rgba(255,255,255,.55)'; x.font = '500 20px Heebo, sans-serif'; x.fillText('מחשבים וסלולר', 180, 525);
@@ -59,8 +65,8 @@ function screenTex() {
 }
 function screenTexL() {
   const c = document.createElement('canvas'); c.width = 800; c.height = 500; const x = c.getContext('2d');
-  const g = x.createRadialGradient(400, 230, 20, 400, 250, 520); g.addColorStop(0, '#2a060b'); g.addColorStop(1, '#050507'); x.fillStyle = g; x.fillRect(0, 0, 800, 500);
-  x.strokeStyle = '#ff1f2d'; x.lineWidth = 14; x.lineCap = 'round'; x.shadowColor = '#ff1f2d'; x.shadowBlur = 30;
+  const g = x.createRadialGradient(400, 230, 20, 400, 250, 520); g.addColorStop(0, RD2); g.addColorStop(1, '#050507'); x.fillStyle = g; x.fillRect(0, 0, 800, 500);
+  x.strokeStyle = RS; x.lineWidth = 14; x.lineCap = 'round'; x.shadowColor = RS; x.shadowBlur = 30;
   x.beginPath(); x.arc(400, 200, 58, -Math.PI * 0.32, Math.PI * 1.32); x.stroke(); x.beginPath(); x.moveTo(400, 126); x.lineTo(400, 192); x.stroke();
   x.shadowBlur = 0; x.fillStyle = '#fff'; x.font = '800 46px Heebo, sans-serif'; x.textAlign = 'center'; x.fillText('UPDOS', 400, 335);
   x.fillStyle = 'rgba(255,255,255,.5)'; x.font = '500 22px Heebo, sans-serif'; x.fillText('מחשבים וסלולר', 400, 372);
@@ -213,15 +219,15 @@ function lens(r) {
 }
 function lockTex() {
   const W = 740, H = 1600, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
-  const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#2b0308'); g.addColorStop(0.5, '#120306'); g.addColorStop(1, '#050507'); x.fillStyle = g; x.fillRect(0, 0, W, H);
-  [[160, 1100, 520, 'rgba(255,31,45,.55)'], [620, 520, 420, 'rgba(242,120,40,.28)'], [380, 1500, 600, 'rgba(120,20,60,.4)']].forEach(([cx, cy, r, col]) => { const rg = x.createRadialGradient(cx, cy, 0, cx, cy, r); rg.addColorStop(0, col); rg.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = rg; x.fillRect(0, 0, W, H); });
+  const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, RD3); g.addColorStop(0.5, RD4); g.addColorStop(1, '#050507'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  [[160, 1100, 520, RGLOW], [620, 520, 420, 'rgba(242,120,40,.28)'], [380, 1500, 600, 'rgba(120,20,60,.4)']].forEach(([cx, cy, r, col]) => { const rg = x.createRadialGradient(cx, cy, 0, cx, cy, r); rg.addColorStop(0, col); rg.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = rg; x.fillRect(0, 0, W, H); });
   x.fillStyle = '#fff'; x.textAlign = 'center';
   const d = new Date(), days = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'], months = ['ינואר', 'פברואר', 'מרץ', 'אפריל', 'מאי', 'יוני', 'יולי', 'אוגוסט', 'ספטמבר', 'אוקטובר', 'נובמבר', 'דצמבר'];
   x.font = '600 44px Heebo, sans-serif'; x.fillStyle = 'rgba(255,255,255,.85)'; x.fillText(`יום ${days[d.getDay()]}, ${d.getDate()} ב${months[d.getMonth()]}`, W / 2, 300);
   x.font = '700 250px Heebo, sans-serif'; x.fillStyle = 'rgba(255,255,255,.95)'; x.fillText(`${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`, W / 2, 540);
   // הודעה
   x.fillStyle = 'rgba(40,40,46,.62)'; x.beginPath(); x.roundRect(40, 1020, W - 80, 150, 36); x.fill();
-  x.fillStyle = '#ff1f2d'; x.beginPath(); x.roundRect(W - 140, 1050, 72, 72, 18); x.fill();
+  x.fillStyle = RS; x.beginPath(); x.roundRect(W - 140, 1050, 72, 72, 18); x.fill();
   x.strokeStyle = '#fff'; x.lineWidth = 8; x.lineCap = 'round'; x.beginPath(); x.arc(W - 104, 1090, 20, -Math.PI * 0.3, Math.PI * 1.3); x.stroke(); x.beginPath(); x.moveTo(W - 104, 1062); x.lineTo(W - 104, 1086); x.stroke();
   x.textAlign = 'right'; x.fillStyle = '#fff'; x.font = '700 34px Heebo, sans-serif'; x.fillText('אפדוס מחשבים וסלולר', W - 165, 1080);
   x.fillStyle = 'rgba(255,255,255,.75)'; x.font = '400 31px Heebo, sans-serif'; x.fillText('המכשיר שלך מוכן לאיסוף', W - 165, 1128);
@@ -797,6 +803,17 @@ export function createLab(root) {
   const stageG = new THREE.Group(); scene.add(stageG);
   const floor = new THREE.Mesh(new THREE.CircleGeometry(4.2, 72), new THREE.MeshStandardMaterial({ color: 0x0c0c0f, metalness: 0.45, roughness: 0.62 })); floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; stageG.add(floor);
   const ringM = new THREE.Mesh(new THREE.TorusGeometry(4.2, 0.03, 8, 160), M.emis(RED, 3)); ringM.rotation.x = Math.PI / 2; stageG.add(ringM);
+  // החלפת מצב בהיר/כהה בזמן שהמעבדה פתוחה: צובעים מחדש חומרים ואורות אדומים/זהובים
+  window.addEventListener('updos-theme', e => {
+    const to = e.detail === 'light' ? RED_L : RED_D, from = to === RED_L ? RED_D : RED_L;
+    scene.traverse(o => {
+      if (o.isLight && o.color.getHex() === from) o.color.setHex(to);
+      [].concat(o.material || []).forEach(m => {
+        if (m.color && m.color.getHex() === from) m.color.setHex(to);
+        if (m.emissive && m.emissive.getHex() === from) m.emissive.setHex(to);
+      });
+    });
+  });
   const ring2 = new THREE.Mesh(new THREE.TorusGeometry(3.3, 0.008, 6, 160), M.emis(GOLD, 1.6)); ring2.rotation.x = Math.PI / 2; ring2.position.y = 0.005; stageG.add(ring2);
   const ticks = new THREE.Group(); for (let i = 0; i < 60; i++) { const t = box(0.02, 0.005, i % 5 ? 0.12 : 0.28, M.emis(i % 5 ? 0x3a1a1d : RED, i % 5 ? 0.6 : 2)); const a = i / 60 * Math.PI * 2; t.position.set(Math.cos(a) * 3.85, 0.004, Math.sin(a) * 3.85); t.rotation.y = -a + Math.PI / 2; ticks.add(t); } stageG.add(ticks);
   const grid = new THREE.GridHelper(30, 60, 0x2a1215, 0x16161b); grid.position.y = -0.01; grid.material.transparent = true; grid.material.opacity = 0.5; stageG.add(grid);
