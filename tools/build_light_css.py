@@ -67,6 +67,10 @@ def kind(rgb):
     if .09 < h < .16 and l > .55: return 'gold'
     return 'sat'
 
+def is_red(rgb):
+    h, l, sat = hls(*rgb)
+    return (h < .04 or h > .94) and sat > .35
+
 TEXT_P = {'color', 'fill', 'stroke', 'caret-color', '-webkit-text-fill-color', 'text-decoration-color', 'column-rule-color'}
 def map_text(c):
     r, g, b, a = c; k = kind((r, g, b))
@@ -76,6 +80,7 @@ def map_text(c):
         return fmt(*base, a)
     if k == 'gold': return fmt(*GOLD_TXT, a)
     if k == 'mid': return fmt(*MUTE, a)
+    if k == 'sat' and is_red((r, g, b)): return fmt(*GOLD_TXT, a)
     return None
 def map_surface(c, prop):
     r, g, b, a = c; k = kind((r, g, b))
@@ -93,9 +98,10 @@ def map_surface(c, prop):
         return fmt(*base, a)
     if k == 'mid':
         return fmt(150, 156, 168, a)
-    # זוהר אדום שקוף על רקע בהיר נראה ורדרד: הופך לגוון גרפיט קריר
-    if k == 'sat' and (hls(r, g, b)[0] < .04 or hls(r, g, b)[0] > .94) and a < .4 and (prop.startswith('background') or prop == 'box-shadow'):
-        return fmt(52, 64, 84, a * .55)
+    # במצב בהיר כל האדום הופך לזהב (בקשת לירן): זוהר שקוף → זוהר זהב עדין, משטח מלא → זהב
+    if k == 'sat' and is_red((r, g, b)):
+        if a < .4: return fmt(201, 153, 58, min(.6, a * .9))
+        return fmt(*((138, 95, 16) if hls(r, g, b)[1] < .38 else (184, 134, 40)), a)
     if k == 'sat' and prop == 'box-shadow':
         return fmt(r, g, b, a * .55)
     return None
