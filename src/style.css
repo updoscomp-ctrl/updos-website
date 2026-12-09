@@ -1424,3 +1424,7 @@ section.ux-hit h2{animation:uxtxt 2.4s ease-out}
 #lab3d .lab-box{border-radius:62px/30px}
 @media (min-width:1001px) and (max-width:1180px){#lab3d .lab-box{grid-template-columns:1fr 300px;border-left-width:34px;border-right-width:34px}.ipad-home{right:1px}}
 @media (max-width:1000px){#lab3d .lab-box{border-radius:25px/46px}}
+/* גרירת הסרטונים עם העכבר */
+@media (hover:hover) and (pointer:fine){.reel-track{cursor:grab;user-select:none}}
+.reel-track.dragging{cursor:grabbing;scroll-snap-type:none;scroll-behavior:auto}
+.reel-track.dragging .reel{pointer-events:none}

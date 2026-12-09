@@ -179,6 +179,36 @@ modal?.addEventListener('click', e => { if (e.target === modal) modal.close(); }
 $('#player .x')?.addEventListener('click', () => modal.close());
 // גלילת קרוסלה בחיצים
 $$('[data-scroll]').forEach(b => b.addEventListener('click', () => { const t = $(b.dataset.target); t.scrollBy({ left: (b.dataset.scroll === 'next' ? -1 : 1) * t.clientWidth * 0.8, behavior: 'smooth' }); }));
+// גרירה עם העכבר במחשב: תופסים את הסרטונים ומושכים ימינה או שמאלה (בטלפון ההחלקה באצבע כבר עובדת)
+$$('.reel-track').forEach(t => {
+  let down = false, sx = 0, sl = 0, moved = 0, last = 0, lt = 0, vel = 0;
+  t.addEventListener('dragstart', e => e.preventDefault());
+  t.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    down = true; moved = 0; sx = last = e.clientX; lt = performance.now(); vel = 0; sl = t.scrollLeft;
+  });
+  addEventListener('pointermove', e => {
+    if (!down) return;
+    const dx = e.clientX - sx;
+    if (!moved && Math.abs(dx) < 6) return;
+    if (!moved) { t.classList.add('dragging'); }
+    moved = 1; t.scrollLeft = sl - dx;
+    const now = performance.now(); vel = (e.clientX - last) / Math.max(1, now - lt); last = e.clientX; lt = now;
+  });
+  const up = () => {
+    if (!down) return; down = false;
+    if (!moved) return;
+    // דחיפה קטנה לפי מהירות הגרירה, ואז ההצמדה מחזירה לכרטיס הקרוב
+    const fling = Math.max(-1, Math.min(1, vel)) * 420;
+    t.classList.remove('dragging');
+    if (Math.abs(fling) > 40) t.scrollBy({ left: -fling, behavior: 'smooth' });
+    // לחיצה שהיא בעצם סוף גרירה לא פותחת סרטון
+    const swallow = ev => { ev.stopPropagation(); ev.preventDefault(); };
+    t.addEventListener('click', swallow, { capture: true, once: true });
+    setTimeout(() => { moved = 0; t.removeEventListener('click', swallow, { capture: true }); }, 80);
+  };
+  addEventListener('pointerup', up); addEventListener('pointercancel', up);
+});
 // החיצים מוצגים רק כשיש באמת מה לגלול
 const arrowsFit = () => $$('[data-scroll]').forEach(b => { const t = $(b.dataset.target); if (t) b.hidden = t.scrollWidth <= t.clientWidth + 4; });
 arrowsFit(); addEventListener('resize', arrowsFit); addEventListener('load', arrowsFit);
