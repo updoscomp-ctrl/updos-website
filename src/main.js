@@ -179,35 +179,24 @@ modal?.addEventListener('click', e => { if (e.target === modal) modal.close(); }
 $('#player .x')?.addEventListener('click', () => modal.close());
 // גלילת קרוסלה בחיצים
 $$('[data-scroll]').forEach(b => b.addEventListener('click', () => { const t = $(b.dataset.target); t.scrollBy({ left: (b.dataset.scroll === 'next' ? -1 : 1) * t.clientWidth * 0.8, behavior: 'smooth' }); }));
-// גרירה עם העכבר במחשב: תופסים את הסרטונים ומושכים ימינה או שמאלה (בטלפון ההחלקה באצבע כבר עובדת)
-$$('.reel-track').forEach(t => {
-  let down = false, sx = 0, sl = 0, moved = 0, last = 0, lt = 0, vel = 0;
-  t.addEventListener('dragstart', e => e.preventDefault());
-  t.addEventListener('pointerdown', e => {
-    if (e.pointerType !== 'mouse' || e.button !== 0) return;
-    down = true; moved = 0; sx = last = e.clientX; lt = performance.now(); vel = 0; sl = t.scrollLeft;
-  });
-  addEventListener('pointermove', e => {
-    if (!down) return;
-    const dx = e.clientX - sx;
-    if (!moved && Math.abs(dx) < 6) return;
-    if (!moved) { t.classList.add('dragging'); }
-    moved = 1; t.scrollLeft = sl - dx;
-    const now = performance.now(); vel = (e.clientX - last) / Math.max(1, now - lt); last = e.clientX; lt = now;
-  });
-  const up = () => {
-    if (!down) return; down = false;
-    if (!moved) return;
-    // דחיפה קטנה לפי מהירות הגרירה, ואז ההצמדה מחזירה לכרטיס הקרוב
-    const fling = Math.max(-1, Math.min(1, vel)) * 420;
-    t.classList.remove('dragging');
-    if (Math.abs(fling) > 40) t.scrollBy({ left: -fling, behavior: 'smooth' });
-    // לחיצה שהיא בעצם סוף גרירה לא פותחת סרטון
-    const swallow = ev => { ev.stopPropagation(); ev.preventDefault(); };
-    t.addEventListener('click', swallow, { capture: true, once: true });
-    setTimeout(() => { moved = 0; t.removeEventListener('click', swallow, { capture: true }); }, 80);
+// במחשב: מזיזים את העכבר מעל הסרטונים והם זזים איתו, בלי ללחוץ (בטלפון ההחלקה באצבע נשארת)
+if (matchMedia('(hover:hover) and (pointer:fine)').matches) $$('.reel-track').forEach(t => {
+  let goal = 0, raf = 0;
+  const tick = () => {
+    const d = goal - t.scrollLeft;
+    if (Math.abs(d) < 0.5) { t.scrollLeft = goal; raf = 0; return; }
+    t.scrollLeft += d * 0.12; raf = requestAnimationFrame(tick);
   };
-  addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  t.addEventListener('mousemove', e => {
+    const max = t.scrollWidth - t.clientWidth; if (max <= 0) return;
+    const r = t.getBoundingClientRect(), pad = r.width * 0.12;
+    const f = Math.min(1, Math.max(0, (r.right - pad - e.clientX) / (r.width - pad * 2)));
+    const rtl = getComputedStyle(t).direction === 'rtl';
+    t.classList.add('hovering');
+    goal = rtl ? -f * max : (1 - f) * max;
+    if (!raf) raf = requestAnimationFrame(tick);
+  });
+  t.addEventListener('mouseleave', () => t.classList.remove('hovering'));
 });
 // החיצים מוצגים רק כשיש באמת מה לגלול
 const arrowsFit = () => $$('[data-scroll]').forEach(b => { const t = $(b.dataset.target); if (t) b.hidden = t.scrollWidth <= t.clientWidth + 4; });
