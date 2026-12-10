@@ -71,7 +71,7 @@ export function initBgFx() {
 
   function frame(now) {
     raf = requestAnimationFrame(frame);
-    if (document.hidden) return;
+    if (document.hidden || document.documentElement.classList.contains('player-open')) return;
     if (now - last < 1000 / 30 - 1) return;
     const dt = Math.min(0.06, (now - last) / 1000 || 0.033); last = now;
     paint(now / 1000, dt);

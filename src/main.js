@@ -132,11 +132,13 @@ if (matchMedia('(hover:hover)').matches && !reduce) {
 }
 
 /* ---------- סרטונים: חלון צפייה ---------- */
-const modal = $('#player'), mv = $('#player video');
+const modal = $('#player'), mv = $('#player video'); let pausedBg = [];
 function openVideo(src, poster) {
   if (!modal) return;
-  $$('video').forEach(v => { if (v !== mv && !v.paused && !v.muted) v.pause(); });
-  mv.src = src; mv.poster = poster || ''; mv.muted = false; modal.showModal(); mv.play().catch(() => {});
+  // כל שאר הסרטונים והאנימציות בדף נעצרים בזמן הצפייה, כדי שהסרטון ינוגן חלק גם בטלפון
+  pausedBg = $$('video').filter(v => v !== mv && !v.paused); pausedBg.forEach(v => v.pause());
+  document.documentElement.classList.add('player-open');
+  mv.preload = 'auto'; mv.src = src; mv.poster = poster || ''; mv.muted = false; modal.showModal(); mv.play().catch(() => {});
 }
 $$('.reel').forEach(r => r.addEventListener('click', () => openVideo(r.dataset.video, r.dataset.poster)));
 $$('[data-open-video]').forEach(b => b.addEventListener('click', () => openVideo(b.dataset.openVideo, b.dataset.poster)));
@@ -174,7 +176,7 @@ if (ab) {
   // בטלפון התמונה לא מסתירה את כפתורי הפתיחה: מופיעה רק אחרי שגוללים מהם
   if (matchMedia('(max-width:820px)').matches) ['.hero .cta', '#services', '#process', '#reviews', '#faq', '#areas', '#contact', 'footer'].forEach(q => $(q) && io2.observe($(q)));
 }
-modal?.addEventListener('close', () => { mv.pause(); mv.removeAttribute('src'); mv.load(); });
+modal?.addEventListener('close', () => { mv.pause(); mv.removeAttribute('src'); mv.load(); document.documentElement.classList.remove('player-open'); pausedBg.forEach(v => v.play().catch(() => {})); pausedBg = []; });
 modal?.addEventListener('click', e => { if (e.target === modal) modal.close(); });
 $('#player .x')?.addEventListener('click', () => modal.close());
 // גלילת קרוסלה בחיצים

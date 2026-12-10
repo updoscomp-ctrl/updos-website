@@ -1091,6 +1091,7 @@ export function createLab(root) {
   let running = false, last = 0; const v3 = new THREE.Vector3();
   function frame(t) {
     if (!running) return; requestAnimationFrame(frame);
+    if (document.documentElement.classList.contains('player-open')) return;
     const dt = Math.min(0.05, (t - last) / 1000 || 0.016); last = t; const s = t / 1000;
     controls.update();
     parts.forEach(p => { p.obj.position.copy(p.obj.userData.home).addScaledVector(p.obj.userData.ex, p.e); });
