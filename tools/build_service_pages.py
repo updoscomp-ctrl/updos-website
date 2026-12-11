@@ -19,7 +19,7 @@ MEDIA = {
     'laptop-repair': 'lab-macro-ssd', 'gaming-pc-build': 'lab-gaming-pc',
     'data-recovery': 'lab-data', 'console-repair': 'lab-console', 'web-development': 'web-dev', 'tablet-repair': 'lab-tablet', 'business-marketing-videos': 'lab-marketing',
     'lines-and-store': 'lab-shop', 'remote-support': 'lab-remote', 'nahariya': 'lab-over-shoulder',
-    'kfar-vradim': 'lab-shop', 'karmiel': 'lab-gaming-pc', 'shlomi': 'lab-new-screen', 'hurfeish-pekiin': 'lab-console',
+    'kfar-vradim': 'lab-shop', 'karmiel': 'lab-gaming-pc', 'shlomi': 'lab-new-screen', 'hurfeish-pekiin': 'lab-console', 'service-areas': 'hero-soldering',
 }
 # רקע עליון רגוע לעמודים שהסרטון הראשי שלהם הוא הדגמה מפורטת
 BG = {'web-development': 'lab-web'}
@@ -34,8 +34,9 @@ SHORT = {
     'nahariya': 'שירות לנהריה והסביבה',
     'kfar-vradim': 'שירות לכפר ורדים', 'karmiel': 'שירות לכרמיאל',
     'shlomi': 'שירות לשלומי', 'hurfeish-pekiin': 'שירות לחורפיש ופקיעין',
+    'service-areas': 'אזורי שירות',
 }
-AREA_PAGES = {'nahariya', 'kfar-vradim', 'karmiel', 'shlomi', 'hurfeish-pekiin'}
+AREA_PAGES = {'nahariya', 'kfar-vradim', 'karmiel', 'shlomi', 'hurfeish-pekiin', 'service-areas'}
 by_slug = {p['slug']: p for p in pages}
 
 STORE = {
@@ -70,7 +71,7 @@ FOOT = """<footer class="foot">
     <p><b>אפדוס מחשבים וסלולר</b> · <span class="nw">הרב קוק 18, מעלות-תרשיחא</span> · <a href="tel:+972504228878">050-422-8878</a> · <a href="tel:+97249971888">04-9971888</a> · <a href="mailto:Updos@walla.com" dir="ltr">Updos@walla.com</a></p>
     <ul class="foot-svc">{links}</ul>
     <p class="social"><a href="https://www.tiktok.com/@updos.phone" target="_blank" rel="noopener">טיקטוק</a> · <a href="https://www.instagram.com/updos.comp/" target="_blank" rel="noopener">אינסטגרם</a> · <a href="https://www.facebook.com/profile.php?id=100063583360114" target="_blank" rel="noopener">פייסבוק</a> · <a href="https://www.google.com/maps?cid=3831168483009161411" target="_blank" rel="noopener">גוגל מפות</a></p>
-    <p class="foot-legal"><a href="../accessibility.html">הצהרת נגישות</a> · <a href="../privacy.html">מדיניות פרטיות ותנאי שימוש</a></p>
+    <p class="foot-legal"><a href="service-areas.html">אזורי שירות</a> · <a href="../accessibility.html">הצהרת נגישות</a> · <a href="../privacy.html">מדיניות פרטיות ותנאי שימוש</a></p>
     <small>© <span id="year"></span> אפדוס מחשבים וסלולר. כל הזכויות שמורות.</small>
   </div>
 </footer>""".replace('מחشבים', 'מחשבים')
