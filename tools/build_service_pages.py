@@ -19,6 +19,7 @@ MEDIA = {
     'laptop-repair': 'lab-macro-ssd', 'gaming-pc-build': 'lab-gaming-pc',
     'data-recovery': 'lab-data', 'console-repair': 'lab-console', 'web-development': 'web-dev', 'tablet-repair': 'lab-tablet', 'business-marketing-videos': 'lab-marketing',
     'lines-and-store': 'lab-shop', 'remote-support': 'lab-remote', 'nahariya': 'lab-over-shoulder',
+    'kfar-vradim': 'lab-shop', 'karmiel': 'lab-gaming-pc', 'shlomi': 'lab-new-screen', 'hurfeish-pekiin': 'lab-console',
 }
 # רקע עליון רגוע לעמודים שהסרטון הראשי שלהם הוא הדגמה מפורטת
 BG = {'web-development': 'lab-web'}
@@ -31,13 +32,15 @@ SHORT = {
     'business-marketing-videos': 'שיווק וסרטונים לעסקים',
     'lines-and-store': 'קווים, מכשירים ואביזרים', 'remote-support': 'תמיכה מרחוק וביקורי בית',
     'nahariya': 'שירות לנהריה והסביבה',
+    'kfar-vradim': 'שירות לכפר ורדים', 'karmiel': 'שירות לכרמיאל',
+    'shlomi': 'שירות לשלומי', 'hurfeish-pekiin': 'שירות לחורפיש ופקיעין',
 }
-AREA_PAGES = {'nahariya'}
+AREA_PAGES = {'nahariya', 'kfar-vradim', 'karmiel', 'shlomi', 'hurfeish-pekiin'}
 by_slug = {p['slug']: p for p in pages}
 
 STORE = {
-    "@type": "ElectronicsStore", "name": "אפדוס מחשבים וסלולר", "alternateName": "UPDOS",
-    "telephone": "+972-50-422-8878", "email": "Updos@walla.com",
+    "@type": ["MobilePhoneStore", "ComputerStore"], "name": "אפדוס מחשבים וסלולר", "alternateName": "UPDOS",
+    "telephone": "+972-4-997-1888", "email": "Updos@walla.com",
     "address": {"@type": "PostalAddress", "streetAddress": "הרב קוק 18", "addressLocality": "מעלות-תרשיחא",
                 "addressCountry": "IL"},
     "geo": {"@type": "GeoCoordinates", "latitude": 33.0147509, "longitude": 35.2821421},
