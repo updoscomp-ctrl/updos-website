@@ -110,6 +110,12 @@ def build(p):
     if url:
         head_extra = f'<link rel="canonical" href="{url}">\n<meta property="og:url" content="{url}">\n'
     img = (SITE + '/assets/img/og-share.jpg') if SITE else '../assets/img/og-share.jpg'
+    guide_html = ''
+    if p.get('guide'):
+        guide_html = ('<section class="sec svc-sec">\n  <div class="wrap">\n'
+            f'    <div class="sec-head"><p class="eyebrow">מדריך קצר</p><h2>{e(p["guide_h2"])}</h2></div>\n'
+            '    <div class="svc-symptoms svc-guide">' + ''.join(f'<article class="glass"><h3>{e(t)}</h3><p>{e(x)}</p></article>' for t, x in p['guide']) + '</div>\n'
+            '  </div>\n</section>\n\n')
     see_html = ('<p class="svc-text svc-see">קשור לזה: ' + ' · '.join(f'<a href="{s2}.html">{e(t)}</a>' for t, s2 in p['see']) + '</p>') if p.get('see') else ''
     rel = ''.join(
         f'<a class="svc-rel glass" href="{r}.html"><img src="../assets/img/{MEDIA[r]}.jpg" alt="{e(SHORT[r])} באפדוס מעלות" loading="lazy" width="480" height="270"><b>{e(SHORT[r])}</b><span>{e(by_slug[r]["h1"])}</span></a>'
@@ -178,7 +184,7 @@ def build(p):
   </div>
 </section>
 
-<section class="sec svc-sec">
+{guide_html}<section class="sec svc-sec">
   <div class="wrap">
     <div class="sec-head"><p class="eyebrow">למה אפדוס</p><h2>{e(p.get("why_h2", "מעבדה מקומית שאפשר לסמוך עליה"))}</h2></div>
     <ul class="svc-why">{''.join(f'<li>{e(s)}</li>' for s in p['why'])}</ul>
