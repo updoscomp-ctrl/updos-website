@@ -250,3 +250,5 @@ html[data-theme=light] .svc-see a{color:var(--gold,#966714)}
 html[data-theme=light] .brand .bn small{color:#545a66}
 html[data-theme=light] .hk-place{color:#11141b}
 html[data-theme=light] .hk-place{background-color:rgba(255,255,255,0.75)}
+html[data-theme=light] .arrows .yt-all{background-color:rgba(255,255,255,0.75)}
+html[data-theme=light] .arrows .yt-all{color:#11141b}

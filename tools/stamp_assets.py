@@ -62,7 +62,7 @@ def csp_for(html):
         "font-src 'self' data:",
         "connect-src 'self'",
         "worker-src 'self' blob:",
-        "frame-src https://maps.google.com https://www.google.com",
+        "frame-src https://maps.google.com https://www.google.com https://www.youtube-nocookie.com https://www.youtube.com",
         "object-src 'none'",
         "base-uri 'self'",
         "form-action 'self'",

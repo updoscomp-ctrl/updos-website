@@ -132,15 +132,25 @@ if (matchMedia('(hover:hover)').matches && !reduce) {
 }
 
 /* ---------- סרטונים: חלון צפייה ---------- */
-const modal = $('#player'), mv = $('#player video'); let pausedBg = [];
+const modal = $('#player'), mv = $('#player video'), yf = $('#player iframe'); let pausedBg = [];
 function openVideo(src, poster) {
   if (!modal) return;
   // כל שאר הסרטונים והאנימציות בדף נעצרים בזמן הצפייה, כדי שהסרטון ינוגן חלק גם בטלפון
   pausedBg = $$('video').filter(v => v !== mv && !v.paused); pausedBg.forEach(v => v.pause());
   document.documentElement.classList.add('player-open');
   mv.preload = 'auto'; mv.src = src; mv.poster = poster || ''; mv.muted = false; modal.showModal(); mv.play().catch(() => {});
+  mv.hidden = false; if (yf) { yf.hidden = true; yf.removeAttribute('src'); }
 }
-$$('.reel').forEach(r => r.addEventListener('click', () => openVideo(r.dataset.video, r.dataset.poster)));
+// סרטון מהערוץ ביוטיוב: נטען רק כשלוחצים עליו, כך שהדף נשאר קל
+function openYouTube(id) {
+  if (!modal || !yf) return;
+  pausedBg = $$('video').filter(v => !v.paused); pausedBg.forEach(v => v.pause());
+  document.documentElement.classList.add('player-open');
+  mv.hidden = true; yf.hidden = false;
+  yf.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&playsinline=1&rel=0&modestbranding=1';
+  modal.showModal();
+}
+$$('.reel').forEach(r => r.addEventListener('click', () => r.dataset.yt ? openYouTube(r.dataset.yt) : openVideo(r.dataset.video, r.dataset.poster)));
 $$('[data-open-video]').forEach(b => b.addEventListener('click', () => openVideo(b.dataset.openVideo, b.dataset.poster)));
 
 /* ---------- לירן: הסרטון של הדמות הדיגיטלית ---------- */
@@ -176,7 +186,7 @@ if (ab) {
   // בטלפון התמונה לא מסתירה את כפתורי הפתיחה: מופיעה רק אחרי שגוללים מהם
   if (matchMedia('(max-width:820px)').matches) ['.hero .cta', '#services', '#process', '#reviews', '#faq', '#areas', '#contact', 'footer'].forEach(q => $(q) && io2.observe($(q)));
 }
-modal?.addEventListener('close', () => { mv.pause(); mv.removeAttribute('src'); mv.load(); document.documentElement.classList.remove('player-open'); pausedBg.forEach(v => v.play().catch(() => {})); pausedBg = []; });
+modal?.addEventListener('close', () => { if (yf) { yf.removeAttribute('src'); yf.hidden = true; } mv.hidden = false; mv.pause(); mv.removeAttribute('src'); mv.load(); document.documentElement.classList.remove('player-open'); pausedBg.forEach(v => v.play().catch(() => {})); pausedBg = []; });
 modal?.addEventListener('click', e => { if (e.target === modal) modal.close(); });
 $('#player .x')?.addEventListener('click', () => modal.close());
 // גלילת קרוסלה בחיצים
