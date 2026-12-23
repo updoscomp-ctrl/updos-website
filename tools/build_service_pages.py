@@ -26,7 +26,7 @@ BG = {'web-development': 'lab-web'}
 SHORT = {
     'iphone-repair': 'תיקון אייפון', 'phone-screen-replacement': 'החלפת מסך לטלפון',
     'phone-battery-replacement': 'החלפת סוללה לטלפון', 'samsung-repair': 'תיקון סמסונג',
-    'laptop-repair': 'תיקון מחשבים ניידים', 'gaming-pc-build': 'בניית מחשב גיימינג',
+    'laptop-repair': 'טכנאי מחשבים ותיקון ניידים', 'gaming-pc-build': 'בניית מחשב גיימינג',
     'data-recovery': 'שחזור מידע', 'console-repair': 'תיקון קונסולות',
     'tablet-repair': 'תיקון אייפד וטאבלטים', 'web-development': 'עיצוב אתרים ואפליקציות',
     'business-marketing-videos': 'שיווק וסרטונים לעסקים',
