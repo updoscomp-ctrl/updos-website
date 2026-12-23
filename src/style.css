@@ -412,6 +412,7 @@ main,.foot{position:relative;z-index:2}
 .svc-text{font-size:clamp(18px,1.8vw,22px);color:#d6d7dd;margin-bottom:70px}
 .svc-symptoms,.svc-steps,.svc-why,.foot-svc{list-style:none}
 .svc-symptoms{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+@media(min-width:1000px){.svc-guide{grid-template-columns:repeat(3,1fr)}}
 .svc-symptoms li{padding:22px 24px;border-radius:18px;position:relative;padding-inline-start:52px}
 .svc-symptoms li::before{content:"";position:absolute;inset-inline-start:22px;top:31px;width:12px;height:12px;border-radius:50%;background:var(--red);box-shadow:0 0 18px var(--red)}
 .svc-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
