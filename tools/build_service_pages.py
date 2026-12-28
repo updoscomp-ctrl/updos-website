@@ -235,6 +235,7 @@ def build(p):
 </a>
 <script type="module" src="../assets/sound.js"></script>
 {SCRIPT}
+<script src="/hit.js?v=1" defer></script>
 </body>
 </html>
 """
