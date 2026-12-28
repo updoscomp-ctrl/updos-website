@@ -116,7 +116,7 @@ def build(p):
             f'    <div class="sec-head"><p class="eyebrow">מדריך קצר</p><h2>{e(p["guide_h2"])}</h2></div>\n'
             '    <div class="svc-symptoms svc-guide">' + ''.join(f'<article class="glass"><h3>{e(t)}</h3><p>{e(x)}</p></article>' for t, x in p['guide']) + '</div>\n'
             '  </div>\n</section>\n\n')
-    see_html = ('<p class="svc-text svc-see">קשור לזה: ' + ' · '.join(f'<a href="{s2}.html">{e(t)}</a>' for t, s2 in p['see']) + '</p>') if p.get('see') else ''
+    see_html = ('<p class="svc-text svc-see">קשור לזה: ' + ' · '.join(f'<a href="{s2 if s2.startswith("https:") else s2 + ".html"}">{e(t)}</a>' for t, s2 in p['see']) + '</p>') if p.get('see') else ''
     rel = ''.join(
         f'<a class="svc-rel glass" href="{r}.html"><img src="../assets/img/{MEDIA[r]}.jpg" alt="{e(SHORT[r])} באפדוס מעלות" loading="lazy" width="480" height="270"><b>{e(SHORT[r])}</b><span>{e(by_slug[r]["h1"])}</span></a>'
         for r in p['related'] if r in by_slug)
