@@ -1,0 +1,37 @@
+Options -Indexes
+AddType video/mp4 .mp4
+AddType audio/mpeg .mp3
+AddType image/webp .webp
+AddType font/woff2 .woff2
+AddDefaultCharset utf-8
+RedirectMatch 404 /\.git
+<IfModule mod_rewrite.c>
+RewriteEngine On
+# www goes to the main address
+RewriteCond %{HTTP_HOST} ^www\. [NC]
+RewriteCond %{REQUEST_URI} !^/\.well-known/acme-challenge/
+RewriteRule ^(.*)$ https://updos.co.il/$1 [R=301,L]
+# working files are not part of the site
+RewriteRule ^(src|seo|tools)(/|$) - [R=404,L]
+RewriteRule ^(PLAN\.md|build\.sh|package(-lock)?\.json|CNAME)$ - [R=404,L]
+# addresses without .html keep working
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}.html -f
+RewriteRule ^(.+[^/])$ $1.html [L]
+</IfModule>
+<IfModule mod_deflate.c>
+AddOutputFilterByType DEFLATE text/html text/css text/plain application/javascript application/x-javascript text/javascript image/svg+xml application/json application/xml text/xml
+</IfModule>
+<IfModule mod_headers.c>
+Header set X-Content-Type-Options "nosniff"
+Header set Referrer-Policy "strict-origin-when-cross-origin"
+<FilesMatch "\.html$">
+Header set Cache-Control "no-cache"
+</FilesMatch>
+<FilesMatch "\.(js|css|woff2|mp4|mp3)$">
+Header set Cache-Control "public, max-age=604800"
+</FilesMatch>
+<FilesMatch "\.(webp|jpg|jpeg|png|svg)$">
+Header set Cache-Control "public, max-age=86400"
+</FilesMatch>
+</IfModule>
