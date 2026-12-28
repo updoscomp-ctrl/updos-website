@@ -24,7 +24,7 @@ function h($t) { return htmlspecialchars((string)$t, ENT_QUOTES, 'UTF-8'); }
 function pageName($p, $root, $pages) {
   if (isset($pages[$p])) return $pages[$p];
   $f = $root . '/' . $p . '.html';
-  if (is_file($f) && preg_match('~<h1[^>]*>(.*?)</h1>~s', (string)file_get_contents($f), $m)) return trim(html_entity_decode(strip_tags($m[1]), ENT_QUOTES, 'UTF-8'));
+  if (is_file($f) && preg_match('~<h1[^>]*>(.*?)</h1>~s', (string)file_get_contents($f), $m)) return trim(preg_replace('~\s+~u', ' ', html_entity_decode(strip_tags(str_replace('<', ' <', $m[1])), ENT_QUOTES, 'UTF-8')));
   return $p;
 }
 function total($data, $start, $end) {
@@ -48,11 +48,12 @@ function rowsHtml($rows, $names) {
 ?><!DOCTYPE html>
 <html lang="he" dir="rtl"><head><meta charset="utf-8"><title>הנתונים של האתרים</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#06070d">
 <style>
+@font-face{font-family:Heebo;src:url(assets/fonts/heebo-hebrew.woff2) format('woff2');font-weight:100 900;unicode-range:U+0590-05FF,U+2010,U+20AA}@font-face{font-family:Heebo;src:url(assets/fonts/heebo-latin.woff2) format('woff2');font-weight:100 900;unicode-range:U+0000-00FF,U+2013-2026}
 :root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#06070d;color:#f6eee1;font:400 18px/1.55 Heebo,Arial,sans-serif}
 main{max-width:1180px;margin:auto;padding:28px 18px 60px}h1{font-size:34px;font-weight:500;text-align:center;margin:0 0 18px;color:#f3d9a4}h2{font-size:28px;font-weight:500;margin:0 0 16px;text-align:center}h2 a{color:#fff;text-decoration:none}h3{font-size:18px;font-weight:600;color:#f3d08f;margin:26px 0 8px}
 nav{display:flex;justify-content:center;gap:10px;margin-bottom:26px}nav a{display:grid;place-items:center;min-height:46px;padding:0 20px;border-radius:23px;color:#f6eee1;text-decoration:none;box-shadow:inset 0 0 0 1px rgba(238,200,136,.4)}nav a[aria-current]{background:#e7b968;color:#1c1204;font-weight:600}
 .s{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}section{background:#0c0e18;border-radius:24px;padding:26px 24px;box-shadow:inset 0 0 0 1px rgba(238,200,136,.22)}
-.k{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.k div{background:#141726;border-radius:18px;padding:14px;text-align:center}.k b{display:block;font-size:38px;font-weight:500;line-height:1.15}.k small{display:block;color:#c4b8a4;font-size:15px}
+.k{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.k div{display:grid;align-content:center;min-height:104px;background:#141726;border-radius:18px;padding:14px;text-align:center}.k b{display:block;font-size:38px;font-weight:500;line-height:1.15}.k small{display:block;color:#c4b8a4;font-size:15px}
 .b{display:flex;align-items:flex-end;gap:3px;height:90px;direction:rtl}.b i{flex:1;min-width:0;background:#59502f;border-radius:4px 4px 0 0;position:relative;min-height:2px}.b i u{position:absolute;inset:auto 0 0;background:#e7b968;border-radius:4px 4px 0 0}.lg{font-size:15px;color:#c4b8a4;margin:6px 0 0}
 table{width:100%;border-collapse:collapse}td,th{padding:9px 4px;border-top:1px solid rgba(238,200,136,.15);text-align:center}td:first-child,th:first-child{text-align:right;overflow-wrap:anywhere}th{font-weight:500;color:#c4b8a4;border:0;font-size:15px}
 .n{margin-top:24px;text-align:center;color:#c4b8a4;font-size:16px}.n a{color:#f3d08f;display:inline-block;padding:8px}.e{text-align:center;color:#c4b8a4;padding:10px 0}
@@ -65,11 +66,11 @@ table{width:100%;border-collapse:collapse}td,th{padding:9px 4px;border-top:1px s
   $r = total($data, $s, $today->format('Y-m-d'));
   $old = total($data, $start->modify("-$days days")->format('Y-m-d'), $start->modify('-1 day')->format('Y-m-d'));
   $k = $r['kind']; $contact = $k['whatsapp'] + $k['phone']; $o = $old['kind']['whatsapp'] + $old['kind']['phone'];
-  $cmp = function ($n, $p) { return $p ? "בתקופה הקודמת $p" : '&nbsp;'; };
+  $cmp = function ($n, $p) { return $p ? "בתקופה הקודמת $p" : ''; };
   echo '<section><h2><a href="' . $url . '">' . h($name) . '</a></h2><div class="k">';
   foreach ([['ביקורים', $k['visit'], $cmp(0, $old['kind']['visit'])], ['לחיצות וואטסאפ', $k['whatsapp'], $cmp(0, $old['kind']['whatsapp'])], ['לחיצות חיוג', $k['phone'], $cmp(0, $old['kind']['phone'])],
-    $name === 'KLIP AI' ? ['לחצו מתוך 100 ביקורים', $k['visit'] ? round(100 * $contact / $k['visit'], 1) : 0, '&nbsp;'] : ['לחיצות ניווט', $k['map'], $cmp(0, $old['kind']['map'])]] as $c)
-    echo '<div><small>' . $c[0] . '</small><b>' . $c[1] . '</b><small>' . $c[2] . '</small></div>';
+    $name === 'KLIP AI' ? ['לחצו מתוך 100 ביקורים', $k['visit'] ? round(100 * $contact / $k['visit'], 1) : 0, ''] : ['לחיצות ניווט', $k['map'], $cmp(0, $old['kind']['map'])]] as $c)
+    echo '<div><small>' . $c[0] . '</small><b>' . $c[1] . '</b>' . ($c[2] === '' ? '' : '<small>' . $c[2] . '</small>') . '</div>';
   echo '</div>';
   if (!$k['visit'] && !$contact) { echo '<p class="e">עוד אין נתונים בתקופה הזאת</p></section>'; continue; }
   $max = 1; foreach ($r['day'] as $x) $max = max($max, $x['v'] ?? 0, $x['c'] ?? 0);
