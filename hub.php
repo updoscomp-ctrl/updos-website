@@ -71,7 +71,7 @@ $figures = function ($acc, $fans, $rows) use ($dir, $accName, $number, $now, $to
     $new = []; for ($j = 0; $j < 4; $j++) $new[$j] = $n[$j] ?? ($old[$j] ?? null); $s['v'][$at]['n'][$net] = $new; if ($net === 'fb' || $net === 'fbp') unset($s['v'][$at]['n']['fb0']); $ok++; }
   $fans = $number($fans); foreach ($s['acc'] as &$a) if ($a[0] === $acc) { if ($fans !== null) $a[3] = $fans; if ($ok || $fans !== null) $a[5] = $now; } unset($a);
   if ($ok || $fans !== null) $s['at'] = $now; $t = []; foreach ($s['v'] as $x) foreach ($x['n'] as $k => $r) { if ($k === 'fb0') continue; for ($j = 0; $j < 4; $j++) $t[$k][$j] = ($t[$k][$j] ?? 0) + (int)($r[$j] ?? 0); }
-  $s['hist'][$today] = $t; ksort($s['hist']); $s['hist'] = array_slice($s['hist'], -400, null, true); writeJson($f, $s); return [$ok, $bad]; };
+  $s['hist'][$today] = $t; ksort($s['hist']); foreach ($s['acc'] as $a) if (is_int($a[3])) $s['fans'][$today][$a[0]] = $a[3]; ksort($s['fans']); $s['fans'] = array_slice($s['fans'], -400, null, true); $s['hist'] = array_slice($s['hist'], -400, null, true); writeJson($f, $s); return [$ok, $bad]; };
 
 /* ---------- Muse: its own page, plain and with forms, so any assistant that uses a browser can read and update it ---------- */
 if (isset($_GET['m']) || isset($_POST['m'])) {
