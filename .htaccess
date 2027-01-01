@@ -14,6 +14,8 @@ RewriteRule ^(.*)$ https://updos.co.il/$1 [R=301,L]
 # working files are not part of the site
 RewriteRule ^(src|seo|tools)(/|$) - [R=404,L]
 RewriteRule ^(PLAN\.md|build\.sh|package(-lock)?\.json|CNAME)$ - [R=404,L]
+# the owner's private marketing desk (answers only on his own devices)
+RewriteRule ^hub$ hub.php [L]
 # addresses without .html keep working
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_FILENAME}.html -f

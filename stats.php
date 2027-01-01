@@ -59,7 +59,7 @@ table{width:100%;border-collapse:collapse}td,th{padding:9px 4px;border-top:1px s
 .n{margin-top:24px;text-align:center;color:#c4b8a4;font-size:16px}.n a{color:#f3d08f;display:inline-block;padding:8px}.e{text-align:center;color:#c4b8a4;padding:10px 0}
 @media(max-width:820px){.s{grid-template-columns:minmax(0,1fr)}main{padding-inline:12px}section{padding:22px 16px}}
 </style></head><body><main><h1>הנתונים של האתרים</h1>
-<nav aria-label="תקופה"><?php foreach ([7 => '7 ימים', 30 => '30 יום', 90 => '90 יום'] as $d => $t) echo '<a href="?k=' . h($secret) . '&amp;d=' . $d . '"' . ($d === $days ? ' aria-current="page"' : '') . '>' . $t . '</a>'; ?></nav><p class="n" style="margin:-10px 0 22px"><a href="guide-list.php?k=<?= h($secret) ?>">נרשמו למדריך</a></p><div class="s">
+<nav aria-label="תקופה"><?php foreach ([7 => '7 ימים', 30 => '30 יום', 90 => '90 יום'] as $d => $t) echo '<a href="?k=' . h($secret) . '&amp;d=' . $d . '"' . ($d === $days ? ' aria-current="page"' : '') . '>' . $t . '</a>'; ?></nav><p class="n" style="margin:-10px 0 22px"><a href="hub.php?k=<?= h($secret) ?>">מרכז השיווק</a><a href="guide-list.php?k=<?= h($secret) ?>">נרשמו למדריך</a></p><div class="s">
 <?php foreach ($sites as [$name, $url, $path]) {
   $raw = @file_get_contents($path); $data = $raw ? json_decode($raw, true) : []; if (!is_array($data)) $data = [];
   $start = $today->modify('-' . ($days - 1) . ' days'); $s = $start->format('Y-m-d');
