@@ -84,8 +84,9 @@ if (isset($_GET['m']) || isset($_POST['m'])) {
     $rowsIn = function () { $o = is_string($_POST['rows'] ?? null) ? [mb_substr($_POST['rows'], 0, 20000, 'UTF-8')] : []; $one = function ($v) { return str_replace(['|', "\n", "\r"], ' ', text($v, 90)); };
       foreach (is_array($_POST['n'] ?? null) ? $_POST['n'] : [] as $k => $x) if (is_array($x)) { $c = []; foreach (['t', 'd', 'v', 'l', 'c', 's'] as $q) $c[] = $one($x[$q] ?? ''); if (implode('', array_slice($c, 2)) !== '' || (strncmp((string)$k, 'new', 3) === 0 && $c[0] !== '')) $o[] = (strncmp((string)$k, 'new', 3) === 0 ? '' : $one($k)) . '|' . implode('|', $c); } return implode("\n", $o); };
     if ($act === 'nums') { [$ok, $bad] = $figures((string)($_POST['net'] ?? ''), (string)($_POST['fans'] ?? ''), $rowsIn()); $say = 'עדכן נתונים, ' . ($accName[$_POST['net'] ?? ''] ?? 'רשת לא מוכרת') . ': ' . $ok . ' סרטונים' . ($bad ? '. לא נשמרו: ' . implode(', ', array_slice($bad, 0, 8)) : ''); }
+    if ($act === 'nums') { $pre = 'עדכן נתונים, ' . ($accName[$_POST['net'] ?? ''] ?? 'רשת לא מוכרת') . ':'; $d['reports'] = array_values(array_filter($d['reports'], function ($r) use ($pre) { return strpos($r['x'] ?? '', $pre) !== 0; })); } // only the latest hourly line per network, so real messages are not pushed out
     if ($say !== '' || $act !== 'say') array_unshift($d['reports'], ['at' => $now, 'x' => $say !== '' ? $say : ($act === 'task' ? 'סימן שבוצע: ' . ($d['tasks'][$id]['t'] ?? '') : 'עדכן: ' . ($d['posts'][$id]['t'] ?? ''))]);
-    $d['reports'] = array_slice($d['reports'], 0, 60); $save($d); header('Location: hub.php?m=' . $m, true, 303); exit;
+    $d['reports'] = array_slice($d['reports'], 0, 200); $save($d); header('Location: hub.php?m=' . $m, true, 303); exit;
   }
   $n = $numbers(); $pc = count($people($d)); $S = ['idea' => 'רעיון', 'work' => 'בהכנה', 'ready' => 'מוכן לפרסום', 'out' => 'פורסם'];
   $hid = function ($id, $act) use ($m) { return '<input type="hidden" name="m" value="' . h($m) . '"><input type="hidden" name="id" value="' . h($id) . '"><input type="hidden" name="act" value="' . $act . '">'; };
