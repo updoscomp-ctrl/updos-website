@@ -58,6 +58,21 @@ $people = function ($d) use ($leadsFile) { // guide sign-ups + people he added, 
     $o[$p]['tags'] = $r['tags'] ?? []; $o[$p]['note'] = $r['note'] ?? ''; $off = $r['off'] ?? ''; $o[$p]['off'] = $off !== '' && $off >= ($o[$p]['ok'] ?? '') ? $off : ''; }
   usort($o, function ($a, $b) { return strcmp($b['first'], $a['first']); }); return $o; };
 
+/* ---------- figures from the social networks: ../stats/social.json ---------- */
+$accName = ['fbp' => 'פייסבוק אישי, לירן מזרחי', 'fb' => 'פייסבוק אפדוס מעלות', 'igp' => 'אינסטגרם אישי, liran_mizrahi10', 'igb' => 'אינסטגרם אפדוס, updos.comp', 'tt' => 'טיקטוק אפדוס, updos.phone', 'yt' => 'יוטיוב אפדוס, updos.maalot'];
+$number = function ($v) { $v = strtoupper(preg_replace('~[\s,\x{200E}\x{200F}]~u', '', $v)); return preg_match('~^(\d{1,12}(?:\.\d+)?)([KM]?)$~D', $v, $m) ? (int)round((float)$m[1] * ['' => 1, 'K' => 1000, 'M' => 1000000][$m[2]]) : null; };
+$figures = function ($acc, $fans, $rows) use ($dir, $accName, $number, $now, $today) { // one line per video: code|name|date|views|likes|comments|shares. An empty cell keeps what was known
+  $f = $dir . '/social.json'; $s = readJson($f); if (!isset($accName[$acc]) || empty($s['v'])) return [0, []]; $net = substr($acc, 0, 2) === 'ig' ? 'ig' : $acc; $ok = 0; $bad = [];
+  foreach (array_slice(explode("\n", $rows), 0, 120) as $line) { $c = array_map('trim', explode('|', $line)); if (count($c) !== 7) { if (trim($line) !== '') $bad[] = mb_substr(trim($line), 0, 30, 'UTF-8'); continue; }
+    $n = array_map($number, array_slice($c, 3)); if (array_filter($n, 'is_int') === []) continue; $at = null;
+    foreach ($s['v'] as $i => $x) if (($c[0] !== '' && $c[0] === ($x['k'] ?: 'n' . $i)) || $c[1] === $x['t']) { $at = $i; break; }
+    if ($at === null) { if ($c[1] === '' || !preg_match('~^\d{4}-\d\d-\d\d$~D', $c[2]) || $c[2] > $today || count($s['v']) >= 400) { $bad[] = $c[1] ?: $c[0]; continue; } $s['v'][] = ['k' => '', 't' => text($c[1], 90), 'd' => $c[2], 'n' => []] + ($net === 'ig' ? ['w' => $acc === 'igp' ? 'p' : 'b'] : []); $at = count($s['v']) - 1; }
+    $old = $s['v'][$at]['n'][$net] ?? [null, null, null, null]; if (is_int($n[0]) && is_int($old[0]) && $n[0] < $old[0] * 0.9) { $bad[] = $s['v'][$at]['t'] . ' (פחות צפיות מקודם)'; continue; } // views never really go down
+    $new = []; for ($j = 0; $j < 4; $j++) $new[$j] = $n[$j] ?? ($old[$j] ?? null); $s['v'][$at]['n'][$net] = $new; if ($net === 'fb' || $net === 'fbp') unset($s['v'][$at]['n']['fb0']); $ok++; }
+  $fans = $number($fans); foreach ($s['acc'] as &$a) if ($a[0] === $acc) { if ($fans !== null) $a[3] = $fans; if ($ok || $fans !== null) $a[5] = $now; } unset($a);
+  if ($ok || $fans !== null) $s['at'] = $now; $t = []; foreach ($s['v'] as $x) foreach ($x['n'] as $k => $r) { if ($k === 'fb0') continue; for ($j = 0; $j < 4; $j++) $t[$k][$j] = ($t[$k][$j] ?? 0) + (int)($r[$j] ?? 0); }
+  $s['hist'][$today] = $t; ksort($s['hist']); $s['hist'] = array_slice($s['hist'], -400, null, true); writeJson($f, $s); return [$ok, $bad]; };
+
 /* ---------- Muse: its own page, plain and with forms, so any assistant that uses a browser can read and update it ---------- */
 if (isset($_GET['m']) || isset($_POST['m'])) {
   $d = $load(); $m = $_POST['m'] ?? $_GET['m']; if (!is_string($m) || !hash_equals($museKey($d), $m)) gone();
@@ -66,6 +81,7 @@ if (isset($_GET['m']) || isset($_POST['m'])) {
     if ($act === 'post' && isset($d['posts'][$id])) { $in = $clean('posts', array_intersect_key($_POST, array_flip(['st', 'link', 'views', 'com', 'fol']))); if (!in_array($in['st'] ?? '', ['idea', 'work', 'ready', 'out'], true)) unset($in['st']); foreach ($in as $k => $v) if ($v !== '') $d['posts'][$id][$k] = $v; }
     elseif ($act === 'task' && isset($d['tasks'][$id])) $finish($d['tasks'][$id]);
     $say = text($_POST['say'] ?? '', 1500);
+    if ($act === 'nums') { [$ok, $bad] = $figures((string)($_POST['net'] ?? ''), (string)($_POST['fans'] ?? ''), text($_POST['rows'] ?? '', 20000)); $say = 'עדכן נתונים, ' . ($accName[$_POST['net'] ?? ''] ?? 'רשת לא מוכרת') . ': ' . $ok . ' סרטונים' . ($bad ? '. לא נשמרו: ' . implode(', ', array_slice($bad, 0, 8)) : ''); }
     if ($say !== '' || $act !== 'say') array_unshift($d['reports'], ['at' => $now, 'x' => $say !== '' ? $say : ($act === 'task' ? 'סימן שבוצע: ' . ($d['tasks'][$id]['t'] ?? '') : 'עדכן: ' . ($d['posts'][$id]['t'] ?? ''))]);
     $d['reports'] = array_slice($d['reports'], 0, 60); $save($d); header('Location: hub.php?m=' . $m, true, 303); exit;
   }
@@ -82,6 +98,10 @@ if (isset($_GET['m']) || isset($_POST['m'])) {
 <h2>משימות</h2><?php $T = array_filter($d['tasks'], function ($t) { return !empty($t['m']) && empty($t['done']); }); foreach ($T as $id => $t) echo '<article><h3>' . h($t['t']) . '</h3><p>' . h(trim(($t['d'] ?? '') . ' ' . ($t['note'] ?? ''))) . '</p><form method="post" action="hub.php">' . $hid($id, 'task') . '<label>מה עשית<input name="say"></label><button>בוצע</button></form></article>'; if (!$T) echo '<p>אין כרגע</p>'; ?>
 <h2>תשובות מוכנות</h2><?php foreach ($d['msgs'] as $x) if (($x['k'] ?? '') === 'reply') echo '<article><h3>' . h($x['t']) . '</h3><pre>' . h($x['x']) . '</pre></article>'; ?>
 <h2>הידע של לירן</h2><?php foreach ($d['know'] as $x) echo '<article><details><summary>' . h($x['g'] . ': ' . $x['t']) . '</summary><pre>' . h($x['x']) . '</pre></details></article>'; ?>
+<h2 id="nums">עדכון נתוני הרשתות</h2><div class="x"><p>פותחים כל חשבון, קוראים את המספרים האמיתיים וממלאים. שורה לכל סרטון: קוד|שם|תאריך|צפיות|לייקים|תגובות|שיתופים. מספר שלא רואים משאירים ריק, לא מנחשים ולא מחשבים. סרטון חדש מוסיפים בשורה חדשה, בלי קוד ועם תאריך, למשל |שם הסרטון|<?= $today ?>|100|5|2|1</p></div>
+<?php $soc = readJson($dir . '/social.json'); foreach ($accName as $a => $nm) { $net = substr($a, 0, 2) === 'ig' ? 'ig' : $a; $L = ''; foreach ($soc['v'] ?? [] as $i => $x) { if ($net === 'ig' && ($x['w'] ?? '') === ($a === 'igp' ? 'b' : 'p')) continue; $r = $x['n'][$net] ?? []; if (!$r && $net !== 'fb' && $net !== 'fbp') continue; $L .= ($x['k'] ?: 'n' . $i) . '|' . $x['t'] . '|' . $x['d'] . '|' . implode('|', array_map(function ($j) use ($r) { return $r[$j] ?? ''; }, [0, 1, 2, 3])) . "\n"; }
+  $fn = ''; $up = ''; foreach ($soc['acc'] ?? [] as $x) if ($x[0] === $a) { $fn = $x[3]; $up = $x[5] ?? ''; }
+  echo '<article><h3>' . h($nm) . '</h3><p>' . ($up ? 'עודכן: ' . h($up) : 'מחכה לעדכון') . '</p><form method="post" action="hub.php">' . $hid('', 'nums') . '<input type="hidden" name="net" value="' . $a . '"><label>כמה עוקבים עכשיו<input name="fans" value="' . h($fn) . '"></label><label>הסרטונים<textarea name="rows" rows="10">' . h($L) . '</textarea></label><button>שמירת הנתונים, ' . h($nm) . '</button></form></article>'; } ?>
 <h2>המספרים</h2><p class="x">נרשמו לרשימה: <?= $pc ?>. ביקורים באתר אפדוס ב־7 ימים: <?= $n['u7']['visit'] ?>. ביקורים ב־KLIP AI ב־7 ימים: <?= $n['k7']['visit'] ?>. כניסות ישר לעמוד המדריך ב־30 יום: <?= $n['u30']['guide'] ?>.</p>
 <h2>דיווח ללירן</h2><form method="post" action="hub.php"><?= $hid('', 'say') ?><label>מה קרה, מה לא הצליח, מי ביקש מחיר<textarea name="say" rows="4" required></textarea></label><button>שליחה ללירן</button></form></body></html><?php exit;
 }
