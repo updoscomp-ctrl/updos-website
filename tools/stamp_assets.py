@@ -86,3 +86,10 @@ for p in ['index.html', 'accessibility.html', 'privacy.html', 'team.html'] + glo
     s2 = s2.replace('<meta charset="utf-8">', '<meta charset="utf-8">\n' + tag, 1)
     if s2 != s: io.open(p, 'w', encoding='utf-8', newline='\n').write(s2)
 print('csp ok')
+
+# ---------- עמוד המדריך החינמי (guide.html) ----------
+# המקור ב-tools/guide-src.html; כאן מוסיפים לו רק את מדיניות האבטחה ואת גרסת תמונת השיתוף. השמירה: guide.php, הרשימה: guide-list.php
+_g = io.open('tools/guide-src.html', encoding='utf-8').read()
+_g = OGI.sub(OG_IMG_BASE + '/assets/img/og-share.jpg?v=' + OG_V, _g)
+_g = _g.replace('<meta charset="utf-8">', '<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="' + csp_for(_g) + '">', 1)
+io.open('guide.html', 'w', encoding='utf-8', newline='\n').write(_g)
