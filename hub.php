@@ -122,7 +122,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     else $fail('פעולה לא מוכרת');
     $save($d); flock($l, LOCK_UN);
   } else $d = $load();
-  echo json_encode(['now' => $now, 'people' => $people($d), 'posts' => (object)$d['posts'], 'tasks' => (object)$d['tasks'], 'msgs' => (object)$d['msgs'], 'know' => (object)$d['know'], 'plays' => (object)$d['plays'], 'camps' => (object)$d['camps'], 'reports' => $d['reports'], 'seen' => $d['seen'] ?? '', 'rules' => $d['museRules'] ?? '', 'muse' => 'https://updos.co.il/hub.php?m=' . $museKey($d), 'num' => $numbers(), 'id' => $id ?? ''], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); exit;
+  echo json_encode(['now' => $now, 'people' => $people($d), 'posts' => (object)$d['posts'], 'tasks' => (object)$d['tasks'], 'msgs' => (object)$d['msgs'], 'know' => (object)$d['know'], 'plays' => (object)$d['plays'], 'camps' => (object)$d['camps'], 'reports' => $d['reports'], 'seen' => $d['seen'] ?? '', 'rules' => $d['museRules'] ?? '', 'muse' => 'https://updos.co.il/hub.php?m=' . $museKey($d), 'num' => $numbers(), 'soc' => (object)readJson($dir . '/social.json'), 'id' => $id ?? ''], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); exit;
 }
 if (isset($_GET['csv'])) {
   header('Content-Type: text/csv; charset=utf-8'); header('Content-Disposition: attachment; filename="updos-people.csv"'); echo "\xEF\xBB\xBF"; $o = fopen('php://output', 'w');
