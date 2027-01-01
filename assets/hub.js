@@ -25,7 +25,7 @@ const head=(e,t,s)=>[h('p',{class:'eye'},e),h('h1',{},t,e&&t.endsWith(', ')?h('e
 const empty=t=>h('p',{class:'empty'},t);
 const chips=(o,v,f)=>h('div',{class:'chips'},o.map(([k,t])=>h('button',{type:'button','aria-pressed':String(k===v),onclick:()=>f(k)},t)));
 const shut=()=>dlg.open&&dlg.close();
-const open=(t,...k)=>{dlg.replaceChildren(h('h2',{id:'dt'},t),...k.flat(9).filter(Boolean));dlg.setAttribute('aria-labelledby','dt');if(!dlg.open)dlg.showModal();dlg.focus();dlg.scrollTop=0};
+const open=(t,...k)=>{dlg.replaceChildren(h('header',{class:'dtop'},h('h2',{id:'dt'},t),h('button',{type:'button',class:'x','aria-label':'סגירת החלון',title:'סגירה',onclick:shut})),...k.flat(9).filter(Boolean));dlg.setAttribute('aria-labelledby','dt');if(!dlg.open)dlg.showModal();dlg.focus();dlg.scrollTop=0};
 dlg.tabIndex=-1;dlg.onclick=e=>{if(e.target===dlg){const r=dlg.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){if(!dlg.querySelector('form'))shut()}}};
 /* one form for everything: [key,label,type,extra] */
 const form=(title,fs,v,save,more)=>{const el={};const f=h('form',{onsubmit:async e=>{e.preventDefault();const o={};for(const k in el)o[k]=el[k].type==='checkbox'?(el[k].checked?'1':''):el[k].value;const s=f.querySelector('[type=submit]');s.disabled=true;const ok=await save(o);s.disabled=false;if(ok)shut()}},
