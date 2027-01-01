@@ -39,7 +39,8 @@ $finish = function (&$t) use ($today) { // a repeating task moves to its next da
   if (($t['rep'] ?? '') === 'week' || ($t['rep'] ?? '') === 'month') { $t['last'] = $today; $b = max($t['d'] ?? '', $today); $t['d'] = (new DateTime($b))->modify($t['rep'] === 'week' ? '+7 days' : '+1 month')->format('Y-m-d'); $t['done'] = ''; }
   else $t['done'] = $today; };
 $lock = function () use ($dir) { $l = fopen($dir . '/hub.lock', 'c'); if (!$l || !flock($l, LOCK_EX)) { http_response_code(500); exit; } return $l; };
-$load = function () use ($file) { $d = readJson($file); foreach (['posts', 'tasks', 'msgs', 'camps', 'people', 'reports', 'know', 'plays'] as $k) if (!isset($d[$k]) || !is_array($d[$k])) $d[$k] = []; return $d; };
+$load = function () use ($file, $F) { $d = readJson($file); foreach (['posts', 'tasks', 'msgs', 'camps', 'people', 'reports', 'know', 'plays'] as $k) if (!isset($d[$k]) || !is_array($d[$k])) $d[$k] = [];
+  foreach ($F as $c => $f) foreach ($d[$c] as $id => $x) $d[$c][$id] = $x + array_fill_keys(array_keys($f), ''); return $d; }; // a missing field is an empty one
 $save = function ($d) use ($file, $dir, $today) { if (is_file($file) && ($d['saved'] ?? '') !== $today) { copy($file, $dir . '/hub-yesterday.json'); chmod($dir . '/hub-yesterday.json', 0600); } $d['saved'] = $today; writeJson($file, $d); };
 
 $count = function ($path, $days) use ($tz) { // totals of the last N days
